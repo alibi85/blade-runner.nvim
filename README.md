@@ -39,7 +39,8 @@ A neon-noir dark colorscheme for **Neovim**, **MacVim / Vim 9**, **Ghostty**, an
 
 ## Installation
 
-### Neovim (`lazy.nvim`)
+<details open>
+<summary><strong>Neovim</strong> (<code>lazy.nvim</code>)</summary>
 
 ```lua
 {
@@ -62,7 +63,30 @@ A neon-noir dark colorscheme for **Neovim**, **MacVim / Vim 9**, **Ghostty**, an
 
 Calling `setup()` is optional — `:colorscheme blade-runner` works out of the box with default options. See `:help blade-runner` for full documentation.
 
-### Ghostty
+</details>
+
+<details>
+<summary><strong>MacVim / Vim 9</strong></summary>
+
+Install as a Vim package so the colorscheme, Python syntax fix, and help docs load automatically:
+
+```bash
+mkdir -p ~/.vim/pack/themes/start
+git clone https://github.com/alibi85/blade-runner.nvim.git ~/.vim/pack/themes/start/blade-runner.nvim
+```
+
+Add to `~/.vimrc` (or `~/.gvimrc` — see [`extras/vim/gvimrc.example`](extras/vim/gvimrc.example)):
+
+```vim
+syntax on
+set termguicolors
+colorscheme blade-runner
+```
+
+</details>
+
+<details>
+<summary><strong>Ghostty</strong></summary>
 
 Copy [`extras/ghostty/blade-runner`](extras/ghostty/blade-runner) into `~/.config/ghostty/themes/`:
 
@@ -81,26 +105,14 @@ font-thicken = true
 window-colorspace = display-p3
 ```
 
-### MacVim / Vim 9
+</details>
 
-Install as a Vim package so the colorscheme, Python syntax fix, and help docs load automatically:
-
-```bash
-mkdir -p ~/.vim/pack/themes/start
-git clone https://github.com/alibi85/blade-runner.nvim.git ~/.vim/pack/themes/start/blade-runner.nvim
-```
-
-Add to `~/.vimrc` (or `~/.gvimrc` — see [`extras/vim/gvimrc.example`](extras/vim/gvimrc.example)):
-
-```vim
-syntax on
-set termguicolors
-colorscheme blade-runner
-```
-
-### macOS Terminal.app
+<details>
+<summary><strong>macOS Terminal.app</strong></summary>
 
 Double-click [`extras/terminal-app/blade-runner.terminal`](extras/terminal-app/blade-runner.terminal) to import the profile into Terminal.app.
+
+</details>
 
 ## How do I enable the glow seen in the screenshot?
 
