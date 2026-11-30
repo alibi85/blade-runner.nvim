@@ -1,14 +1,16 @@
 local M = {}
 
 local defaults = {
-  transparent = false,
-  terminal_colors = true,
   rainbow_brackets = true,
   sql_strings = true,
+  transparent = false,
+  terminal_colors = true,
   on_highlights = nil,
 }
 
 M.config = vim.deepcopy(defaults)
+
+local lifecycle_group = vim.api.nvim_create_augroup("BladeRunnerLifecycle", { clear = true })
 
 function M.setup(opts)
   M.config = vim.tbl_deep_extend("force", vim.deepcopy(defaults), opts or {})
@@ -52,6 +54,29 @@ function M.load()
   else
     sql_strings.disable()
   end
+
+  -- Clean up extmarks and autocmds if the user switches to another colorscheme
+  vim.api.nvim_clear_autocmds({ group = lifecycle_group })
+  vim.api.nvim_create_autocmd("Syntax", {
+    group = lifecycle_group,
+    pattern = "python",
+    callback = function()
+      -- Vim's built-in syntax/python.vim runs `hi! def link pythonBoolean Function`
+      -- and `hi! def link pythonConstant Function`, overriding colorscheme links.
+      vim.api.nvim_set_hl(0, "pythonBoolean", { fg = palette.yellow })
+      vim.api.nvim_set_hl(0, "pythonConstant", { fg = palette.yellow })
+    end,
+  })
+  vim.api.nvim_create_autocmd("ColorScheme", {
+    group = lifecycle_group,
+    callback = function()
+      if vim.g.colors_name ~= "blade-runner" then
+        rainbow.disable()
+        sql_strings.disable()
+        vim.api.nvim_clear_autocmds({ group = lifecycle_group })
+      end
+    end,
+  })
 end
 
 return M

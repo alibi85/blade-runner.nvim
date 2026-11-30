@@ -9,14 +9,25 @@
 //   out   = mix(base, haloColor, halo * (1.0 - baseCore))
 //
 // Sampling:
-//   - Pass A (moat): exact 1 px 7x7 Gaussian kernel (radius 3 px, sigma 1.95 px)
+//   - Pass A (moat): exact 1 px 7x7 Gaussian kernel (radius 3 px, sigma 1.90 px)
 //   - Pass B (outer cloud): complete circular 2x2 hardware-bilinear grid covering
 //     100% of every pixel inside r <= 28 px using exact analytical 2D Gaussian
 //     normalization (4 / (2*pi*sigma^2)) per tier, plus IGN 8-bit dithering.
 
 const vec3 BG0 = vec3(0.07843, 0.10196, 0.15686); // #141A28 main canvas
 const vec3 BG1 = vec3(0.10588, 0.13725, 0.20784); // #1B2335 active cursor line
-const vec3 BG2 = vec3(0.08235, 0.17647, 0.21569); // #152D37 inline code / heading tint
+const vec3 BG2 = vec3(0.08235, 0.17647, 0.21569); // #152D37 inline code tint
+const vec3 BG_DARK     = vec3(0.06275, 0.08235, 0.12549); // #101520 statusline / floats
+const vec3 BG_HEADING  = vec3(0.08235, 0.14902, 0.19608); // #152632 markdown heading tint
+const vec3 BG_DIFF_ADD = vec3(0.08627, 0.19216, 0.22745); // #16313A diff add hunk
+const vec3 BG_DIFF_DEL = vec3(0.20392, 0.09020, 0.18039); // #34172E diff delete hunk
+const vec3 BG_DIFF_CHG = vec3(0.18824, 0.17647, 0.16863); // #302D2B diff change hunk
+const vec3 BG_DIFF_WA  = vec3(0.09020, 0.25098, 0.27451); // #174046 diff inline add
+const vec3 BG_DIFF_WD  = vec3(0.29412, 0.08235, 0.19608); // #4B1532 diff inline delete
+const vec3 BG_DIAG_ERR = vec3(0.18431, 0.07451, 0.19608); // #2F1332 diagnostic error bg
+const vec3 BG_DIAG_WRN = vec3(0.18431, 0.19608, 0.12549); // #2F3220 diagnostic warn bg
+const vec3 BG_SELECT   = vec3(0.08627, 0.20000, 0.35686); // #16335B visual selection
+const vec3 BG_SEARCH   = vec3(0.30980, 0.25882, 0.18039); // #4F422E search highlight
 
 // Blade Runner glowing syntax & ANSI palette hex codes
 const vec3 C_TEAL    = vec3(0.44706, 0.90588, 0.80000); // #72E7CC functions / bright green (Widest 490)
@@ -39,13 +50,32 @@ const vec3 C_BLUE    = vec3(0.33333, 0.63529, 1.00000); // #55A2FF operators / b
 
 const float TWO_PI = 6.28318530718;
 
+bool nearColor(vec3 a, vec3 b, float tol) {
+    vec3 d = abs(a - b);
+    return max(d.r, max(d.g, d.b)) < tol;
+}
+
+// Primary Blade Runner canvas check (used to lock shader strictly to Blade Runner theme)
+bool isBladeRunnerCanvas(vec3 c) {
+    return nearColor(c, BG0, 0.014)
+        || nearColor(c, BG1, 0.014)
+        || nearColor(c, BG_DARK, 0.014);
+}
+
+// Any flat Blade Runner surface tint (must never be misclassified as an antialiased glyph)
 bool isBladeRunnerBg(vec3 c) {
-    vec3 d0 = abs(c - BG0);
-    vec3 d1 = abs(c - BG1);
-    vec3 d2 = abs(c - BG2);
-    return max(d0.r, max(d0.g, d0.b)) < 0.014
-        || max(d1.r, max(d1.g, d1.b)) < 0.014
-        || max(d2.r, max(d2.g, d2.b)) < 0.014;
+    return isBladeRunnerCanvas(c)
+        || nearColor(c, BG2,         0.018)
+        || nearColor(c, BG_HEADING,  0.018)
+        || nearColor(c, BG_DIFF_ADD, 0.020)
+        || nearColor(c, BG_DIFF_DEL, 0.020)
+        || nearColor(c, BG_DIFF_CHG, 0.020)
+        || nearColor(c, BG_DIFF_WA,  0.020)
+        || nearColor(c, BG_DIFF_WD,  0.020)
+        || nearColor(c, BG_DIAG_ERR, 0.020)
+        || nearColor(c, BG_DIAG_WRN, 0.020)
+        || nearColor(c, BG_SELECT,   0.020)
+        || nearColor(c, BG_SEARCH,   0.020);
 }
 
 // Exact ray match along antialiased blend segment BG -> target (sRGB or linear 2.2)
@@ -82,7 +112,7 @@ float matchHex(vec3 col, vec3 colLin, vec3 bg0Lin, vec3 bg1Lin, vec3 tgt, float 
 struct Emissive {
     vec3  color;      // exact token color
     float cov;        // glyph stroke coverage [0..1]
-    float outerGain;  // outer cloud gain (from build_meslo_glow.py)
+    float outerGain;  // outer cloud gain (calibrated to build_meslo_glow.py)
     float outerSigma; // outer cloud sigma in Retina px at 24ppem (outer_r * 24)
     float moatK;      // inner dark moat strength
 };
@@ -94,13 +124,13 @@ Emissive classifyPixel(vec3 col, vec3 bg0Lin, vec3 bg1Lin) {
     vec3 colLin = pow(max(col, vec3(0.0)), vec3(2.2));
 
     float m;
-    // Widest tier (490): outer_r=0.500 (12.00px), outer_gain=1.650, moat_k=1.95
+    // Widest tier (490): outer_r=0.500 (12.00px)
     m = matchHex(col, colLin, bg0Lin, bg1Lin, C_TEAL,    0.048); if (m > e.cov) e = Emissive(C_TEAL,    m, 1.60, 12.00, 1.55);
     m = matchHex(col, colLin, bg0Lin, bg1Lin, C_GRN,     0.048); if (m > e.cov) e = Emissive(C_GRN,     m, 1.60, 12.00, 1.55);
     m = matchHex(col, colLin, bg0Lin, bg1Lin, C_CYN,     0.048); if (m > e.cov) e = Emissive(C_CYN,     m, 1.55, 12.00, 1.55);
     m = matchHex(col, colLin, bg0Lin, bg1Lin, C_ACCENT,  0.048); if (m > e.cov) e = Emissive(C_ACCENT,  m, 1.55, 12.00, 1.55);
 
-    // Strong tier (475): outer_r=0.460 (11.04px), outer_gain=1.150, moat_k=2.50
+    // Strong tier (475): outer_r=0.460 (11.04px)
     m = matchHex(col, colLin, bg0Lin, bg1Lin, C_PINK,    0.045); if (m > e.cov) e = Emissive(C_PINK,    m, 1.15, 11.04, 1.85);
     m = matchHex(col, colLin, bg0Lin, bg1Lin, C_BRTMAG,  0.045); if (m > e.cov) e = Emissive(C_BRTMAG,  m, 1.15, 11.04, 1.85);
     m = matchHex(col, colLin, bg0Lin, bg1Lin, C_CORAL,   0.048); if (m > e.cov) e = Emissive(C_CORAL,   m, 1.10, 11.04, 1.90);
@@ -112,11 +142,11 @@ Emissive classifyPixel(vec3 col, vec3 bg0Lin, vec3 bg1Lin) {
     m = matchHex(col, colLin, bg0Lin, bg1Lin, C_WARN,    0.048); if (m > e.cov) e = Emissive(C_WARN,    m, 1.00, 10.50, 1.90);
     m = matchHex(col, colLin, bg0Lin, bg1Lin, C_YELLOW,  0.036); if (m > e.cov) e = Emissive(C_YELLOW,  m, 1.05, 10.80, 1.90);
 
-    // Balanced tier (470): outer_r=0.420 (10.08px), outer_gain=0.950, moat_k=2.95
+    // Balanced tier (470): outer_r=0.420 (10.08px)
     m = matchHex(col, colLin, bg0Lin, bg1Lin, C_GOLD,    0.045); if (m > e.cov) e = Emissive(C_GOLD,    m, 0.85, 10.08, 2.10);
     m = matchHex(col, colLin, bg0Lin, bg1Lin, C_AMBER,   0.045); if (m > e.cov) e = Emissive(C_AMBER,   m, 0.82, 10.08, 2.10);
 
-    // Shimmer tier (460): outer_r=0.240 (5.76px), outer_gain=0.360, moat_k=1.80
+    // Shimmer tier (460): outer_r=0.240 (5.76px)
     m = matchHex(col, colLin, bg0Lin, bg1Lin, C_BLUE,    0.048); if (m > e.cov) e = Emissive(C_BLUE,    m, 0.32,  5.76, 1.45);
 
     return e;
@@ -135,12 +165,12 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
 
     // Canvas lock: instantly exit on any non-Blade-Runner theme
     bool onCanvas = isBladeRunnerBg(base.rgb)
-        || isBladeRunnerBg(texture(iChannel0, uv + vec2( 6.0,  6.0) * px).rgb)
-        || isBladeRunnerBg(texture(iChannel0, uv + vec2(-6.0,  6.0) * px).rgb)
-        || isBladeRunnerBg(texture(iChannel0, uv + vec2( 6.0, -6.0) * px).rgb)
-        || isBladeRunnerBg(texture(iChannel0, uv + vec2(-6.0, -6.0) * px).rgb)
-        || isBladeRunnerBg(texture(iChannel0, uv + vec2( 0.0, 12.0) * px).rgb)
-        || isBladeRunnerBg(texture(iChannel0, uv + vec2( 0.0,-12.0) * px).rgb);
+        || isBladeRunnerCanvas(texture(iChannel0, uv + vec2( 6.0,  6.0) * px).rgb)
+        || isBladeRunnerCanvas(texture(iChannel0, uv + vec2(-6.0,  6.0) * px).rgb)
+        || isBladeRunnerCanvas(texture(iChannel0, uv + vec2( 6.0, -6.0) * px).rgb)
+        || isBladeRunnerCanvas(texture(iChannel0, uv + vec2(-6.0, -6.0) * px).rgb)
+        || isBladeRunnerCanvas(texture(iChannel0, uv + vec2( 0.0, 12.0) * px).rgb)
+        || isBladeRunnerCanvas(texture(iChannel0, uv + vec2( 0.0,-12.0) * px).rgb);
     if (!onCanvas) {
         fragColor = base;
         return;
@@ -150,9 +180,12 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     vec3 bg1Lin = pow(BG1, vec3(2.2));
 
     // Exact foreground core coverage at current pixel so crisp glyph cores never wash out
-    vec3 bgRef = (length(base.rgb - BG1) < length(base.rgb - BG0)) ? BG1 : BG0;
-    vec3 baseDelta = max(base.rgb - bgRef, vec3(0.0));
-    float baseCore = clamp(max(baseDelta.r, max(baseDelta.g, baseDelta.b)) / 0.85, 0.0, 1.0);
+    float baseCore = 0.0;
+    if (!isBladeRunnerBg(base.rgb)) {
+        vec3 bgRef = (length(base.rgb - BG1) < length(base.rgb - BG0)) ? BG1 : BG0;
+        vec3 baseDelta = max(base.rgb - bgRef, vec3(0.0));
+        baseCore = clamp(max(baseDelta.r, max(baseDelta.g, baseDelta.b)) / 0.85, 0.0, 1.0);
+    }
     if (baseCore >= 0.98) {
         fragColor = base;
         return;
@@ -183,8 +216,6 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     }
 
     // PASS B: Exact circular 2x2 hardware-bilinear Gaussian grid (r <= 28px)
-    // Each 2x2 tap covers 4 px^2; exact continuous 2D Gaussian weight is:
-    //   G(r, sigma) * 4 = (4 / (2*pi*sigma^2)) * exp(-r^2 / (2*sigma^2))
     const float MAX_R2 = 28.0 * 28.0;
 
     vec3  colAccum  = vec3(0.0);
