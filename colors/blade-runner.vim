@@ -14,12 +14,7 @@ endif
 let g:colors_name = 'blade-runner'
 
 " Terminal ANSI 0..15 for Vim 9 / MacVim :terminal
-let g:terminal_ansi_colors = [
-      \ '#3B4658', '#F2245C', '#34BA9A', '#F0B040',
-      \ '#3878D0', '#FF2870', '#20C8D0', '#E8EEF5',
-      \ '#606D80', '#FF6488', '#72E7CC', '#F8D080',
-      \ '#80A8D0', '#FF88B4', '#8CE6F5', '#FFFFFF'
-      \ ]
+let g:terminal_ansi_colors = ['#3B4658', '#F2245C', '#34BA9A', '#F0B040', '#3878D0', '#FF2870', '#20C8D0', '#E8EEF5', '#606D80', '#FF6488', '#72E7CC', '#F8D080', '#80A8D0', '#FF88B4', '#8CE6F5', '#FFFFFF']
 
 " Core UI
 hi Normal         guifg=#E8EEF5 guibg=#141A28 gui=NONE ctermfg=254 ctermbg=234 cterm=NONE
