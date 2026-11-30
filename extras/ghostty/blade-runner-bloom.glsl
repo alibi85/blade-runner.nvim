@@ -6,6 +6,12 @@
 //   moat  = clamp(G(core, moat_sigma)  * moat_k,     0, 1)
 //   halo  = cloud * (1.0 - moat)
 //   out   = mix(base, haloColor, halo * (1.0 - baseCore))
+//
+// Sampling:
+//   - Pass A (moat): exact 1 px 7x7 Gaussian kernel (radius 3 px, sigma 1.95 px)
+//   - Pass B (outer cloud): complete circular 2x2 hardware-bilinear grid covering
+//     100% of every pixel inside r <= 21 px with zero gaps and zero spiral aliasing,
+//     plus subtle IGN 8-bit dithering to eliminate dark-canvas contour banding.
 
 const vec3 BG0 = vec3(0.07843, 0.10196, 0.15686); // #141A28 main canvas
 const vec3 BG1 = vec3(0.10588, 0.13725, 0.20784); // #1B2335 active cursor line
@@ -34,9 +40,9 @@ bool isBladeRunnerBg(vec3 c) {
     vec3 d0 = abs(c - BG0);
     vec3 d1 = abs(c - BG1);
     vec3 d2 = abs(c - BG2);
-    return max(d0.r, max(d0.g, d0.b)) < 0.025
-        || max(d1.r, max(d1.g, d1.b)) < 0.025
-        || max(d2.r, max(d2.g, d2.b)) < 0.022;
+    return max(d0.r, max(d0.g, d0.b)) < 0.014
+        || max(d1.r, max(d1.g, d1.b)) < 0.014
+        || max(d2.r, max(d2.g, d2.b)) < 0.014;
 }
 
 // Exact ray match along antialiased blend segment BG -> target (sRGB or linear 2.2)
@@ -44,7 +50,7 @@ float matchRay(vec3 col, vec3 colLin, vec3 bg, vec3 bgLin, vec3 tgt, float tol) 
     vec3 ds = tgt - bg;
     float ts = dot(col - bg, ds) / dot(ds, ds);
     float distS = 9.0;
-    if (ts > 0.08 && ts < 1.05) {
+    if (ts > 0.03 && ts < 1.05) {
         vec3 ps = bg + clamp(ts, 0.0, 1.0) * ds;
         distS = length(col - ps) / max(ts, 0.12);
     }
@@ -53,7 +59,7 @@ float matchRay(vec3 col, vec3 colLin, vec3 bg, vec3 bgLin, vec3 tgt, float tol) 
     vec3 dl = tgtLin - bgLin;
     float tl = dot(colLin - bgLin, dl) / dot(dl, dl);
     float distL = 9.0;
-    if (tl > 0.04 && tl < 1.05) {
+    if (tl > 0.02 && tl < 1.05) {
         vec3 pl = bgLin + clamp(tl, 0.0, 1.0) * dl;
         distL = length(colLin - pl) / max(tl, 0.10);
     }
@@ -113,6 +119,11 @@ Emissive classifyPixel(vec3 col, vec3 bg0Lin, vec3 bg1Lin) {
     return e;
 }
 
+// Interleaved Gradient Noise (Jimenez 2014) for subtle 8-bit dark-tail dithering
+float ign(vec2 p) {
+    return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
+}
+
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     vec2 uv = fragCoord / iResolution.xy;
     vec2 px = 1.0 / iResolution.xy;
@@ -144,19 +155,22 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         return;
     }
 
-    // PASS A: Inner dark MOAT Gaussian (5x5 grid, step=1.25px, sigma=1.95px)
+    // PASS A: Exact 1px inner dark MOAT Gaussian (7x7, radius=3px, sigma=1.95px)
     float moatNum = 0.0;
     float moatDen = 0.0;
     const float MOAT_SIGMA = 1.95;
     const float MOAT_INV2S2 = 1.0 / (2.0 * MOAT_SIGMA * MOAT_SIGMA);
 
-    for (int dy = -2; dy <= 2; dy++) {
-        for (int dx = -2; dx <= 2; dx++) {
-            vec2 offPx = vec2(float(dx), float(dy)) * 1.25;
+    for (int dy = -3; dy <= 3; dy++) {
+        for (int dx = -3; dx <= 3; dx++) {
+            vec2 offPx = vec2(float(dx), float(dy));
             float w = exp(-dot(offPx, offPx) * MOAT_INV2S2);
-            Emissive e = classifyPixel(texture(iChannel0, uv + offPx * px).rgb, bg0Lin, bg1Lin);
-            moatNum += e.cov * e.moatK * w;
             moatDen += w;
+            vec3 s = texture(iChannel0, uv + offPx * px).rgb;
+            if (!isBladeRunnerBg(s)) {
+                Emissive e = classifyPixel(s, bg0Lin, bg1Lin);
+                moatNum += e.cov * e.moatK * w;
+            }
         }
     }
     float moat = clamp(moatNum / moatDen, 0.0, 1.0);
@@ -165,11 +179,10 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         return;
     }
 
-    // PASS B: Outer optical CLOUD Gaussian (72-tap Vogel disk, r=0..21px)
-    const int SAMPLES = 72;
-    const float GOLDEN_ANGLE = 2.39996322973;
-    const float MAX_R = 21.0;
-
+    // PASS B: Exact circular 2x2 hardware-bilinear Gaussian grid (r <= 21px)
+    // Offsets (2*ix + 0.5, 2*iy + 0.5) land on exact 2x2 pixel corners so every single
+    // pixel in the 42px disk is integrated once with hardware bilinear pre-filtering.
+    const float MAX_R2 = 21.0 * 21.0;
     const float INV2S_WIDE  = 1.0 / (2.0 * 10.8 * 10.8);
     const float INV2S_TIGHT = 1.0 / (2.0 *  5.8 *  5.8);
 
@@ -179,28 +192,34 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float alphaNumT = 0.0;
     float alphaDenT = 0.0;
 
-    for (int i = 0; i < SAMPLES; i++) {
-        float fi = (float(i) + 0.5) / float(SAMPLES);
-        float r = sqrt(fi) * MAX_R;
-        float ang = float(i) * GOLDEN_ANGLE;
+    for (int iy = -10; iy <= 9; iy++) {
+        float oy = float(iy) * 2.0 + 0.5;
+        float oy2 = oy * oy;
+        for (int ix = -10; ix <= 9; ix++) {
+            float ox = float(ix) * 2.0 + 0.5;
+            float r2 = ox * ox + oy2;
+            if (r2 > MAX_R2) continue;
 
-        float ww = exp(-(r * r) * INV2S_WIDE);
-        float wt = exp(-(r * r) * INV2S_TIGHT);
-        alphaDenW += ww;
-        alphaDenT += wt;
+            float ww = exp(-r2 * INV2S_WIDE);
+            float wt = exp(-r2 * INV2S_TIGHT);
+            alphaDenW += ww;
+            alphaDenT += wt;
 
-        vec2 off = vec2(cos(ang), sin(ang)) * r * px;
-        Emissive e = classifyPixel(texture(iChannel0, uv + off).rgb, bg0Lin, bg1Lin);
-        if (e.cov > 0.001) {
-            float isTight = step(e.outerSigma, 7.0);
-            float contrib = (isTight > 0.5) ? (e.cov * e.outerGain * wt) : (e.cov * e.outerGain * ww);
-            if (isTight > 0.5) {
-                alphaNumT += contrib;
-            } else {
-                alphaNumW += contrib;
+            vec3 s = texture(iChannel0, uv + vec2(ox, oy) * px).rgb;
+            if (!isBladeRunnerBg(s)) {
+                Emissive e = classifyPixel(s, bg0Lin, bg1Lin);
+                if (e.cov > 0.001) {
+                    float isTight = step(e.outerSigma, 7.0);
+                    float contrib = (isTight > 0.5) ? (e.cov * e.outerGain * wt) : (e.cov * e.outerGain * ww);
+                    if (isTight > 0.5) {
+                        alphaNumT += contrib;
+                    } else {
+                        alphaNumW += contrib;
+                    }
+                    float normW = (isTight > 0.5) ? (contrib / 5.5) : (contrib / 22.0);
+                    colAccum += e.color * normW;
+                }
             }
-            float normW = (isTight > 0.5) ? (contrib / 5.5) : (contrib / 22.0);
-            colAccum += e.color * normW;
         }
     }
 
@@ -220,6 +239,10 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float totalW = (alphaNumW / 22.0) + (alphaNumT / 5.5);
     vec3 haloColor = clamp(colAccum / max(totalW, 1e-5), 0.0, 1.0);
     vec3 outCol = mix(base.rgb, haloColor, clamp(haloAlpha, 0.0, 0.85));
+
+    // Subtle +-0.5/255 IGN dithering to eliminate 8-bit banding on dark #141A28 canvas
+    float dither = (ign(fragCoord) - 0.5) / 255.0;
+    outCol = clamp(outCol + vec3(dither), 0.0, 1.0);
 
     fragColor = vec4(outCol, base.a);
 }
