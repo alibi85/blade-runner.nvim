@@ -45,9 +45,9 @@ A neon-noir dark colorscheme for **Neovim**, **MacVim / Vim 9**, **Ghostty**, an
   lazy = false,
   priority = 1000,
   opts = {
-    rainbow_brackets = true, -- Tree-sitter bracket depth colors (debounced)
-    sql_strings = true,      -- bold curated SQL keywords inside string literals
-    transparent = false,     -- transparent background for terminal compositors
+    rainbow_brackets = true, -- Tree-sitter bracket colors
+    sql_strings = true,      -- bold SQL keywords inside strings
+    transparent = false,     -- transparent background
     terminal_colors = true,  -- set vim.g.terminal_color_0..15
     on_highlights = nil,     -- function(highlights, palette) end
   },
@@ -60,9 +60,9 @@ A neon-noir dark colorscheme for **Neovim**, **MacVim / Vim 9**, **Ghostty**, an
 
 Calling `setup()` is optional — `:colorscheme blade-runner` works out of the box with default options.
 
-### Ghostty (Theme + Optical Neon Bloom Shader)
+### Ghostty
 
-Copy the Ghostty theme and GLSL bloom shader into `~/.config/ghostty/`:
+Copy the theme and optional bloom shader into `~/.config/ghostty/`:
 
 ```bash
 mkdir -p ~/.config/ghostty/themes ~/.config/ghostty/shaders
@@ -81,7 +81,7 @@ font-thicken = true
 window-colorspace = display-p3
 ```
 
-The shader runs on macOS and Linux, activates only on the Blade Runner theme, and glows syntax highlights while keeping regular text, strings, and comments crisp. On 1x (non-Retina) displays, set `BLOOM_SCALE` to `0.5` at the top of the shader.
+The shader runs on macOS and Linux, activates only on the Blade Runner theme, and glows syntax highlights while keeping regular text, strings, and comments crisp.
 
 ### MacVim / Vim 9
 
@@ -92,7 +92,7 @@ mkdir -p ~/.vim/colors
 cp colors/blade-runner.vim ~/.vim/colors/
 ```
 
-Add to `~/.vimrc` (or `~/.gvimrc` — see [`extras/macvim/gvimrc.example`](extras/macvim/gvimrc.example) for recommended Go syntax flags):
+Add to `~/.vimrc` (or `~/.gvimrc` — see [`extras/macvim/gvimrc.example`](extras/macvim/gvimrc.example)):
 
 ```vim
 syntax on
@@ -100,7 +100,6 @@ set termguicolors
 colorscheme blade-runner
 ```
 
-Includes full 256-color `cterm` fallbacks for terminals running Vim without `termguicolors`.
 
 ### macOS Terminal.app
 
