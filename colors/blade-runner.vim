@@ -133,42 +133,48 @@ hi Error          guifg=#FF0040 guibg=NONE gui=NONE
 hi Todo           guifg=#FEF998 guibg=NONE gui=bold
 
 " Go
-hi link goDeclaration           Keyword
-hi link goDeclType              Keyword
-hi link goStatement             Keyword
-hi link goConditional           Keyword
-hi link goRepeat                Keyword
-hi link goDirective             Keyword
-hi link goPackage               Keyword
-hi link goImport                Keyword
-hi link goType                  Type
-hi link goTypeDecl              Keyword
-hi link goTypeName              Type
+hi! link goDeclaration           Keyword
+hi! link goDeclType              Keyword
+hi! link goStatement             Keyword
+hi! link goConditional           Keyword
+hi! link goRepeat                Keyword
+hi! link goDirective             Keyword
+hi! link goPackage               Keyword
+hi! link goImport                Keyword
+hi! link goType                 goBuiltinsType
+hi! link goTypeDecl             Keyword
+hi! link goTypeName             Type
+hi! link goTypeConstructor      Type
+hi! link goReceiverType         Type
+hi! link goExtraType            Type
 hi goBuiltinsType               guifg=#FF876D guibg=NONE gui=NONE
-hi link goSignedInts            goBuiltinsType
-hi link goUnsignedInts          goBuiltinsType
-hi link goFloats                goBuiltinsType
-hi link goComplexes             goBuiltinsType
+hi! link goSignedInts           goBuiltinsType
+hi! link goUnsignedInts         goBuiltinsType
+hi! link goFloats               goBuiltinsType
+hi! link goComplexes            goBuiltinsType
 hi goConstBuiltin               guifg=#FEF998 guibg=NONE gui=NONE
-hi link goPredefinedIdentifiers goConstBuiltin
+hi! link goPredefinedIdentifiers goConstBuiltin
 hi goBuiltins                   guifg=#FEF998 guibg=NONE gui=NONE
-hi link goFunction              Function
-hi link goFunctionCall          Function
+hi! link goFunction             Function
+hi! link goFunctionCall         Function
+hi! link goOperator             Operator
+hi! link goPointerOperator      Operator
+hi! link goVarArgs              Operator
 hi goProperty                   guifg=#AEE6FC guibg=NONE gui=NONE
-hi link goField                 goProperty
+hi! link goField                goProperty
 hi goBrackets                   guifg=#55A2FF guibg=NONE gui=NONE
-hi link goParen                 goBrackets
-hi link goBlock                 goBrackets
+hi! link goParen                goBrackets
+hi! link goBlock                goBrackets
 
 " SQL
-hi link sqlKeyword              Keyword
-hi link sqlStatement            Keyword
-hi link sqlOperator             Keyword
-hi link sqlType                 goBuiltinsType
-hi link sqlSpecial              goConstBuiltin
-hi link sqlString               String
-hi link sqlNumber               Number
-hi link sqlComment              Comment
+hi! link sqlKeyword              Keyword
+hi! link sqlStatement            Keyword
+hi! link sqlOperator             Keyword
+hi! link sqlType                 goBuiltinsType
+hi! link sqlSpecial              goConstBuiltin
+hi! link sqlString               String
+hi! link sqlNumber               Number
+hi! link sqlComment              Comment
 
 " Markdown
 hi markdownH1                   guifg=#72E7CC guibg=#152632 gui=bold
@@ -177,8 +183,8 @@ hi markdownH3                   guifg=#72E7CC guibg=#152632 gui=bold
 hi markdownH4                   guifg=#72E7CC guibg=#152632 gui=bold
 hi markdownH5                   guifg=#72E7CC guibg=#152632 gui=bold
 hi markdownH6                   guifg=#72E7CC guibg=#152632 gui=bold
-hi link markdownHeadingRule     markdownH1
-hi link markdownHeadingDelimiter markdownH1
+hi! link markdownHeadingRule     markdownH1
+hi! link markdownHeadingDelimiter markdownH1
 hi markdownBold                 guifg=#FF876D guibg=NONE    gui=bold
 hi markdownItalic               guifg=#FF5266 guibg=NONE    gui=italic
 hi markdownStrike               guifg=#606870 guibg=NONE    gui=strikethrough
@@ -192,23 +198,23 @@ hi markdownBlockquote           guifg=#606870 guibg=NONE    gui=italic
 
 " JSON / YAML / TOML
 hi jsonKeyword                  guifg=#72E7CC guibg=NONE gui=NONE
-hi link jsonString              String
-hi link jsonNumber              Number
-hi link jsonBoolean             Boolean
-hi link jsonNull                goConstBuiltin
+hi! link jsonString              String
+hi! link jsonNumber              Number
+hi! link jsonBoolean             Boolean
+hi! link jsonNull                goConstBuiltin
 hi yamlBlockMappingKey          guifg=#72E7CC guibg=NONE gui=NONE
 hi tomlKey                      guifg=#72E7CC guibg=NONE gui=NONE
 hi tomlTable                    guifg=#FFD088 guibg=NONE gui=NONE
 
 " Python / Rust / JS / TS / HTML / CSS
-hi link pythonBuiltin           goBuiltins
-hi link pythonDecorator         Special
-hi link pythonDecoratorName     Special
-hi link rustType                goBuiltinsType
-hi link rustLifetime            Function
-hi link rustAttribute           Special
-hi link htmlTagName             Tag
-hi link htmlArg                 goProperty
-hi link cssClassName            Type
-hi link cssIdentifier           Function
-hi link cssProp                 goProperty
+hi! link pythonBuiltin           goBuiltins
+hi! link pythonDecorator         Special
+hi! link pythonDecoratorName     Special
+hi! link rustType                goBuiltinsType
+hi! link rustLifetime            Function
+hi! link rustAttribute           Special
+hi! link htmlTagName             Tag
+hi! link htmlArg                 goProperty
+hi! link cssClassName            Type
+hi! link cssIdentifier           Function
+hi! link cssProp                 goProperty

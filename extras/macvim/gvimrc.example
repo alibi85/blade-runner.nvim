@@ -7,4 +7,13 @@ set guioptions-=T
 set guioptions-=r
 set guioptions-=L
 set guifont=Meslo\ LG\ M:h12
+
+" Vim's built-in Go syntax leaves these off by default
+let g:go_highlight_types = 1
+let g:go_highlight_extra_types = 1
+let g:go_highlight_fields = 1
+let g:go_highlight_functions = 1
+let g:go_highlight_function_calls = 1
+let g:go_highlight_operators = 1
+
 colorscheme blade-runner
