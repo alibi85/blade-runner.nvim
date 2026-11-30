@@ -114,7 +114,7 @@ Double-click [`extras/terminal-app/blade-runner.terminal`](extras/terminal-app/b
 
 </details>
 
----
+&nbsp;
 
 ## How do I enable the glow seen in the screenshot?
 
