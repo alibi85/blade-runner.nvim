@@ -1,0 +1,10 @@
+" Example ~/.gvimrc for Blade Runner in MacVim
+syntax on
+set number
+set cursorline
+set linespace=6
+set guioptions-=T
+set guioptions-=r
+set guioptions-=L
+set guifont=Meslo\ LG\ M:h12
+colorscheme blade-runner
