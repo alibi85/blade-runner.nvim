@@ -3,7 +3,7 @@
 // Calibrated pixel-for-pixel against Blade Runner for Zed + Meslo Glow on macOS
 // CoreText (24ppem / 12pt @ 2x Retina) while working cross-platform with ANY font:
 //   - Theme-locked via Blade Runner canvas detection (#141A28 / #1B2335 / #101520),
-//     leaving non-Blade-Runner dark and light themes bit-identical (0 changed pixels).
+//     leaving other dark and light themes untouched.
 //   - Exact per-tier Gaussian outer sigmas (Widest 12.00px, Strong 11.04px,
 //     Balanced 10.08px, Shimmer 5.76px) + exact 7x7 inner dark moat for crisp legibility.
 //   - Complete circular 2x2 hardware-bilinear Gaussian grid (zero stippling/aliasing)

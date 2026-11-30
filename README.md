@@ -82,7 +82,7 @@ window-colorspace = display-p3 # match Zed's Display P3 output
 ```
 
 - **Works with any font** on macOS and Linux (Metal / OpenGL / Vulkan).
-- **Canvas-locked:** Activates only on the Blade Runner canvas (`#141A28` / `#1B2335` / `#101520`) — leaving non-Blade-Runner dark and light themes bit-identical (`0` changed pixels).
+- **Canvas-locked:** Activates only on the Blade Runner canvas (`#141A28` / `#1B2335` / `#101520`), leaving other dark and light themes untouched.
 - **Zero-bleed hierarchy:** Functions, keywords, built-in types, types, numbers, constants, and operators receive calibrated per-tier Gaussian halos (tuned for 2x Retina; set `#define BLOOM_SCALE 0.5` at the top of the shader on 1x displays) while foreground text, strings, properties, comments, Markdown links, and tinted diff/diagnostic surfaces stay crisp.
 
 ### MacVim / Vim 9
