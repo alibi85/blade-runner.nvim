@@ -5,22 +5,22 @@ A neon-noir dark colorscheme for **Neovim**, **MacVim / Vim 9**, **Ghostty**, an
 ## Syntax Palette
 
 <!-- BEGIN GENERATED PALETTE -->
-| Scope | Standard | Ghostty Bloom |
-| --- | :---: | :---: |
-| Background<br>`#141A28` | <img src="assets/palette/background.png" alt="Background #141A28" width="124" height="36"> | <img src="assets/palette/background.png" alt="Background #141A28" width="124" height="36"> |
-| Function / Method<br>`#72E7CC` | <img src="assets/palette/function.png" alt="render() standard" width="124" height="36"> | <img src="assets/palette/function-glow.png" alt="render() glow" width="124" height="36"> |
-| Keyword<br>`#FF83A8` | <img src="assets/palette/keyword.png" alt="return standard" width="124" height="36"> | <img src="assets/palette/keyword-glow.png" alt="return glow" width="124" height="36"> |
-| Built-in Type<br>`#FF876D` | <img src="assets/palette/builtin.png" alt="string standard" width="124" height="36"> | <img src="assets/palette/builtin-glow.png" alt="string glow" width="124" height="36"> |
-| Number<br>`#FF5266` | <img src="assets/palette/number.png" alt="2019 standard" width="124" height="36"> | <img src="assets/palette/number-glow.png" alt="2019 glow" width="124" height="36"> |
-| Type / Interface<br>`#FFD088` | <img src="assets/palette/type.png" alt="Replicant standard" width="124" height="36"> | <img src="assets/palette/type-glow.png" alt="Replicant glow" width="124" height="36"> |
-| String<br>`#FCEEA8` | <img src="assets/palette/string.png" alt="SELECT id standard" width="124" height="36"> | <img src="assets/palette/string-glow.png" alt="SELECT id glow" width="124" height="36"> |
-| Attribute / Constant<br>`#FEF998` | <img src="assets/palette/attribute.png" alt="@inline standard" width="124" height="36"> | <img src="assets/palette/attribute-glow.png" alt="@inline glow" width="124" height="36"> |
-| Operator / Bracket<br>`#55A2FF` | <img src="assets/palette/operator.png" alt=":= { } standard" width="124" height="36"> | <img src="assets/palette/operator-glow.png" alt=":= { } glow" width="124" height="36"> |
-| Property / Field<br>`#AEE6FC` | <img src="assets/palette/property.png" alt=".nexus" width="124" height="36"> | <img src="assets/palette/property.png" alt=".nexus" width="124" height="36"> |
-| Foreground / Var<br>`#E8EEF5` | <img src="assets/palette/foreground.png" alt="deckard" width="124" height="36"> | <img src="assets/palette/foreground.png" alt="deckard" width="124" height="36"> |
-| Comment<br>`#606870` | <img src="assets/palette/comment.png" alt="// replicant" width="124" height="36"> | <img src="assets/palette/comment.png" alt="// replicant" width="124" height="36"> |
-| Link Text<br>`#FF6090` | <img src="assets/palette/link-text.png" alt="[docs]" width="124" height="36"> | <img src="assets/palette/link-text.png" alt="[docs]" width="124" height="36"> |
-| Link URI<br>`#20C8B0` | <img src="assets/palette/link-uri.png" alt="zed.dev" width="124" height="36"> | <img src="assets/palette/link-uri.png" alt="zed.dev" width="124" height="36"> |
+| Scope | Standard | Ghostty Bloom | HEX |
+| --- | :---: | :---: | --- |
+| Background | <img src="assets/palette/background.png" alt="Background #141A28" width="124" height="36"> | <img src="assets/palette/background.png" alt="Background #141A28" width="124" height="36"> | `#141A28` |
+| Function / Method | <img src="assets/palette/function.png" alt="render() standard" width="124" height="36"> | <img src="assets/palette/function-glow.png" alt="render() glow" width="124" height="36"> | `#72E7CC` |
+| Keyword | <img src="assets/palette/keyword.png" alt="return standard" width="124" height="36"> | <img src="assets/palette/keyword-glow.png" alt="return glow" width="124" height="36"> | `#FF83A8` |
+| Built-in Type | <img src="assets/palette/builtin.png" alt="string standard" width="124" height="36"> | <img src="assets/palette/builtin-glow.png" alt="string glow" width="124" height="36"> | `#FF876D` |
+| Number | <img src="assets/palette/number.png" alt="2019 standard" width="124" height="36"> | <img src="assets/palette/number-glow.png" alt="2019 glow" width="124" height="36"> | `#FF5266` |
+| Type / Interface | <img src="assets/palette/type.png" alt="Replicant standard" width="124" height="36"> | <img src="assets/palette/type-glow.png" alt="Replicant glow" width="124" height="36"> | `#FFD088` |
+| String | <img src="assets/palette/string.png" alt="SELECT id standard" width="124" height="36"> | <img src="assets/palette/string-glow.png" alt="SELECT id glow" width="124" height="36"> | `#FCEEA8` |
+| Attribute / Constant | <img src="assets/palette/attribute.png" alt="@inline standard" width="124" height="36"> | <img src="assets/palette/attribute-glow.png" alt="@inline glow" width="124" height="36"> | `#FEF998` |
+| Operator / Bracket | <img src="assets/palette/operator.png" alt=":= { } standard" width="124" height="36"> | <img src="assets/palette/operator-glow.png" alt=":= { } glow" width="124" height="36"> | `#55A2FF` |
+| Property / Field | <img src="assets/palette/property.png" alt=".nexus" width="124" height="36"> | <img src="assets/palette/property.png" alt=".nexus" width="124" height="36"> | `#AEE6FC` |
+| Foreground / Var | <img src="assets/palette/foreground.png" alt="deckard" width="124" height="36"> | <img src="assets/palette/foreground.png" alt="deckard" width="124" height="36"> | `#E8EEF5` |
+| Comment | <img src="assets/palette/comment.png" alt="// replicant" width="124" height="36"> | <img src="assets/palette/comment.png" alt="// replicant" width="124" height="36"> | `#606870` |
+| Link Text | <img src="assets/palette/link-text.png" alt="[docs]" width="124" height="36"> | <img src="assets/palette/link-text.png" alt="[docs]" width="124" height="36"> | `#FF6090` |
+| Link URI | <img src="assets/palette/link-uri.png" alt="zed.dev" width="124" height="36"> | <img src="assets/palette/link-uri.png" alt="zed.dev" width="124" height="36"> | `#20C8B0` |
 <!-- END GENERATED PALETTE -->
 
 ## Preview
