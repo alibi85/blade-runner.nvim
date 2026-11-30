@@ -62,26 +62,22 @@ Calling `setup()` is optional — `:colorscheme blade-runner` works out of the b
 
 ### Ghostty
 
-Copy the theme and optional bloom shader into `~/.config/ghostty/`:
+Copy [`extras/ghostty/blade-runner`](extras/ghostty/blade-runner) into `~/.config/ghostty/themes/`:
 
 ```bash
-mkdir -p ~/.config/ghostty/themes ~/.config/ghostty/shaders
+mkdir -p ~/.config/ghostty/themes
 cp extras/ghostty/blade-runner ~/.config/ghostty/themes/
-cp extras/ghostty/blade-runner-bloom.glsl ~/.config/ghostty/shaders/
 ```
 
 Add to `~/.config/ghostty/config`:
 
 ```ini
 theme = blade-runner
-custom-shader = shaders/blade-runner-bloom.glsl
 
 # macOS only:
 font-thicken = true
 window-colorspace = display-p3
 ```
-
-The shader runs on macOS and Linux, activates only on the Blade Runner theme, and glows syntax highlights while keeping regular text, strings, and comments crisp.
 
 ### MacVim / Vim 9
 
@@ -100,10 +96,29 @@ set termguicolors
 colorscheme blade-runner
 ```
 
-
 ### macOS Terminal.app
 
 Double-click [`extras/terminal_app/Blade Runner.terminal`](extras/terminal_app/Blade%20Runner.terminal) to import the profile into Terminal.app.
+
+## How do I enable the glow seen in the screenshot?
+
+The glow in the Neovim screenshots comes from the included Ghostty shader (macOS and Linux):
+
+1. Install [Ghostty](https://ghostty.org) and enable the `blade-runner` theme above
+2. Copy [`extras/ghostty/blade-runner-bloom.glsl`](extras/ghostty/blade-runner-bloom.glsl) into `~/.config/ghostty/shaders/`:
+
+```bash
+mkdir -p ~/.config/ghostty/shaders
+cp extras/ghostty/blade-runner-bloom.glsl ~/.config/ghostty/shaders/
+```
+
+3. Add to `~/.config/ghostty/config`:
+
+```ini
+custom-shader = shaders/blade-runner-bloom.glsl
+```
+
+The shader activates only on the Blade Runner theme, glowing syntax highlights while keeping regular text, strings, and comments crisp.
 
 &nbsp;
 
