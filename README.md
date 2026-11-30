@@ -4,6 +4,7 @@ A neon-noir dark colorscheme for **Neovim**, **MacVim / Vim 9**, **Ghostty**, an
 
 ## Syntax Palette
 
+<!-- BEGIN GENERATED PALETTE -->
 | Scope | Standard | Ghostty Bloom | HEX |
 | --- | :---: | :---: | --- |
 | Background | <img src="assets/palette/background.png" alt="Background #141A28" width="156" height="34"> | <img src="assets/palette/background.png" alt="Background #141A28" width="156" height="34"> | `#141A28` |
@@ -20,20 +21,21 @@ A neon-noir dark colorscheme for **Neovim**, **MacVim / Vim 9**, **Ghostty**, an
 | Comment | <img src="assets/palette/comment.png" alt="// replicant" width="156" height="34"> | <img src="assets/palette/comment.png" alt="// replicant" width="156" height="34"> | `#606870` |
 | Link Text | <img src="assets/palette/link-text.png" alt="[docs]" width="156" height="34"> | <img src="assets/palette/link-text.png" alt="[docs]" width="156" height="34"> | `#FF6090` |
 | Link URI | <img src="assets/palette/link-uri.png" alt="zed.dev" width="156" height="34"> | <img src="assets/palette/link-uri.png" alt="zed.dev" width="156" height="34"> | `#20C8B0` |
+<!-- END GENERATED PALETTE -->
 
 ## Preview
 
 ### Neovim + Ghostty (GPU Bloom Shader)
 
-![Blade Runner in Neovim and Ghostty](assets/preview-ghostty-nvim.png)
+![Blade Runner in Neovim and Ghostty](https://raw.githubusercontent.com/alibi85/blade-runner.nvim/assets/preview-ghostty-nvim.png)
 
 ### Git Diff (`nvim -d`)
 
-![Blade Runner Git Diff](assets/preview-diff.png)
+![Blade Runner Git Diff](https://raw.githubusercontent.com/alibi85/blade-runner.nvim/assets/preview-diff.png)
 
 ### MacVim
 
-![Blade Runner in MacVim](assets/preview-macvim.png)
+![Blade Runner in MacVim](https://raw.githubusercontent.com/alibi85/blade-runner.nvim/assets/preview-macvim.png)
 
 ## Installation
 
@@ -58,7 +60,7 @@ A neon-noir dark colorscheme for **Neovim**, **MacVim / Vim 9**, **Ghostty**, an
 }
 ```
 
-Calling `setup()` is optional — `:colorscheme blade-runner` works out of the box with default options.
+Calling `setup()` is optional — `:colorscheme blade-runner` works out of the box with default options. See `:help blade-runner` for full documentation.
 
 ### Ghostty
 
@@ -81,14 +83,14 @@ window-colorspace = display-p3
 
 ### MacVim / Vim 9
 
-Copy [`colors/blade-runner.vim`](colors/blade-runner.vim) into `~/.vim/colors/`:
+Install as a Vim package so the colorscheme, Python syntax fix, and help docs load automatically:
 
 ```bash
-mkdir -p ~/.vim/colors
-cp colors/blade-runner.vim ~/.vim/colors/
+mkdir -p ~/.vim/pack/themes/start
+git clone https://github.com/alibi85/blade-runner.nvim.git ~/.vim/pack/themes/start/blade-runner.nvim
 ```
 
-Add to `~/.vimrc` (or `~/.gvimrc` — see [`extras/macvim/gvimrc.example`](extras/macvim/gvimrc.example)):
+Add to `~/.vimrc` (or `~/.gvimrc` — see [`extras/vim/gvimrc.example`](extras/vim/gvimrc.example)):
 
 ```vim
 syntax on
@@ -98,7 +100,7 @@ colorscheme blade-runner
 
 ### macOS Terminal.app
 
-Double-click [`extras/terminal_app/Blade Runner.terminal`](extras/terminal_app/Blade%20Runner.terminal) to import the profile into Terminal.app.
+Double-click [`extras/terminal-app/blade-runner.terminal`](extras/terminal-app/blade-runner.terminal) to import the profile into Terminal.app.
 
 ## How do I enable the glow seen in the screenshot?
 

@@ -1,0 +1,144 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Vim
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y vim
+
+      - uses: rhysd/action-setup-vim@v1
+        with:
+          neovim: true
+          version: stable
+
+      - name: Verify generated files are up to date
+        run: |
+          nvim --headless -u NONE -l scripts/build.lua
+          git diff --exit-code
+
+      - name: Verify palette.lua is the single source of hex literals in lua/
+        run: |
+          if grep -rn --exclude="palette.lua" '#[0-9A-Fa-f]\{6\}' lua/; then
+            echo "Found hardcoded hex color outside lua/blade-runner/palette.lua"
+            exit 1
+          fi
+
+      - name: Smoke test Neovim
+        run: |
+          nvim --headless -u NONE \
+            --cmd "set rtp^=$PWD | set rtp+=$PWD/after" \
+            -c "lua
+              local palette = require('blade-runner.palette')
+              vim.cmd('syntax on')
+              vim.cmd('colorscheme blade-runner')
+              assert(vim.v.errmsg == '', 'errmsg: ' .. vim.v.errmsg)
+              assert(vim.g.colors_name == 'blade-runner', 'colors_name mismatch')
+
+              local norm = vim.api.nvim_get_hl(0, { name = 'Normal', link = false })
+              assert(string.format('#%06X', norm.bg) == palette.bg, 'Normal bg mismatch')
+
+              local added = vim.api.nvim_get_hl(0, { name = 'Added', link = false })
+              assert(string.format('#%06X', added.fg) == palette.teal, 'Added fg mismatch')
+              assert(string.format('#%06X', added.bg) == palette.diff_add_bg, 'Added bg mismatch')
+
+              -- Verify after/syntax/python.vim preserves yellow for pythonBoolean/pythonConstant
+              vim.cmd('enew | setfiletype python')
+              local pb = vim.api.nvim_get_hl(0, { name = 'pythonBoolean', link = false })
+              local pc = vim.api.nvim_get_hl(0, { name = 'pythonConstant', link = false })
+              assert(string.format('#%06X', pb.fg) == palette.yellow, 'pythonBoolean fg mismatch')
+              assert(string.format('#%06X', pc.fg) == palette.yellow, 'pythonConstant fg mismatch')
+
+              -- Verify setup options & on_highlights hook
+              require('blade-runner').setup({
+                transparent = true,
+                rainbow_brackets = false,
+                sql_strings = false,
+                on_highlights = function(hl, c)
+                  hl.CustomTestGroup = { fg = c.pink, bold = true }
+                end,
+              })
+              vim.cmd('colorscheme blade-runner')
+              local norm_t = vim.api.nvim_get_hl(0, { name = 'Normal', link = false })
+              assert(norm_t.bg == nil, 'transparent Normal bg should be nil')
+              local custom = vim.api.nvim_get_hl(0, { name = 'CustomTestGroup', link = false })
+              assert(string.format('#%06X', custom.fg) == palette.pink and custom.bold, 'on_highlights failed')
+
+              -- Verify switching away cleans up cleanly
+              vim.cmd('colorscheme habamax')
+              assert(vim.v.errmsg == '', 'switch-away errmsg: ' .. vim.v.errmsg)
+
+              -- Verify helptags parse cleanly
+              vim.cmd('helptags doc')
+              assert(vim.v.errmsg == '', 'helptags errmsg: ' .. vim.v.errmsg)
+            " -c "qa!"
+
+      - name: Smoke test Vim 9 native package
+        run: |
+          set -euo pipefail
+          TMPHOME=$(mktemp -d)
+          trap 'rm -rf "$TMPHOME"' EXIT
+          mkdir -p "$TMPHOME/.vim/pack/themes/start"
+          ln -s "$PWD" "$TMPHOME/.vim/pack/themes/start/blade-runner.nvim"
+
+          cat > "$TMPHOME/.vimrc" <<'VIM'
+          syntax on
+          set termguicolors
+          colorscheme blade-runner
+          VIM
+
+          cat > "$TMPHOME/test.py" <<'PY'
+          x = True
+          y = False
+          z = None
+          PY
+
+          cat > "$TMPHOME/check_pkg.vim" <<'VIM'
+          if v:errmsg !=# '' | cquit 1 | endif
+          if synIDattr(synIDtrans(hlID('pythonBoolean')), 'fg#', 'gui') !=? '#FEF998' | cquit 2 | endif
+          if synIDattr(synIDtrans(hlID('pythonConstant')), 'fg#', 'gui') !=? '#FEF998' | cquit 3 | endif
+          if synIDattr(synIDtrans(synID(1, 5, 1)), 'fg#', 'gui') !=? '#FEF998' | cquit 4 | endif
+          if synIDattr(synIDtrans(synID(2, 5, 1)), 'fg#', 'gui') !=? '#FEF998' | cquit 5 | endif
+          if synIDattr(synIDtrans(synID(3, 5, 1)), 'fg#', 'gui') !=? '#FEF998' | cquit 6 | endif
+          if synIDattr(synIDtrans(hlID('Added')), 'fg#', 'gui') !=? '#72E7CC' | cquit 7 | endif
+          if synIDattr(synIDtrans(hlID('Added')), 'bg#', 'gui') !=? '#16313A' | cquit 8 | endif
+          if synIDattr(synIDtrans(hlID('Changed')), 'fg#', 'gui') !=? '#FFD088' | cquit 9 | endif
+          if synIDattr(synIDtrans(hlID('Changed')), 'bg#', 'gui') !=? '#302D2B' | cquit 10 | endif
+          if synIDattr(synIDtrans(hlID('Removed')), 'fg#', 'gui') !=? '#FF5266' | cquit 11 | endif
+          if synIDattr(synIDtrans(hlID('Removed')), 'bg#', 'gui') !=? '#34172E' | cquit 12 | endif
+          qa!
+          VIM
+
+          # Order 1: real ~/.vimrc startup opening test.py directly
+          HOME="$TMPHOME" vim -N --not-a-term -es -u "$TMPHOME/.vimrc" "$TMPHOME/test.py" -S "$TMPHOME/check_pkg.vim"
+
+          # Order 2: colorscheme before syntax on
+          cat > "$TMPHOME/check_order2.vim" <<'VIM'
+          packloadall
+          set termguicolors
+          colorscheme blade-runner
+          syntax on
+          enew
+          setfiletype python
+          if v:errmsg !=# '' | cquit 21 | endif
+          if synIDattr(synIDtrans(hlID('pythonBoolean')), 'fg#', 'gui') !=? '#FEF998' | cquit 22 | endif
+          if synIDattr(synIDtrans(hlID('pythonConstant')), 'fg#', 'gui') !=? '#FEF998' | cquit 23 | endif
+          qa!
+          VIM
+          vim -Nu NONE --not-a-term -es --cmd 'set rtp=$VIMRUNTIME' --cmd "set packpath=$TMPHOME/.vim" -S "$TMPHOME/check_order2.vim"
+
+          # Order 3: Vi-compatible mode (no backslash line continuations)
+          vim -u NONE --not-a-term -es \
+            -c "set compatible" \
+            -c "source colors/blade-runner.vim" \
+            -c "if v:errmsg !=# '' | cquit 31 | endif" \
+            -c "qa!"

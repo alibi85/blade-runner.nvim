@@ -1,4 +1,5 @@
--- Blade Runner palette — exact 1:1 parity with blade-runner-zed (themes/blade-runner.json)
+-- Blade Runner palette — single source of truth for Neovim, Vim 9, Ghostty, and README.
+-- Run `nvim --headless -u NONE -l scripts/build.lua` after editing this file.
 local M = {
   -- Surfaces & borders
   bg = "#141A28",
@@ -15,6 +16,7 @@ local M = {
   fg_dim = "#606870",
   fg_disabled = "#505860",
   gutter = "#404850",
+  white = "#FFFFFF",
 
   -- Syntax neons
   teal = "#72E7CC",       -- functions, methods, headings, tags
@@ -42,7 +44,7 @@ local M = {
   info = "#80A8D0",
   hint = "#8090A0",
 
-  -- Pre-composited opaque tints on #141A28 (for terminals/MacVim without alpha guibg)
+  -- Pre-composited opaque tints on bg (for terminals/MacVim without alpha guibg)
   diff_add_bg = "#16313A",      -- #20C8B022
   diff_del_bg = "#34172E",      -- #EE085026
   diff_change_bg = "#302D2B",   -- #F0B04020
@@ -59,53 +61,36 @@ local M = {
   inline_code_bg = "#152D37",   -- #20C8B01C
   heading_bg = "#152632",       -- #20C8B012
   regex_bg = "#252A30",         -- #FEF99812
+}
 
-  -- Rainbow bracket cycle (matches Zed accents order 1:1)
-  rainbow = {
-    "#55A2FF", -- depth 1: electric blue
-    "#FFD088", -- depth 2: warm gold
-    "#FEF998", -- depth 3: neon yellow
-    "#FF5266", -- depth 4: crimson
-    "#72E7CC", -- depth 5: mint teal
-    "#FCEEA8", -- depth 6: soft cream
-  },
+-- Rainbow bracket cycle (matches Zed accents order 1:1)
+M.rainbow = {
+  M.blue,   -- depth 1: electric blue
+  M.gold,   -- depth 2: warm gold
+  M.yellow, -- depth 3: neon yellow
+  M.red,    -- depth 4: crimson
+  M.teal,   -- depth 5: mint teal
+  M.cream,  -- depth 6: soft cream
+}
 
-  -- Terminal ANSI 0..15 (exact match to Zed terminal.ansi.*)
-  ansi = {
-    [0] = "#3B4658",
-    [1] = "#F2245C",
-    [2] = "#34BA9A",
-    [3] = "#F0B040",
-    [4] = "#3878D0",
-    [5] = "#FF2870",
-    [6] = "#20C8D0",
-    [7] = "#E8EEF5",
-    [8] = "#606D80",
-    [9] = "#FF6488",
-    [10] = "#72E7CC",
-    [11] = "#F8D080",
-    [12] = "#80A8D0",
-    [13] = "#FF88B4",
-    [14] = "#8CE6F5",
-    [15] = "#FFFFFF",
-  },
-  -- 256-color cterm fallback mapping (used when termguicolors is disabled)
-  hex_to_cterm = {
-    ["#141A28"] = 234, ["#101520"] = 233, ["#1A2233"] = 235, ["#1B2335"] = 235,
-    ["#303840"] = 237, ["#242C38"] = 236, ["#283242"] = 236,
-    ["#E8EEF5"] = 254, ["#8090A0"] = 245, ["#606870"] = 242, ["#505860"] = 240,
-    ["#404850"] = 238, ["#FFFFFF"] = 231,
-    ["#72E7CC"] = 116, ["#FF83A8"] = 211, ["#FF876D"] = 209, ["#FF5266"] = 203,
-    ["#FFD088"] = 222, ["#FCEEA8"] = 229, ["#FEF998"] = 228, ["#55A2FF"] = 75,
-    ["#AEE6FC"] = 153,
-    ["#FF2870"] = 197, ["#16335B"] = 24,  ["#1858A8"] = 25,  ["#20C8B0"] = 43,
-    ["#FF6090"] = 204, ["#F0B040"] = 215, ["#EE0850"] = 197,
-    ["#FF0040"] = 197, ["#EB4614"] = 202, ["#80A8D0"] = 110,
-    ["#16313A"] = 23,  ["#34172E"] = 52,  ["#302D2B"] = 236, ["#174046"] = 23,
-    ["#4B1532"] = 52,  ["#2F1332"] = 52,  ["#2F3220"] = 58,  ["#162238"] = 24,
-    ["#4F422E"] = 58,  ["#163039"] = 23,  ["#372437"] = 53,  ["#213553"] = 24,
-    ["#152D37"] = 23,  ["#152632"] = 23,  ["#252A30"] = 236,
-  },
+-- Terminal ANSI 0..15 (exact match to Zed terminal.ansi.*)
+M.ansi = {
+  [0] = "#3B4658",
+  [1] = "#F2245C",
+  [2] = "#34BA9A",
+  [3] = M.amber,
+  [4] = "#3878D0",
+  [5] = M.cursor,
+  [6] = "#20C8D0",
+  [7] = M.fg,
+  [8] = "#606D80",
+  [9] = "#FF6488",
+  [10] = M.teal,
+  [11] = "#F8D080",
+  [12] = M.info,
+  [13] = "#FF88B4",
+  [14] = "#8CE6F5",
+  [15] = M.white,
 }
 
 return M

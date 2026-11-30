@@ -1,19 +1,12 @@
+local config = require("blade-runner.config")
+local util = require("blade-runner.util")
+
 local M = {}
-
-local defaults = {
-  rainbow_brackets = true,
-  sql_strings = true,
-  transparent = false,
-  terminal_colors = true,
-  on_highlights = nil,
-}
-
-M.config = vim.deepcopy(defaults)
 
 local lifecycle_group = vim.api.nvim_create_augroup("BladeRunnerLifecycle", { clear = true })
 
 function M.setup(opts)
-  M.config = vim.tbl_deep_extend("force", vim.deepcopy(defaults), opts or {})
+  config.setup(opts)
 end
 
 function M.load()
@@ -28,58 +21,41 @@ function M.load()
   vim.g.colors_name = "blade-runner"
 
   local palette = require("blade-runner.palette")
-  local groups = require("blade-runner.groups").build(palette, M.config)
-  local cterm_map = palette.hex_to_cterm
+  local groups = require("blade-runner.groups").build(palette, config.options)
 
   for name, spec in pairs(groups) do
     if not spec.link then
       if spec.fg and not spec.ctermfg then
-        spec.ctermfg = cterm_map[spec.fg]
+        spec.ctermfg = util.hex_to_cterm(spec.fg)
       end
       if spec.bg and not spec.ctermbg then
-        spec.ctermbg = cterm_map[spec.bg]
+        spec.ctermbg = util.hex_to_cterm(spec.bg)
       end
     end
     vim.api.nvim_set_hl(0, name, spec)
   end
 
-  if M.config.terminal_colors then
+  if config.options.terminal_colors then
     for i = 0, 15 do
       vim.g["terminal_color_" .. i] = palette.ansi[i]
     end
   end
 
-  local rainbow = require("blade-runner.rainbow")
-  if M.config.rainbow_brackets then
+  local rainbow = require("blade-runner.features.rainbow")
+  if config.options.rainbow_brackets then
     rainbow.enable()
   else
     rainbow.disable()
   end
 
-  local sql_strings = require("blade-runner.sql_strings")
-  if M.config.sql_strings then
+  local sql_strings = require("blade-runner.features.sql_strings")
+  if config.options.sql_strings then
     sql_strings.enable()
   else
     sql_strings.disable()
   end
 
-  -- Clean up extmarks and autocmds if the user switches to another colorscheme
   vim.api.nvim_clear_autocmds({ group = lifecycle_group })
-  vim.api.nvim_create_autocmd("Syntax", {
-    group = lifecycle_group,
-    pattern = "python",
-    callback = function()
-      -- Vim's built-in syntax/python.vim runs `hi! def link pythonBoolean Function`
-      -- and `hi! def link pythonConstant Function`, overriding colorscheme links.
-      -- Schedule so this still wins if colorscheme ran in init.lua before synload.vim.
-      vim.schedule(function()
-        if vim.g.colors_name == "blade-runner" then
-          vim.api.nvim_set_hl(0, "pythonBoolean", { fg = palette.yellow, ctermfg = cterm_map[palette.yellow] })
-          vim.api.nvim_set_hl(0, "pythonConstant", { fg = palette.yellow, ctermfg = cterm_map[palette.yellow] })
-        end
-      end)
-    end,
-  })
   vim.api.nvim_create_autocmd("ColorScheme", {
     group = lifecycle_group,
     callback = function()

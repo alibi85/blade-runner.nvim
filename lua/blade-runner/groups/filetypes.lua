@@ -1,0 +1,123 @@
+local M = {}
+
+function M.get(c)
+  return {
+    -- Go
+    goDeclaration = { fg = c.pink },
+    goDeclType = { fg = c.pink },
+    goStatement = { fg = c.pink },
+    goConditional = { fg = c.pink },
+    goRepeat = { fg = c.pink },
+    goDirective = { fg = c.pink },
+    goPackage = { fg = c.pink },
+    goImport = { fg = c.pink },
+    goType = { fg = c.coral },
+    goTypeDecl = { fg = c.pink },
+    goTypeName = { fg = c.gold },
+    goTypeConstructor = { fg = c.gold },
+    goReceiverType = { fg = c.gold },
+    goExtraType = { fg = c.gold },
+    goSignedInts = { fg = c.coral },
+    goUnsignedInts = { fg = c.coral },
+    goFloats = { fg = c.coral },
+    goComplexes = { fg = c.coral },
+    goPredefinedIdentifiers = { fg = c.yellow },
+    goBuiltins = { fg = c.yellow },
+    goFunction = { fg = c.teal },
+    goFunctionCall = { fg = c.teal },
+    goOperator = { fg = c.blue },
+    goPointerOperator = { fg = c.blue },
+    goVarArgs = { fg = c.blue },
+    goField = { fg = c.ice },
+    goParen = { fg = c.blue },
+    goBlock = { fg = c.blue },
+
+    -- SQL
+    sqlKeyword = { fg = c.pink },
+    sqlStatement = { fg = c.pink },
+    sqlOperator = { fg = c.pink },
+    sqlType = { fg = c.coral },
+    sqlSpecial = { fg = c.yellow },
+    sqlString = { fg = c.cream },
+    sqlNumber = { fg = c.red },
+    sqlComment = { fg = c.fg_dim, italic = true },
+
+    -- Markdown
+    markdownH1 = { fg = c.teal, bg = c.heading_bg, bold = true },
+    markdownH2 = { fg = c.teal, bg = c.heading_bg, bold = true },
+    markdownH3 = { fg = c.teal, bg = c.heading_bg, bold = true },
+    markdownH4 = { fg = c.teal, bg = c.heading_bg, bold = true },
+    markdownH5 = { fg = c.teal, bg = c.heading_bg, bold = true },
+    markdownH6 = { fg = c.teal, bg = c.heading_bg, bold = true },
+    markdownHeadingRule = { link = "markdownH1" },
+    markdownHeadingDelimiter = { link = "markdownH1" },
+    markdownBold = { fg = c.coral, bold = true },
+    markdownItalic = { fg = c.red, italic = true },
+    markdownStrike = { fg = c.fg_dim, strikethrough = true },
+    markdownCode = { fg = c.yellow, bg = c.inline_code_bg },
+    markdownCodeBlock = { fg = c.cream },
+    markdownCodeDelimiter = { fg = c.yellow, bg = c.inline_code_bg },
+    markdownLinkText = { fg = c.link },
+    markdownUrl = { fg = c.accent },
+    markdownListMarker = { fg = c.teal },
+    markdownBlockquote = { fg = c.fg_dim, italic = true },
+
+    -- JSON / YAML / TOML
+    jsonKeyword = { fg = c.teal },
+    jsonString = { fg = c.cream },
+    jsonNumber = { fg = c.red },
+    jsonBoolean = { fg = c.yellow },
+    jsonNull = { fg = c.yellow },
+    yamlBlockMappingKey = { fg = c.teal },
+    yamlBool = { fg = c.yellow },
+    yamlNull = { fg = c.yellow },
+    tomlKey = { fg = c.teal },
+    tomlTable = { fg = c.gold },
+
+    -- Python
+    pythonBuiltin = { fg = c.yellow },
+    pythonBoolean = { fg = c.yellow },
+    pythonConstant = { fg = c.yellow },
+    pythonNone = { fg = c.yellow },
+    pythonDecorator = { fg = c.yellow, italic = true },
+    pythonDecoratorName = { fg = c.yellow, italic = true },
+
+    -- Rust
+    rustType = { fg = c.coral },
+    rustTrait = { fg = c.gold },
+    rustDeriveTrait = { fg = c.gold },
+    rustModPath = { fg = c.gold },
+    rustLifetime = { fg = c.teal },
+    rustMacro = { fg = c.teal },
+    rustAttribute = { fg = c.yellow, italic = true },
+    rustDerive = { fg = c.yellow, italic = true },
+
+    -- TypeScript
+    typescriptPredefinedType = { fg = c.coral },
+    typescriptInterfaceName = { fg = c.gold },
+    typescriptTypeReference = { fg = c.gold },
+    typescriptAliasDeclaration = { fg = c.gold },
+    typescriptClassName = { fg = c.gold },
+    typescriptFuncName = { fg = c.teal },
+    typescriptCall = { fg = c.teal },
+    typescriptMember = { fg = c.ice },
+    typescriptProp = { fg = c.ice },
+    typescriptGlobal = { fg = c.fg },
+    typescriptGlobalMethod = { fg = c.teal },
+    typescriptBraces = { fg = c.blue },
+    typescriptParens = { fg = c.blue },
+    typescriptRegexpString = { fg = c.yellow, bg = c.regex_bg },
+
+    -- HTML / CSS / Lua
+    htmlTagName = { fg = c.teal },
+    htmlSpecialTagName = { fg = c.teal },
+    htmlArg = { fg = c.ice },
+    cssClassName = { fg = c.gold },
+    cssIdentifier = { fg = c.teal },
+    cssProp = { fg = c.ice },
+    cssPseudoClassId = { fg = c.yellow, italic = true },
+    luaFunction = { fg = c.pink },
+  }
+end
+
+return M

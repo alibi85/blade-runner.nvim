@@ -1,265 +1,241 @@
-" Blade Runner colorscheme for Neovim, MacVim, and Vim 9
-" Exact 1:1 palette parity with Blade Runner for Zed (with 256-color cterm fallback)
+" Blade Runner colorscheme for Neovim and MacVim / Vim 9
+" Generated from lua/blade-runner/palette.lua by scripts/build.lua — do not edit by hand.
 
 if has('nvim')
-  lua require('blade-runner').load()
+  lua require("blade-runner").load()
   finish
 endif
 
-set background=dark
 hi clear
 if exists('syntax_on')
   syntax reset
 endif
+
+set background=dark
 let g:colors_name = 'blade-runner'
 
-" Terminal ANSI 0..15 for Vim 9 / MacVim :terminal
 let g:terminal_ansi_colors = ['#3B4658', '#F2245C', '#34BA9A', '#F0B040', '#3878D0', '#FF2870', '#20C8D0', '#E8EEF5', '#606D80', '#FF6488', '#72E7CC', '#F8D080', '#80A8D0', '#FF88B4', '#8CE6F5', '#FFFFFF']
 
-" Core UI
-hi Normal         guifg=#E8EEF5 guibg=#141A28 gui=NONE ctermfg=254 ctermbg=234 cterm=NONE
-hi NormalNC       guifg=#E8EEF5 guibg=#141A28 gui=NONE ctermfg=254 ctermbg=234 cterm=NONE
-hi EndOfBuffer    guifg=#141A28 guibg=#141A28 gui=NONE ctermfg=234 ctermbg=234 cterm=NONE
-hi NonText        guifg=#283242 guibg=NONE    gui=NONE ctermfg=236 ctermbg=NONE cterm=NONE
-hi Whitespace     guifg=#283242 guibg=NONE    gui=NONE ctermfg=236 ctermbg=NONE cterm=NONE
-hi SpecialKey     guifg=#404850 guibg=NONE    gui=NONE ctermfg=238 ctermbg=NONE cterm=NONE
-hi Conceal        guifg=#8090A0 guibg=NONE    gui=NONE ctermfg=245 ctermbg=NONE cterm=NONE
-
-hi Cursor         guifg=#141A28 guibg=#FF2870 gui=NONE ctermfg=234 ctermbg=197 cterm=NONE
-hi lCursor        guifg=#141A28 guibg=#FF2870 gui=NONE ctermfg=234 ctermbg=197 cterm=NONE
-hi CursorIM       guifg=#141A28 guibg=#FF2870 gui=NONE ctermfg=234 ctermbg=197 cterm=NONE
-hi CursorLine     guibg=#1B2335 gui=NONE               ctermbg=235 cterm=NONE
-hi CursorColumn   guibg=#1B2335 gui=NONE               ctermbg=235 cterm=NONE
-hi ColorColumn    guibg=#1B2335 gui=NONE               ctermbg=235 cterm=NONE
-hi LineNr         guifg=#404850 guibg=#141A28 gui=NONE ctermfg=238 ctermbg=234 cterm=NONE
-hi CursorLineNr   guifg=#F0B040 guibg=#1B2335 gui=NONE ctermfg=215 ctermbg=235 cterm=NONE
-hi CursorLineSign guifg=NONE    guibg=#1B2335 gui=NONE ctermfg=NONE ctermbg=235 cterm=NONE
+" Editor UI
+hi Added guifg=#72E7CC guibg=#16313A gui=NONE ctermfg=80 ctermbg=235 cterm=NONE
+hi Changed guifg=#FFD088 guibg=#302D2B gui=NONE ctermfg=222 ctermbg=236 cterm=NONE
+hi ColorColumn guibg=#1B2335 gui=NONE ctermbg=235 cterm=NONE
+hi Conceal guifg=#8090A0 gui=NONE ctermfg=103 cterm=NONE
+hi CurSearch guifg=#141A28 guibg=#F0B040 gui=NONE ctermfg=234 ctermbg=215 cterm=NONE
+hi Cursor guifg=#141A28 guibg=#FF2870 gui=NONE ctermfg=234 ctermbg=197 cterm=NONE
+hi CursorColumn guibg=#1B2335 gui=NONE ctermbg=235 cterm=NONE
+hi CursorIM guifg=#141A28 guibg=#FF2870 gui=NONE ctermfg=234 ctermbg=197 cterm=NONE
+hi CursorLine guibg=#1B2335 gui=NONE ctermbg=235 cterm=NONE
 hi CursorLineFold guifg=#F0B040 guibg=#1B2335 gui=NONE ctermfg=215 ctermbg=235 cterm=NONE
-hi SignColumn     guifg=#404850 guibg=#141A28 gui=NONE ctermfg=238 ctermbg=234 cterm=NONE
-hi FoldColumn     guifg=#404850 guibg=#141A28 gui=NONE ctermfg=238 ctermbg=234 cterm=NONE
-hi Folded         guifg=#606870 guibg=#1B2335 gui=italic ctermfg=242 ctermbg=235 cterm=italic
-
-hi Visual         guibg=#16335B gui=NONE               ctermbg=24  cterm=NONE
-hi VisualNOS      guibg=#16335B gui=NONE               ctermbg=24  cterm=NONE
-hi Search         guifg=#E8EEF5 guibg=#4F422E gui=NONE ctermfg=254 ctermbg=58  cterm=NONE
-hi CurSearch      guifg=#141A28 guibg=#F0B040 gui=NONE ctermfg=234 ctermbg=215 cterm=NONE
-hi IncSearch      guifg=#141A28 guibg=#FF2870 gui=NONE ctermfg=234 ctermbg=197 cterm=NONE
-hi MatchParen     guifg=#FEF998 guibg=#213553 gui=NONE ctermfg=228 ctermbg=24  cterm=NONE
-
-hi StatusLine     guifg=#E8EEF5 guibg=#101520 gui=NONE ctermfg=254 ctermbg=233 cterm=NONE
-hi StatusLineNC   guifg=#606870 guibg=#101520 gui=NONE ctermfg=242 ctermbg=233 cterm=NONE
-hi StatusLineTerm   guifg=#E8EEF5 guibg=#101520 gui=NONE ctermfg=254 ctermbg=233 cterm=NONE
+hi CursorLineNr guifg=#F0B040 guibg=#1B2335 gui=NONE ctermfg=215 ctermbg=235 cterm=NONE
+hi CursorLineSign guibg=#1B2335 gui=NONE ctermbg=235 cterm=NONE
+hi DiffAdd guibg=#16313A gui=NONE ctermbg=235 cterm=NONE
+hi DiffChange guibg=#302D2B gui=NONE ctermbg=236 cterm=NONE
+hi DiffDelete guifg=#EE0850 guibg=#34172E gui=NONE ctermfg=197 ctermbg=235 cterm=NONE
+hi DiffText guibg=#174046 gui=NONE ctermbg=236 cterm=NONE
+hi Directory guifg=#72E7CC gui=NONE ctermfg=80 cterm=NONE
+hi EndOfBuffer guifg=#141A28 guibg=#141A28 gui=NONE ctermfg=234 ctermbg=234 cterm=NONE
+hi ErrorMsg guifg=#FF0040 gui=bold ctermfg=197 cterm=bold
+hi FloatBorder guifg=#303840 guibg=#101520 gui=NONE ctermfg=237 ctermbg=233 cterm=NONE
+hi FloatTitle guifg=#72E7CC guibg=#101520 gui=bold ctermfg=80 ctermbg=233 cterm=bold
+hi FoldColumn guifg=#404850 guibg=#141A28 gui=NONE ctermfg=238 ctermbg=234 cterm=NONE
+hi Folded guifg=#606870 guibg=#1B2335 gui=italic ctermfg=242 ctermbg=235 cterm=italic
+hi IncSearch guifg=#141A28 guibg=#FF2870 gui=NONE ctermfg=234 ctermbg=197 cterm=NONE
+hi LineNr guifg=#404850 guibg=#141A28 gui=NONE ctermfg=238 ctermbg=234 cterm=NONE
+hi LineNrAbove guifg=#404850 guibg=#141A28 gui=NONE ctermfg=238 ctermbg=234 cterm=NONE
+hi LineNrBelow guifg=#404850 guibg=#141A28 gui=NONE ctermfg=238 ctermbg=234 cterm=NONE
+hi MatchParen guifg=#FEF998 guibg=#213553 gui=NONE ctermfg=228 ctermbg=237 cterm=NONE
+hi ModeMsg guifg=#72E7CC gui=NONE ctermfg=80 cterm=NONE
+hi MoreMsg guifg=#72E7CC gui=NONE ctermfg=80 cterm=NONE
+hi MsgArea guifg=#E8EEF5 guibg=#141A28 gui=NONE ctermfg=255 ctermbg=234 cterm=NONE
+hi NonText guifg=#283242 gui=NONE ctermfg=236 cterm=NONE
+hi Normal guifg=#E8EEF5 guibg=#141A28 gui=NONE ctermfg=255 ctermbg=234 cterm=NONE
+hi NormalFloat guifg=#E8EEF5 guibg=#101520 gui=NONE ctermfg=255 ctermbg=233 cterm=NONE
+hi NormalNC guifg=#E8EEF5 guibg=#141A28 gui=NONE ctermfg=255 ctermbg=234 cterm=NONE
+hi Pmenu guifg=#E8EEF5 guibg=#101520 gui=NONE ctermfg=255 ctermbg=233 cterm=NONE
+hi PmenuExtra guifg=#8090A0 guibg=#101520 gui=NONE ctermfg=103 ctermbg=233 cterm=NONE
+hi PmenuExtraSel guifg=#E8EEF5 guibg=#1858A8 gui=NONE ctermfg=255 ctermbg=25 cterm=NONE
+hi PmenuKind guifg=#FFD088 guibg=#101520 gui=NONE ctermfg=222 ctermbg=233 cterm=NONE
+hi PmenuKindSel guifg=#FFD088 guibg=#1858A8 gui=NONE ctermfg=222 ctermbg=25 cterm=NONE
+hi PmenuSbar guibg=#101520 gui=NONE ctermbg=233 cterm=NONE
+hi PmenuSel guifg=#FFFFFF guibg=#1858A8 gui=NONE ctermfg=231 ctermbg=25 cterm=NONE
+hi PmenuThumb guibg=#303840 gui=NONE ctermbg=237 cterm=NONE
+hi Question guifg=#72E7CC gui=NONE ctermfg=80 cterm=NONE
+hi QuickFixLine guibg=#1B2335 gui=NONE ctermbg=235 cterm=NONE
+hi Removed guifg=#FF5266 guibg=#34172E gui=NONE ctermfg=203 ctermbg=235 cterm=NONE
+hi Search guifg=#E8EEF5 guibg=#4F422E gui=NONE ctermfg=255 ctermbg=238 cterm=NONE
+hi SignColumn guifg=#404850 guibg=#141A28 gui=NONE ctermfg=238 ctermbg=234 cterm=NONE
+hi SpecialKey guifg=#404850 gui=NONE ctermfg=238 cterm=NONE
+hi SpellBad guisp=#FF0040 gui=undercurl ctermfg=197 cterm=underline
+hi SpellCap guisp=#EB4614 gui=undercurl ctermfg=166 cterm=underline
+hi SpellLocal guisp=#80A8D0 gui=undercurl ctermfg=110 cterm=underline
+hi SpellRare guisp=#8090A0 gui=undercurl ctermfg=103 cterm=underline
+hi StatusLine guifg=#E8EEF5 guibg=#101520 gui=NONE ctermfg=255 ctermbg=233 cterm=NONE
+hi StatusLineNC guifg=#606870 guibg=#101520 gui=NONE ctermfg=242 ctermbg=233 cterm=NONE
+hi StatusLineTerm guifg=#E8EEF5 guibg=#101520 gui=NONE ctermfg=255 ctermbg=233 cterm=NONE
 hi StatusLineTermNC guifg=#606870 guibg=#101520 gui=NONE ctermfg=242 ctermbg=233 cterm=NONE
-hi VertSplit      guifg=#242C38 guibg=#141A28 gui=NONE ctermfg=236 ctermbg=234 cterm=NONE
-hi TabLine        guifg=#8090A0 guibg=#101520 gui=NONE ctermfg=245 ctermbg=233 cterm=NONE
-hi TabLineFill    guifg=#8090A0 guibg=#101520 gui=NONE ctermfg=245 ctermbg=233 cterm=NONE
-hi TabLineSel     guifg=#E8EEF5 guibg=#141A28 gui=NONE ctermfg=254 ctermbg=234 cterm=NONE
+hi Substitute guifg=#141A28 guibg=#FF83A8 gui=NONE ctermfg=234 ctermbg=211 cterm=NONE
+hi TabLine guifg=#8090A0 guibg=#101520 gui=NONE ctermfg=103 ctermbg=233 cterm=NONE
+hi TabLineFill guifg=#8090A0 guibg=#101520 gui=NONE ctermfg=103 ctermbg=233 cterm=NONE
+hi TabLineSel guifg=#E8EEF5 guibg=#141A28 gui=NONE ctermfg=255 ctermbg=234 cterm=NONE
+hi TermCursor guifg=#141A28 guibg=#FF2870 gui=NONE ctermfg=234 ctermbg=197 cterm=NONE
+hi TermCursorNC guifg=#141A28 guibg=#8090A0 gui=NONE ctermfg=234 ctermbg=103 cterm=NONE
+hi Title guifg=#72E7CC gui=bold ctermfg=80 cterm=bold
+hi VertSplit guifg=#242C38 guibg=#141A28 gui=NONE ctermfg=236 ctermbg=234 cterm=NONE
+hi Visual guibg=#16335B gui=NONE ctermbg=237 cterm=NONE
+hi VisualNOS guibg=#16335B gui=NONE ctermbg=237 cterm=NONE
+hi WarningMsg guifg=#EB4614 gui=NONE ctermfg=166 cterm=NONE
+hi Whitespace guifg=#283242 gui=NONE ctermfg=236 cterm=NONE
+hi WildMenu guifg=#FFFFFF guibg=#1858A8 gui=NONE ctermfg=231 ctermbg=25 cterm=NONE
+hi WinBar guifg=#8090A0 guibg=#101520 gui=NONE ctermfg=103 ctermbg=233 cterm=NONE
+hi WinBarNC guifg=#606870 guibg=#101520 gui=NONE ctermfg=242 ctermbg=233 cterm=NONE
+hi WinSeparator guifg=#242C38 guibg=#141A28 gui=NONE ctermfg=236 ctermbg=234 cterm=NONE
+hi diffAdded guifg=#72E7CC guibg=#16313A gui=NONE ctermfg=80 ctermbg=235 cterm=NONE
+hi diffChanged guifg=#FFD088 guibg=#302D2B gui=NONE ctermfg=222 ctermbg=236 cterm=NONE
+hi diffFile guifg=#55A2FF gui=NONE ctermfg=75 cterm=NONE
+hi diffIndexLine guifg=#8090A0 gui=NONE ctermfg=103 cterm=NONE
+hi diffLine guifg=#8090A0 gui=NONE ctermfg=103 cterm=NONE
+hi diffNewFile guifg=#72E7CC gui=NONE ctermfg=80 cterm=NONE
+hi diffOldFile guifg=#FF5266 gui=NONE ctermfg=203 cterm=NONE
+hi diffRemoved guifg=#FF5266 guibg=#34172E gui=NONE ctermfg=203 ctermbg=235 cterm=NONE
+hi diffSubname guifg=#8090A0 gui=NONE ctermfg=103 cterm=NONE
+hi lCursor guifg=#141A28 guibg=#FF2870 gui=NONE ctermfg=234 ctermbg=197 cterm=NONE
 
-hi Pmenu          guifg=#E8EEF5 guibg=#101520 gui=NONE ctermfg=254 ctermbg=233 cterm=NONE
-hi PmenuSel       guifg=#FFFFFF guibg=#1858A8 gui=NONE ctermfg=231 ctermbg=25  cterm=NONE
-hi PmenuSbar      guibg=#101520 gui=NONE               ctermbg=233 cterm=NONE
-hi PmenuThumb     guibg=#303840 gui=NONE               ctermbg=237 cterm=NONE
-hi WildMenu       guifg=#FFFFFF guibg=#1858A8 gui=NONE ctermfg=231 ctermbg=25  cterm=NONE
+" Standard Syntax
+hi BladeRunnerSqlKeyword guifg=#FCEEA8 gui=bold ctermfg=229 cterm=bold
+hi Boolean guifg=#FEF998 gui=NONE ctermfg=228 cterm=NONE
+hi Character guifg=#FEF998 gui=NONE ctermfg=228 cterm=NONE
+hi Comment guifg=#606870 gui=italic ctermfg=242 cterm=italic
+hi Conditional guifg=#FF83A8 gui=NONE ctermfg=211 cterm=NONE
+hi Constant guifg=#E8EEF5 gui=NONE ctermfg=255 cterm=NONE
+hi Debug guifg=#FF5266 gui=NONE ctermfg=203 cterm=NONE
+hi Define guifg=#FF83A8 gui=NONE ctermfg=211 cterm=NONE
+hi Delimiter guifg=#8090A0 gui=NONE ctermfg=103 cterm=NONE
+hi Error guifg=#FF0040 gui=NONE ctermfg=197 cterm=NONE
+hi Exception guifg=#FF83A8 gui=NONE ctermfg=211 cterm=NONE
+hi Float guifg=#FF5266 gui=NONE ctermfg=203 cterm=NONE
+hi Function guifg=#72E7CC gui=NONE ctermfg=80 cterm=NONE
+hi Identifier guifg=#E8EEF5 gui=NONE ctermfg=255 cterm=NONE
+hi Include guifg=#FF83A8 gui=NONE ctermfg=211 cterm=NONE
+hi Keyword guifg=#FF83A8 gui=NONE ctermfg=211 cterm=NONE
+hi Label guifg=#FFD088 gui=NONE ctermfg=222 cterm=NONE
+hi Macro guifg=#FF83A8 gui=NONE ctermfg=211 cterm=NONE
+hi Number guifg=#FF5266 gui=NONE ctermfg=203 cterm=NONE
+hi Operator guifg=#55A2FF gui=NONE ctermfg=75 cterm=NONE
+hi PreCondit guifg=#FF83A8 gui=NONE ctermfg=211 cterm=NONE
+hi PreProc guifg=#FF83A8 gui=NONE ctermfg=211 cterm=NONE
+hi Repeat guifg=#FF83A8 gui=NONE ctermfg=211 cterm=NONE
+hi Special guifg=#FEF998 gui=NONE ctermfg=228 cterm=NONE
+hi SpecialChar guifg=#FEF998 gui=NONE ctermfg=228 cterm=NONE
+hi SpecialComment guifg=#606870 gui=italic ctermfg=242 cterm=italic
+hi Statement guifg=#FF83A8 gui=NONE ctermfg=211 cterm=NONE
+hi StorageClass guifg=#FF83A8 gui=NONE ctermfg=211 cterm=NONE
+hi String guifg=#FCEEA8 gui=NONE ctermfg=229 cterm=NONE
+hi Structure guifg=#FF83A8 gui=NONE ctermfg=211 cterm=NONE
+hi Tag guifg=#72E7CC gui=NONE ctermfg=80 cterm=NONE
+hi Todo guifg=#FEF998 gui=bold ctermfg=228 cterm=bold
+hi Type guifg=#FFD088 gui=NONE ctermfg=222 cterm=NONE
+hi Typedef guifg=#FF83A8 gui=NONE ctermfg=211 cterm=NONE
+hi Underlined guifg=#20C8B0 gui=underline ctermfg=43 cterm=underline
 
-hi ErrorMsg       guifg=#FF0040 guibg=NONE    gui=bold ctermfg=197 ctermbg=NONE cterm=bold
-hi WarningMsg     guifg=#EB4614 guibg=NONE    gui=NONE ctermfg=202 ctermbg=NONE cterm=NONE
-hi ModeMsg        guifg=#72E7CC guibg=NONE    gui=NONE ctermfg=116 ctermbg=NONE cterm=NONE
-hi MoreMsg        guifg=#72E7CC guibg=NONE    gui=NONE ctermfg=116 ctermbg=NONE cterm=NONE
-hi Question       guifg=#72E7CC guibg=NONE    gui=NONE ctermfg=116 ctermbg=NONE cterm=NONE
-hi Directory      guifg=#72E7CC guibg=NONE    gui=NONE ctermfg=116 ctermbg=NONE cterm=NONE
-hi Title          guifg=#72E7CC guibg=NONE    gui=bold ctermfg=116 ctermbg=NONE cterm=bold
-hi QuickFixLine   guibg=#1B2335 gui=NONE               ctermbg=235 cterm=NONE
-
-" Diffs (pre-composited opaque tints matching Zed diff hunks)
-hi DiffAdd        guibg=#16313A gui=NONE               ctermbg=23  cterm=NONE
-hi DiffChange     guibg=#302D2B gui=NONE               ctermbg=236 cterm=NONE
-hi DiffDelete     guifg=#EE0850 guibg=#34172E gui=NONE ctermfg=197 ctermbg=52  cterm=NONE
-hi DiffText       guibg=#174046 gui=NONE               ctermbg=23  cterm=NONE
-hi Added          guifg=#20C8B0 guibg=NONE    gui=NONE ctermfg=43  ctermbg=NONE cterm=NONE
-hi Changed        guifg=#F0B040 guibg=NONE    gui=NONE ctermfg=215 ctermbg=NONE cterm=NONE
-hi Removed        guifg=#EE0850 guibg=NONE    gui=NONE ctermfg=197 ctermbg=NONE cterm=NONE
-hi diffAdded      guifg=#72E7CC guibg=#16313A gui=NONE ctermfg=116 ctermbg=23  cterm=NONE
-hi diffRemoved    guifg=#FF5266 guibg=#34172E gui=NONE ctermfg=203 ctermbg=52  cterm=NONE
-hi diffChanged    guifg=#FFD088 guibg=#302D2B gui=NONE ctermfg=222 ctermbg=236 cterm=NONE
-hi diffFile       guifg=#55A2FF guibg=NONE    gui=NONE ctermfg=75  ctermbg=NONE cterm=NONE
-hi diffNewFile    guifg=#72E7CC guibg=NONE    gui=NONE ctermfg=116 ctermbg=NONE cterm=NONE
-hi diffOldFile    guifg=#FF5266 guibg=NONE    gui=NONE ctermfg=203 ctermbg=NONE cterm=NONE
-hi diffLine       guifg=#8090A0 guibg=NONE    gui=NONE ctermfg=245 ctermbg=NONE cterm=NONE
-hi diffIndexLine  guifg=#8090A0 guibg=NONE    gui=NONE ctermfg=245 ctermbg=NONE cterm=NONE
-hi diffSubname    guifg=#8090A0 guibg=NONE    gui=NONE ctermfg=245 ctermbg=NONE cterm=NONE
-
-" Spell
-hi SpellBad       guisp=#FF0040 gui=undercurl          ctermfg=197 cterm=underline
-hi SpellCap       guisp=#EB4614 gui=undercurl          ctermfg=202 cterm=underline
-hi SpellLocal     guisp=#80A8D0 gui=undercurl          ctermfg=110 cterm=underline
-hi SpellRare      guisp=#8090A0 gui=undercurl          ctermfg=245 cterm=underline
-
-" Standard Syntax (crisp Regular weight, matching Zed without glow)
-hi Comment        guifg=#606870 guibg=NONE gui=italic  ctermfg=242 ctermbg=NONE cterm=italic
-hi Constant       guifg=#E8EEF5 guibg=NONE gui=NONE    ctermfg=254 ctermbg=NONE cterm=NONE
-hi String         guifg=#FCEEA8 guibg=NONE gui=NONE    ctermfg=229 ctermbg=NONE cterm=NONE
-hi Character      guifg=#FEF998 guibg=NONE gui=NONE    ctermfg=228 ctermbg=NONE cterm=NONE
-hi Number         guifg=#FF5266 guibg=NONE gui=NONE    ctermfg=203 ctermbg=NONE cterm=NONE
-hi Float          guifg=#FF5266 guibg=NONE gui=NONE    ctermfg=203 ctermbg=NONE cterm=NONE
-hi Boolean        guifg=#FEF998 guibg=NONE gui=NONE    ctermfg=228 ctermbg=NONE cterm=NONE
-
-hi Identifier     guifg=#E8EEF5 guibg=NONE gui=NONE    ctermfg=254 ctermbg=NONE cterm=NONE
-hi Function       guifg=#72E7CC guibg=NONE gui=NONE    ctermfg=116 ctermbg=NONE cterm=NONE
-
-hi Statement      guifg=#FF83A8 guibg=NONE gui=NONE    ctermfg=211 ctermbg=NONE cterm=NONE
-hi Conditional    guifg=#FF83A8 guibg=NONE gui=NONE    ctermfg=211 ctermbg=NONE cterm=NONE
-hi Repeat         guifg=#FF83A8 guibg=NONE gui=NONE    ctermfg=211 ctermbg=NONE cterm=NONE
-hi Label          guifg=#FFD088 guibg=NONE gui=NONE    ctermfg=222 ctermbg=NONE cterm=NONE
-hi Operator       guifg=#55A2FF guibg=NONE gui=NONE    ctermfg=75  ctermbg=NONE cterm=NONE
-hi Keyword        guifg=#FF83A8 guibg=NONE gui=NONE    ctermfg=211 ctermbg=NONE cterm=NONE
-hi Exception      guifg=#FF83A8 guibg=NONE gui=NONE    ctermfg=211 ctermbg=NONE cterm=NONE
-
-hi PreProc        guifg=#FF83A8 guibg=NONE gui=NONE    ctermfg=211 ctermbg=NONE cterm=NONE
-hi Include        guifg=#FF83A8 guibg=NONE gui=NONE    ctermfg=211 ctermbg=NONE cterm=NONE
-hi Define         guifg=#FF83A8 guibg=NONE gui=NONE    ctermfg=211 ctermbg=NONE cterm=NONE
-hi Macro          guifg=#FF83A8 guibg=NONE gui=NONE    ctermfg=211 ctermbg=NONE cterm=NONE
-hi PreCondit      guifg=#FF83A8 guibg=NONE gui=NONE    ctermfg=211 ctermbg=NONE cterm=NONE
-
-hi Type           guifg=#FFD088 guibg=NONE gui=NONE    ctermfg=222 ctermbg=NONE cterm=NONE
-hi StorageClass   guifg=#FF83A8 guibg=NONE gui=NONE    ctermfg=211 ctermbg=NONE cterm=NONE
-hi Structure      guifg=#FF83A8 guibg=NONE gui=NONE    ctermfg=211 ctermbg=NONE cterm=NONE
-hi Typedef        guifg=#FF83A8 guibg=NONE gui=NONE    ctermfg=211 ctermbg=NONE cterm=NONE
-
-hi Special        guifg=#FEF998 guibg=NONE gui=NONE    ctermfg=228 ctermbg=NONE cterm=NONE
-hi SpecialChar    guifg=#FEF998 guibg=NONE gui=NONE    ctermfg=228 ctermbg=NONE cterm=NONE
-hi Tag            guifg=#72E7CC guibg=NONE gui=NONE    ctermfg=116 ctermbg=NONE cterm=NONE
-hi Delimiter      guifg=#8090A0 guibg=NONE gui=NONE    ctermfg=245 ctermbg=NONE cterm=NONE
-hi SpecialComment guifg=#606870 guibg=NONE gui=italic  ctermfg=242 ctermbg=NONE cterm=italic
-hi Debug          guifg=#FF5266 guibg=NONE gui=NONE    ctermfg=203 ctermbg=NONE cterm=NONE
-
-hi Underlined     guifg=#20C8B0 guibg=NONE gui=underline ctermfg=43 ctermbg=NONE cterm=underline
-hi Error          guifg=#FF0040 guibg=NONE gui=NONE    ctermfg=197 ctermbg=NONE cterm=NONE
-hi Todo           guifg=#FEF998 guibg=NONE gui=bold    ctermfg=228 ctermbg=NONE cterm=bold
-
-" Shared helper groups
-hi brBuiltinType  guifg=#FF876D guibg=NONE gui=NONE    ctermfg=209 ctermbg=NONE cterm=NONE
-hi brConstBuiltin guifg=#FEF998 guibg=NONE gui=NONE    ctermfg=228 ctermbg=NONE cterm=NONE
-hi brAttribute    guifg=#FEF998 guibg=NONE gui=italic  ctermfg=228 ctermbg=NONE cterm=italic
-hi brProperty     guifg=#AEE6FC guibg=NONE gui=NONE    ctermfg=153 ctermbg=NONE cterm=NONE
-hi brBrackets     guifg=#55A2FF guibg=NONE gui=NONE    ctermfg=75  ctermbg=NONE cterm=NONE
-hi brRegexp       guifg=#FEF998 guibg=#252A30 gui=NONE ctermfg=228 ctermbg=235  cterm=NONE
-
-" Go
-hi! link goDeclaration           Keyword
-hi! link goDeclType              Keyword
-hi! link goStatement             Keyword
-hi! link goConditional           Keyword
-hi! link goRepeat                Keyword
-hi! link goDirective             Keyword
-hi! link goPackage               Keyword
-hi! link goImport                Keyword
-hi! link goType                  brBuiltinType
-hi! link goTypeDecl              Keyword
-hi! link goTypeName              Type
-hi! link goTypeConstructor       Type
-hi! link goReceiverType          Type
-hi! link goExtraType             Type
-hi! link goSignedInts            brBuiltinType
-hi! link goUnsignedInts          brBuiltinType
-hi! link goFloats                brBuiltinType
-hi! link goComplexes             brBuiltinType
-hi! link goPredefinedIdentifiers brConstBuiltin
-hi! link goBuiltins              brConstBuiltin
-hi! link goFunction              Function
-hi! link goFunctionCall          Function
-hi! link goOperator              Operator
-hi! link goPointerOperator       Operator
-hi! link goVarArgs               Operator
-hi! link goField                 brProperty
-hi! link goParen                 brBrackets
-hi! link goBlock                 brBrackets
-
-" SQL
-hi! link sqlKeyword              Keyword
-hi! link sqlStatement            Keyword
-hi! link sqlOperator             Keyword
-hi! link sqlType                 brBuiltinType
-hi! link sqlSpecial              brConstBuiltin
-hi! link sqlString               String
-hi! link sqlNumber               Number
-hi! link sqlComment              Comment
-
-" Markdown
-hi markdownH1                   guifg=#72E7CC guibg=#152632 gui=bold          ctermfg=116 ctermbg=23  cterm=bold
-hi markdownH2                   guifg=#72E7CC guibg=#152632 gui=bold          ctermfg=116 ctermbg=23  cterm=bold
-hi markdownH3                   guifg=#72E7CC guibg=#152632 gui=bold          ctermfg=116 ctermbg=23  cterm=bold
-hi markdownH4                   guifg=#72E7CC guibg=#152632 gui=bold          ctermfg=116 ctermbg=23  cterm=bold
-hi markdownH5                   guifg=#72E7CC guibg=#152632 gui=bold          ctermfg=116 ctermbg=23  cterm=bold
-hi markdownH6                   guifg=#72E7CC guibg=#152632 gui=bold          ctermfg=116 ctermbg=23  cterm=bold
-hi! link markdownHeadingRule     markdownH1
+" Filetypes
+hi cssClassName guifg=#FFD088 gui=NONE ctermfg=222 cterm=NONE
+hi cssIdentifier guifg=#72E7CC gui=NONE ctermfg=80 cterm=NONE
+hi cssProp guifg=#AEE6FC gui=NONE ctermfg=153 cterm=NONE
+hi cssPseudoClassId guifg=#FEF998 gui=italic ctermfg=228 cterm=italic
+hi goBlock guifg=#55A2FF gui=NONE ctermfg=75 cterm=NONE
+hi goBuiltins guifg=#FEF998 gui=NONE ctermfg=228 cterm=NONE
+hi goComplexes guifg=#FF876D gui=NONE ctermfg=209 cterm=NONE
+hi goConditional guifg=#FF83A8 gui=NONE ctermfg=211 cterm=NONE
+hi goDeclType guifg=#FF83A8 gui=NONE ctermfg=211 cterm=NONE
+hi goDeclaration guifg=#FF83A8 gui=NONE ctermfg=211 cterm=NONE
+hi goDirective guifg=#FF83A8 gui=NONE ctermfg=211 cterm=NONE
+hi goExtraType guifg=#FFD088 gui=NONE ctermfg=222 cterm=NONE
+hi goField guifg=#AEE6FC gui=NONE ctermfg=153 cterm=NONE
+hi goFloats guifg=#FF876D gui=NONE ctermfg=209 cterm=NONE
+hi goFunction guifg=#72E7CC gui=NONE ctermfg=80 cterm=NONE
+hi goFunctionCall guifg=#72E7CC gui=NONE ctermfg=80 cterm=NONE
+hi goImport guifg=#FF83A8 gui=NONE ctermfg=211 cterm=NONE
+hi goOperator guifg=#55A2FF gui=NONE ctermfg=75 cterm=NONE
+hi goPackage guifg=#FF83A8 gui=NONE ctermfg=211 cterm=NONE
+hi goParen guifg=#55A2FF gui=NONE ctermfg=75 cterm=NONE
+hi goPointerOperator guifg=#55A2FF gui=NONE ctermfg=75 cterm=NONE
+hi goPredefinedIdentifiers guifg=#FEF998 gui=NONE ctermfg=228 cterm=NONE
+hi goReceiverType guifg=#FFD088 gui=NONE ctermfg=222 cterm=NONE
+hi goRepeat guifg=#FF83A8 gui=NONE ctermfg=211 cterm=NONE
+hi goSignedInts guifg=#FF876D gui=NONE ctermfg=209 cterm=NONE
+hi goStatement guifg=#FF83A8 gui=NONE ctermfg=211 cterm=NONE
+hi goType guifg=#FF876D gui=NONE ctermfg=209 cterm=NONE
+hi goTypeConstructor guifg=#FFD088 gui=NONE ctermfg=222 cterm=NONE
+hi goTypeDecl guifg=#FF83A8 gui=NONE ctermfg=211 cterm=NONE
+hi goTypeName guifg=#FFD088 gui=NONE ctermfg=222 cterm=NONE
+hi goUnsignedInts guifg=#FF876D gui=NONE ctermfg=209 cterm=NONE
+hi goVarArgs guifg=#55A2FF gui=NONE ctermfg=75 cterm=NONE
+hi htmlArg guifg=#AEE6FC gui=NONE ctermfg=153 cterm=NONE
+hi htmlSpecialTagName guifg=#72E7CC gui=NONE ctermfg=80 cterm=NONE
+hi htmlTagName guifg=#72E7CC gui=NONE ctermfg=80 cterm=NONE
+hi jsonBoolean guifg=#FEF998 gui=NONE ctermfg=228 cterm=NONE
+hi jsonKeyword guifg=#72E7CC gui=NONE ctermfg=80 cterm=NONE
+hi jsonNull guifg=#FEF998 gui=NONE ctermfg=228 cterm=NONE
+hi jsonNumber guifg=#FF5266 gui=NONE ctermfg=203 cterm=NONE
+hi jsonString guifg=#FCEEA8 gui=NONE ctermfg=229 cterm=NONE
+hi luaFunction guifg=#FF83A8 gui=NONE ctermfg=211 cterm=NONE
+hi markdownBlockquote guifg=#606870 gui=italic ctermfg=242 cterm=italic
+hi markdownBold guifg=#FF876D gui=bold ctermfg=209 cterm=bold
+hi markdownCode guifg=#FEF998 guibg=#152D37 gui=NONE ctermfg=228 ctermbg=235 cterm=NONE
+hi markdownCodeBlock guifg=#FCEEA8 gui=NONE ctermfg=229 cterm=NONE
+hi markdownCodeDelimiter guifg=#FEF998 guibg=#152D37 gui=NONE ctermfg=228 ctermbg=235 cterm=NONE
+hi markdownH1 guifg=#72E7CC guibg=#152632 gui=bold ctermfg=80 ctermbg=235 cterm=bold
+hi markdownH2 guifg=#72E7CC guibg=#152632 gui=bold ctermfg=80 ctermbg=235 cterm=bold
+hi markdownH3 guifg=#72E7CC guibg=#152632 gui=bold ctermfg=80 ctermbg=235 cterm=bold
+hi markdownH4 guifg=#72E7CC guibg=#152632 gui=bold ctermfg=80 ctermbg=235 cterm=bold
+hi markdownH5 guifg=#72E7CC guibg=#152632 gui=bold ctermfg=80 ctermbg=235 cterm=bold
+hi markdownH6 guifg=#72E7CC guibg=#152632 gui=bold ctermfg=80 ctermbg=235 cterm=bold
+hi markdownItalic guifg=#FF5266 gui=italic ctermfg=203 cterm=italic
+hi markdownLinkText guifg=#FF6090 gui=NONE ctermfg=204 cterm=NONE
+hi markdownListMarker guifg=#72E7CC gui=NONE ctermfg=80 cterm=NONE
+hi markdownStrike guifg=#606870 gui=strikethrough ctermfg=242 cterm=NONE
+hi markdownUrl guifg=#20C8B0 gui=NONE ctermfg=43 cterm=NONE
+hi pythonBoolean guifg=#FEF998 gui=NONE ctermfg=228 cterm=NONE
+hi pythonBuiltin guifg=#FEF998 gui=NONE ctermfg=228 cterm=NONE
+hi pythonConstant guifg=#FEF998 gui=NONE ctermfg=228 cterm=NONE
+hi pythonDecorator guifg=#FEF998 gui=italic ctermfg=228 cterm=italic
+hi pythonDecoratorName guifg=#FEF998 gui=italic ctermfg=228 cterm=italic
+hi pythonNone guifg=#FEF998 gui=NONE ctermfg=228 cterm=NONE
+hi rustAttribute guifg=#FEF998 gui=italic ctermfg=228 cterm=italic
+hi rustDerive guifg=#FEF998 gui=italic ctermfg=228 cterm=italic
+hi rustDeriveTrait guifg=#FFD088 gui=NONE ctermfg=222 cterm=NONE
+hi rustLifetime guifg=#72E7CC gui=NONE ctermfg=80 cterm=NONE
+hi rustMacro guifg=#72E7CC gui=NONE ctermfg=80 cterm=NONE
+hi rustModPath guifg=#FFD088 gui=NONE ctermfg=222 cterm=NONE
+hi rustTrait guifg=#FFD088 gui=NONE ctermfg=222 cterm=NONE
+hi rustType guifg=#FF876D gui=NONE ctermfg=209 cterm=NONE
+hi sqlComment guifg=#606870 gui=italic ctermfg=242 cterm=italic
+hi sqlKeyword guifg=#FF83A8 gui=NONE ctermfg=211 cterm=NONE
+hi sqlNumber guifg=#FF5266 gui=NONE ctermfg=203 cterm=NONE
+hi sqlOperator guifg=#FF83A8 gui=NONE ctermfg=211 cterm=NONE
+hi sqlSpecial guifg=#FEF998 gui=NONE ctermfg=228 cterm=NONE
+hi sqlStatement guifg=#FF83A8 gui=NONE ctermfg=211 cterm=NONE
+hi sqlString guifg=#FCEEA8 gui=NONE ctermfg=229 cterm=NONE
+hi sqlType guifg=#FF876D gui=NONE ctermfg=209 cterm=NONE
+hi tomlKey guifg=#72E7CC gui=NONE ctermfg=80 cterm=NONE
+hi tomlTable guifg=#FFD088 gui=NONE ctermfg=222 cterm=NONE
+hi typescriptAliasDeclaration guifg=#FFD088 gui=NONE ctermfg=222 cterm=NONE
+hi typescriptBraces guifg=#55A2FF gui=NONE ctermfg=75 cterm=NONE
+hi typescriptCall guifg=#72E7CC gui=NONE ctermfg=80 cterm=NONE
+hi typescriptClassName guifg=#FFD088 gui=NONE ctermfg=222 cterm=NONE
+hi typescriptFuncName guifg=#72E7CC gui=NONE ctermfg=80 cterm=NONE
+hi typescriptGlobal guifg=#E8EEF5 gui=NONE ctermfg=255 cterm=NONE
+hi typescriptGlobalMethod guifg=#72E7CC gui=NONE ctermfg=80 cterm=NONE
+hi typescriptInterfaceName guifg=#FFD088 gui=NONE ctermfg=222 cterm=NONE
+hi typescriptMember guifg=#AEE6FC gui=NONE ctermfg=153 cterm=NONE
+hi typescriptParens guifg=#55A2FF gui=NONE ctermfg=75 cterm=NONE
+hi typescriptPredefinedType guifg=#FF876D gui=NONE ctermfg=209 cterm=NONE
+hi typescriptProp guifg=#AEE6FC gui=NONE ctermfg=153 cterm=NONE
+hi typescriptRegexpString guifg=#FEF998 guibg=#252A30 gui=NONE ctermfg=228 ctermbg=235 cterm=NONE
+hi typescriptTypeReference guifg=#FFD088 gui=NONE ctermfg=222 cterm=NONE
+hi yamlBlockMappingKey guifg=#72E7CC gui=NONE ctermfg=80 cterm=NONE
+hi yamlBool guifg=#FEF998 gui=NONE ctermfg=228 cterm=NONE
+hi yamlNull guifg=#FEF998 gui=NONE ctermfg=228 cterm=NONE
 hi! link markdownHeadingDelimiter markdownH1
-hi markdownBold                 guifg=#FF876D guibg=NONE    gui=bold          ctermfg=209 ctermbg=NONE cterm=bold
-hi markdownItalic               guifg=#FF5266 guibg=NONE    gui=italic        ctermfg=203 ctermbg=NONE cterm=italic
-hi markdownStrike               guifg=#606870 guibg=NONE    gui=strikethrough ctermfg=242 ctermbg=NONE cterm=NONE
-hi markdownCode                 guifg=#FEF998 guibg=#152D37 gui=NONE          ctermfg=228 ctermbg=23   cterm=NONE
-hi markdownCodeBlock            guifg=#FCEEA8 guibg=NONE    gui=NONE          ctermfg=229 ctermbg=NONE cterm=NONE
-hi markdownCodeDelimiter        guifg=#FEF998 guibg=#152D37 gui=NONE          ctermfg=228 ctermbg=23   cterm=NONE
-hi markdownLinkText             guifg=#FF6090 guibg=NONE    gui=NONE          ctermfg=204 ctermbg=NONE cterm=NONE
-hi markdownUrl                  guifg=#20C8B0 guibg=NONE    gui=NONE          ctermfg=43  ctermbg=NONE cterm=NONE
-hi markdownListMarker           guifg=#72E7CC guibg=NONE    gui=NONE          ctermfg=116 ctermbg=NONE cterm=NONE
-hi markdownBlockquote           guifg=#606870 guibg=NONE    gui=italic        ctermfg=242 ctermbg=NONE cterm=italic
-
-" JSON / YAML / TOML
-hi jsonKeyword                  guifg=#72E7CC guibg=NONE gui=NONE ctermfg=116 ctermbg=NONE cterm=NONE
-hi! link jsonString              String
-hi! link jsonNumber              Number
-hi! link jsonBoolean             Boolean
-hi! link jsonNull                brConstBuiltin
-hi yamlBlockMappingKey          guifg=#72E7CC guibg=NONE gui=NONE ctermfg=116 ctermbg=NONE cterm=NONE
-hi! link yamlBool                Boolean
-hi! link yamlNull                brConstBuiltin
-hi tomlKey                      guifg=#72E7CC guibg=NONE gui=NONE ctermfg=116 ctermbg=NONE cterm=NONE
-hi tomlTable                    guifg=#FFD088 guibg=NONE gui=NONE ctermfg=222 ctermbg=NONE cterm=NONE
-
-" Python / Rust / TypeScript / HTML / CSS / Lua
-hi! link pythonBuiltin           brConstBuiltin
-hi! link pythonBoolean           Boolean
-hi! link pythonConstant          brConstBuiltin
-hi! link pythonNone              brConstBuiltin
-hi! link pythonDecorator         brAttribute
-hi! link pythonDecoratorName     brAttribute
-hi! link rustType                brBuiltinType
-hi! link rustTrait               Type
-hi! link rustDeriveTrait         Type
-hi! link rustModPath             Type
-hi! link rustLifetime            Function
-hi! link rustMacro               Function
-hi! link rustAttribute           brAttribute
-hi! link rustDerive              brAttribute
-hi! link typescriptPredefinedType brBuiltinType
-hi! link typescriptInterfaceName Type
-hi! link typescriptTypeReference Type
-hi! link typescriptAliasDeclaration Type
-hi! link typescriptClassName     Type
-hi! link typescriptFuncName      Function
-hi! link typescriptCall          Function
-hi! link typescriptMember        brProperty
-hi! link typescriptProp          brProperty
-hi! link typescriptGlobal        Identifier
-hi! link typescriptGlobalMethod  Function
-hi! link typescriptBraces        brBrackets
-hi! link typescriptParens        brBrackets
-hi! link typescriptRegexpString  brRegexp
-hi! link htmlTagName             Tag
-hi! link htmlSpecialTagName      Tag
-hi! link htmlArg                 brProperty
-hi! link cssClassName            Type
-hi! link cssIdentifier           Function
-hi! link cssProp                 brProperty
-hi! link cssPseudoClassId        brAttribute
-hi! link luaFunction             Keyword
-
-" Vim's built-in syntax/python.vim runs `hi! def link pythonBoolean Function`
-" and `hi! def link pythonConstant Function`, overriding colorscheme links.
-" Re-apply Blade Runner's constant yellow after Python syntax loads and clean
-" up the augroup automatically if the user switches to another colorscheme.
-augroup BladeRunnerVimLifecycle
-  autocmd!
-  autocmd Syntax,FileType python hi! link pythonBoolean Boolean | hi! link pythonConstant brConstBuiltin
-  autocmd ColorScheme * if get(g:, 'colors_name', '') !=# 'blade-runner' | autocmd! BladeRunnerVimLifecycle | endif
-augroup END
+hi! link markdownHeadingRule markdownH1

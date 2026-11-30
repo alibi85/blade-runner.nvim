@@ -1,0 +1,130 @@
+*blade-runner.txt*  Blade Runner colorscheme for Neovim and Vim 9
+
+==============================================================================
+CONTENTS                                               *blade-runner-contents*
+
+    1. Introduction ..................................... |blade-runner|
+    2. Usage ............................................ |blade-runner-usage|
+    3. Configuration .................................... |blade-runner-setup|
+    4. Options ........................................ |blade-runner-options|
+    5. Vim 9 / MacVim ..................................... |blade-runner-vim|
+    6. Extras .......................................... |blade-runner-extras|
+
+==============================================================================
+1. INTRODUCTION                                                 *blade-runner*
+
+Blade Runner is a neon-noir dark colorscheme for Neovim, MacVim / Vim 9,
+Ghostty, and macOS Terminal.app, matching Blade Runner for Zed.
+
+All palette values are defined in `lua/blade-runner/palette.lua`. Derived
+files (`colors/blade-runner.vim`, `after/syntax/python.vim`, Ghostty theme,
+bloom shader constants, and the README palette table) are generated via
+`scripts/build.lua`.
+
+==============================================================================
+2. USAGE                                                  *blade-runner-usage*
+
+Enable the colorscheme without calling `setup()`:
+>vim
+    colorscheme blade-runner
+<
+Or configure options before loading the colorscheme in Lua:
+>lua
+    require("blade-runner").setup({
+      transparent = false,
+    })
+    vim.cmd.colorscheme("blade-runner")
+<
+==============================================================================
+3. CONFIGURATION                                          *blade-runner-setup*
+
+`require("blade-runner").setup(opts)` merges `opts` with the defaults defined
+in `lua/blade-runner/config.lua`. Calling `setup()` is optional; defaults are
+used when `:colorscheme blade-runner` is invoked directly.
+
+Example with `lazy.nvim`:
+>lua
+    {
+      "alibi85/blade-runner.nvim",
+      lazy = false,
+      priority = 1000,
+      opts = {
+        rainbow_brackets = true,
+        sql_strings = true,
+        transparent = false,
+        terminal_colors = true,
+        on_highlights = nil,
+      },
+      config = function(_, opts)
+        require("blade-runner").setup(opts)
+        vim.cmd.colorscheme("blade-runner")
+      end,
+    }
+<
+==============================================================================
+4. OPTIONS                                              *blade-runner-options*
+
+                                               *blade-runner-rainbow_brackets*
+`rainbow_brackets` (boolean, default: `true`)
+    Color nested Tree-sitter brackets (`()`, `[]`, `{}`) by nesting depth
+    using the 6-color Blade Runner accent cycle. Automatically disabled and
+    cleared when switching to another colorscheme.
+
+                                                    *blade-runner-sql_strings*
+`sql_strings` (boolean, default: `true`)
+    Bold uppercase SQL keywords inside Tree-sitter string literals using
+    `BladeRunnerSqlKeyword`, skipping escape sequences and interpolated
+    expressions. Automatically disabled and cleared when switching to another
+    colorscheme.
+
+                                                    *blade-runner-transparent*
+`transparent` (boolean, default: `false`)
+    Use `NONE` for the main editor background (`Normal`, `NormalNC`,
+    `SignColumn`, `LineNr`, `FoldColumn`, `WinBar`, `VertSplit`, `MsgArea`)
+    so the terminal background shows through.
+
+                                                *blade-runner-terminal_colors*
+`terminal_colors` (boolean, default: `true`)
+    Populate `vim.g.terminal_color_0` through `vim.g.terminal_color_15` from
+    `palette.ansi`.
+
+                                                  *blade-runner-on_highlights*
+`on_highlights` (function|nil, default: `nil`)
+    Optional hook invoked as `on_highlights(highlights, palette)` before
+    highlight groups are applied, allowing overrides or additions:
+>lua
+    require("blade-runner").setup({
+      on_highlights = function(hl, c)
+        hl.Comment = { fg = c.fg_muted, italic = true }
+      end,
+    })
+<
+==============================================================================
+5. VIM 9 / MACVIM                                           *blade-runner-vim*
+
+Install the repository as a Vim native package so `colors/blade-runner.vim`,
+`after/syntax/python.vim`, and `doc/blade-runner.txt` are loaded together:
+>sh
+    mkdir -p ~/.vim/pack/themes/start
+    git clone https://github.com/alibi85/blade-runner.nvim.git \
+      ~/.vim/pack/themes/start/blade-runner.nvim
+<
+Then enable truecolor and the colorscheme in `~/.vimrc` or `~/.gvimrc`:
+>vim
+    syntax on
+    set termguicolors
+    colorscheme blade-runner
+<
+See `extras/vim/gvimrc.example` for a complete MacVim configuration, including
+`g:go_highlight_*` settings for Vim's built-in Go syntax file.
+
+==============================================================================
+6. EXTRAS                                                *blade-runner-extras*
+
+- `extras/ghostty/blade-runner` — Ghostty terminal color theme
+- `extras/ghostty/blade-runner-bloom.glsl` — Optional Ghostty GPU bloom shader
+- `extras/terminal-app/blade-runner.terminal` — macOS Terminal.app profile
+- `extras/vim/gvimrc.example` — Example MacVim `~/.gvimrc`
+
+==============================================================================
+vim:tw=78:ts=8:ft=help:norl:

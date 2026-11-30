@@ -2,7 +2,7 @@
 //
 // Calibrated pixel-for-pixel against Blade Runner for Zed + Meslo Glow on macOS
 // CoreText (24ppem / 12pt @ 2x Retina) for macOS and Linux:
-//   - Theme-locked via Blade Runner canvas detection (#141A28 / #1B2335 / #101520),
+//   - Theme-locked via Blade Runner canvas detection (BG0 / BG1 / BG_DARK),
 //     leaving other dark and light themes untouched.
 //   - Exact per-tier Gaussian outer sigmas (Widest 12.00px, Strong 11.04px,
 //     Balanced 10.08px, Shimmer 5.76px) + exact 7x7 inner dark moat for crisp legibility.
@@ -14,6 +14,7 @@
 // Set BLOOM_SCALE to 0.5 on 1x (non-Retina) displays for identical physical proportions.
 #define BLOOM_SCALE 1.0
 
+// BEGIN GENERATED PALETTE — do not edit by hand; run scripts/build.lua
 // Primary Blade Runner canvas surfaces (used for strict theme-locking)
 const vec3 BG0       = vec3(0.07843, 0.10196, 0.15686); // #141A28 editor background
 const vec3 BG1       = vec3(0.10588, 0.13725, 0.20784); // #1B2335 cursorline / active line
@@ -22,20 +23,20 @@ const vec3 BG0_LIN       = vec3(0.00370, 0.00658, 0.01699);
 const vec3 BG1_LIN       = vec3(0.00716, 0.01266, 0.03155);
 
 // Additional Blade Runner tinted surfaces (excluded from glyph classification)
-const vec3 BG2       = vec3(0.08235, 0.17647, 0.21569); // #152D37 inline code / subtle cyan tint
-const vec3 BG_HEADING = vec3(0.08235, 0.14902, 0.19608); // #152632 markdown heading / info tint
+const vec3 BG2         = vec3(0.08235, 0.17647, 0.21569); // #152D37 inline code / subtle cyan tint
+const vec3 BG_HEADING  = vec3(0.08235, 0.14902, 0.19608); // #152632 markdown heading / info tint
 const vec3 BG_DIFF_ADD = vec3(0.08627, 0.19216, 0.22745); // #16313A diff add / doc read
 const vec3 BG_DIFF_DEL = vec3(0.20392, 0.09020, 0.18039); // #34172E diff delete
 const vec3 BG_DIFF_CHG = vec3(0.18824, 0.17647, 0.16863); // #302D2B diff change
-const vec3 BG_DIFF_WA = vec3(0.09020, 0.25098, 0.27451); // #174046 diff word add / DiffText
-const vec3 BG_DIFF_WD = vec3(0.29412, 0.08235, 0.19608); // #4B1532 diff word delete
+const vec3 BG_DIFF_WA  = vec3(0.09020, 0.25098, 0.27451); // #174046 diff word add / DiffText
+const vec3 BG_DIFF_WD  = vec3(0.29412, 0.08235, 0.19608); // #4B1532 diff word delete
 const vec3 BG_DIAG_ERR = vec3(0.18431, 0.07451, 0.19608); // #2F1332 diagnostic error virtual text bg
 const vec3 BG_DIAG_WRN = vec3(0.18431, 0.19608, 0.12549); // #2F3220 diagnostic warning virtual text bg
-const vec3 BG_SELECT = vec3(0.08627, 0.20000, 0.35686); // #16335B visual selection tint
-const vec3 BG_SEARCH = vec3(0.30980, 0.25882, 0.18039); // #4F422E search highlight tint
-const vec3 BG_DOC_WRT = vec3(0.21569, 0.14118, 0.21569); // #372437 LspReferenceWrite tint
-const vec3 BG_MPAREN = vec3(0.12941, 0.20784, 0.32549); // #213553 MatchParen / active parameter tint
-const vec3 BG_REGEX  = vec3(0.14510, 0.16471, 0.18824); // #252A30 regexp span tint
+const vec3 BG_SELECT   = vec3(0.08627, 0.20000, 0.35686); // #16335B visual selection tint
+const vec3 BG_SEARCH   = vec3(0.30980, 0.25882, 0.18039); // #4F422E search highlight tint
+const vec3 BG_DOC_WRT  = vec3(0.21569, 0.14118, 0.21569); // #372437 LspReferenceWrite tint
+const vec3 BG_MPAREN   = vec3(0.12941, 0.20784, 0.32549); // #213553 MatchParen / active parameter tint
+const vec3 BG_REGEX    = vec3(0.14510, 0.16471, 0.18824); // #252A30 regexp span tint
 
 // Glowing Blade Runner palette tokens & precomputed linear-RGB (gamma 2.2) equivalents
 const vec3 C_TEAL    = vec3(0.44706, 0.90588, 0.80000); // #72E7CC functions / methods / headings (Widest 490)
@@ -71,6 +72,7 @@ const vec3 C_YELLOW_LIN  = vec3(0.99139, 0.94896, 0.32038);
 const vec3 C_GOLD_LIN    = vec3(1.00000, 0.63878, 0.25084);
 const vec3 C_AMBER_LIN   = vec3(0.87514, 0.44232, 0.04778);
 const vec3 C_BLUE_LIN    = vec3(0.08919, 0.36859, 1.00000);
+// END GENERATED PALETTE
 
 const float TWO_PI = 6.28318530718;
 

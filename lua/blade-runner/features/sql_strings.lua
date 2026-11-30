@@ -1,20 +1,5 @@
--- Bolds curated uppercase SQL keywords inside string literals (parity with Meslo Glow SQL calt)
-local M = {}
-
-local ns = vim.api.nvim_create_namespace("blade_runner_sql_strings")
-local augroup = vim.api.nvim_create_augroup("BladeRunnerSqlStrings", { clear = true })
-local timers = {}
-local MAX_LINES = 15000
-local DEBOUNCE_MS = 40
-
-local function stop_timer(buf)
-  local t = timers[buf]
-  if t then
-    timers[buf] = nil
-    pcall(t.stop, t)
-    pcall(t.close, t)
-  end
-end
+-- Bold curated SQL keywords inside string literals (parity with Zed injections/sql)
+local util = require("blade-runner.util")
 
 local SQL_KEYWORDS = {
   ["ABS"] = true, ["ACTION"] = true, ["ADD"] = true, ["ALL"] = true, ["ALTER"] = true,
@@ -120,7 +105,7 @@ local function preceded_by_escape(line, s)
   return (bs % 2) == 1
 end
 
-local function highlight_sql_in_range(buf, sr, sc, er, ec, excluded)
+local function highlight_sql_in_range(buf, ns, sr, sc, er, ec, excluded)
   local lines = vim.api.nvim_buf_get_lines(buf, sr, er + 1, false)
   for i, line in ipairs(lines) do
     local row = sr + i - 1
@@ -155,97 +140,34 @@ local function highlight_sql_in_range(buf, sr, sc, er, ec, excluded)
   end
 end
 
-local function update(buf)
-  if not vim.api.nvim_buf_is_valid(buf) then
-    stop_timer(buf)
-    return
-  end
-  vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
-
-  if vim.api.nvim_buf_line_count(buf) > MAX_LINES then
-    return
-  end
-
-  local ok, parser = pcall(vim.treesitter.get_parser, buf)
-  if not ok or not parser then
-    return
-  end
-  pcall(parser.parse, parser, true)
-
-  local function walk(node)
-    if STRING_NODES[node:type()] then
-      local sr, sc, er, ec = node:range()
-      local excluded = {}
-      collect_excluded(node, excluded)
-      highlight_sql_in_range(buf, sr, sc, er, ec, excluded)
+return util.new_buf_feature({
+  namespace = "blade_runner_sql_strings",
+  augroup = "BladeRunnerSqlStrings",
+  update = function(buf, ns)
+    local ok, parser = pcall(vim.treesitter.get_parser, buf)
+    if not ok or not parser then
       return
     end
-    for child in node:iter_children() do
-      walk(child)
+    pcall(parser.parse, parser, true)
+
+    local function walk(node)
+      if STRING_NODES[node:type()] then
+        local sr, sc, er, ec = node:range()
+        local excluded = {}
+        collect_excluded(node, excluded)
+        highlight_sql_in_range(buf, ns, sr, sc, er, ec, excluded)
+        return
+      end
+      for child in node:iter_children() do
+        walk(child)
+      end
     end
-  end
 
-  parser:for_each_tree(function(tree)
-    local root = tree:root()
-    if root then
-      walk(root)
-    end
-  end)
-end
-
-local function schedule_update(buf)
-  stop_timer(buf)
-  local uv = vim.uv or vim.loop
-  if not uv or not uv.new_timer then
-    update(buf)
-    return
-  end
-  local t = uv.new_timer()
-  timers[buf] = t
-  t:start(DEBOUNCE_MS, 0, vim.schedule_wrap(function()
-    stop_timer(buf)
-    update(buf)
-  end))
-end
-
-function M.enable()
-  vim.api.nvim_clear_autocmds({ group = augroup })
-  vim.api.nvim_create_autocmd({ "BufEnter", "FileType" }, {
-    group = augroup,
-    callback = function(args)
-      stop_timer(args.buf)
-      update(args.buf)
-    end,
-  })
-  vim.api.nvim_create_autocmd({ "TextChanged", "TextChangedI" }, {
-    group = augroup,
-    callback = function(args)
-      schedule_update(args.buf)
-    end,
-  })
-  vim.api.nvim_create_autocmd("BufWipeout", {
-    group = augroup,
-    callback = function(args)
-      stop_timer(args.buf)
-    end,
-  })
-  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-    if vim.api.nvim_buf_is_loaded(buf) then
-      update(buf)
-    end
-  end
-end
-
-function M.disable()
-  vim.api.nvim_clear_autocmds({ group = augroup })
-  for buf in pairs(timers) do
-    stop_timer(buf)
-  end
-  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-    if vim.api.nvim_buf_is_valid(buf) then
-      vim.api.nvim_buf_clear_namespace(buf, ns, 0, -1)
-    end
-  end
-end
-
-return M
+    parser:for_each_tree(function(tree)
+      local root = tree:root()
+      if root then
+        walk(root)
+      end
+    end)
+  end,
+})

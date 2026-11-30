@@ -1,5 +1,5 @@
 # Blade Runner for Ghostty
-# Synced 1:1 with Blade Runner for Zed (themes/blade-runner.json)
+# Generated from lua/blade-runner/palette.lua by scripts/build.lua — do not edit by hand.
 
 background = #141A28
 foreground = #E8EEF5
