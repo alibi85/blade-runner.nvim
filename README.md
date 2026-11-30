@@ -114,6 +114,8 @@ Double-click [`extras/terminal-app/blade-runner.terminal`](extras/terminal-app/b
 
 </details>
 
+---
+
 ## How do I enable the glow seen in the screenshot?
 
 The glow requires [Ghostty](https://ghostty.org) (including Neovim or Vim running inside Ghostty, on macOS and Linux). MacVim and macOS Terminal.app do not support custom shaders and render the standard crisp palette shown in the MacVim screenshot.
