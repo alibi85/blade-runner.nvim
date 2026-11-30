@@ -35,52 +35,79 @@ jobs:
 
       - name: Smoke test Neovim
         run: |
-          nvim --headless -u NONE \
-            --cmd "set rtp^=$PWD | set rtp+=$PWD/after" \
-            -c "lua
-              local palette = require('blade-runner.palette')
-              vim.cmd('syntax on')
-              vim.cmd('colorscheme blade-runner')
-              assert(vim.v.errmsg == '', 'errmsg: ' .. vim.v.errmsg)
-              assert(vim.g.colors_name == 'blade-runner', 'colors_name mismatch')
+          TMPLUA=$(mktemp --suffix=.lua)
+          trap 'rm -f "$TMPLUA"' EXIT
+          cat > "$TMPLUA" <<'LUA'
+          local palette = require("blade-runner.palette")
+          vim.cmd("syntax on")
+          vim.cmd("colorscheme blade-runner")
+          assert(vim.v.errmsg == "", "errmsg: " .. vim.v.errmsg)
+          assert(vim.g.colors_name == "blade-runner", "colors_name mismatch")
 
-              local norm = vim.api.nvim_get_hl(0, { name = 'Normal', link = false })
-              assert(string.format('#%06X', norm.bg) == palette.bg, 'Normal bg mismatch')
+          local norm = vim.api.nvim_get_hl(0, { name = "Normal", link = false })
+          assert(string.format("#%06X", norm.bg) == palette.bg, "Normal bg mismatch")
 
-              local added = vim.api.nvim_get_hl(0, { name = 'Added', link = false })
-              assert(string.format('#%06X', added.fg) == palette.teal, 'Added fg mismatch')
-              assert(string.format('#%06X', added.bg) == palette.diff_add_bg, 'Added bg mismatch')
+          local added = vim.api.nvim_get_hl(0, { name = "Added", link = false })
+          assert(string.format("#%06X", added.fg) == palette.teal, "Added fg mismatch")
+          assert(string.format("#%06X", added.bg) == palette.diff_add_bg, "Added bg mismatch")
 
-              -- Verify after/syntax/python.vim preserves yellow for pythonBoolean/pythonConstant
-              vim.cmd('enew | setfiletype python')
-              local pb = vim.api.nvim_get_hl(0, { name = 'pythonBoolean', link = false })
-              local pc = vim.api.nvim_get_hl(0, { name = 'pythonConstant', link = false })
-              assert(string.format('#%06X', pb.fg) == palette.yellow, 'pythonBoolean fg mismatch')
-              assert(string.format('#%06X', pc.fg) == palette.yellow, 'pythonConstant fg mismatch')
+          -- Verify after/syntax/python.vim preserves yellow for pythonBoolean/pythonConstant
+          vim.cmd("enew | setfiletype python")
+          local pb = vim.api.nvim_get_hl(0, { name = "pythonBoolean", link = false })
+          local pc = vim.api.nvim_get_hl(0, { name = "pythonConstant", link = false })
+          assert(string.format("#%06X", pb.fg) == palette.yellow, "pythonBoolean fg mismatch")
+          assert(string.format("#%06X", pc.fg) == palette.yellow, "pythonConstant fg mismatch")
 
-              -- Verify setup options & on_highlights hook
-              require('blade-runner').setup({
-                transparent = true,
-                rainbow_brackets = false,
-                sql_strings = false,
-                on_highlights = function(hl, c)
-                  hl.CustomTestGroup = { fg = c.pink, bold = true }
-                end,
-              })
-              vim.cmd('colorscheme blade-runner')
-              local norm_t = vim.api.nvim_get_hl(0, { name = 'Normal', link = false })
-              assert(norm_t.bg == nil, 'transparent Normal bg should be nil')
-              local custom = vim.api.nvim_get_hl(0, { name = 'CustomTestGroup', link = false })
-              assert(string.format('#%06X', custom.fg) == palette.pink and custom.bold, 'on_highlights failed')
+          -- Verify notermguicolors sp / undercurl parity
+          local spell = vim.api.nvim_get_hl(0, { name = "SpellBad", link = false })
+          assert(spell.ctermfg ~= nil and spell.cterm and spell.cterm.underline, "SpellBad cterm fallback missing")
+          local diag = vim.api.nvim_get_hl(0, { name = "DiagnosticUnderlineError", link = false })
+          assert(diag.ctermfg ~= nil and diag.cterm and diag.cterm.underline, "DiagnosticUnderlineError cterm fallback missing")
 
-              -- Verify switching away cleans up cleanly
-              vim.cmd('colorscheme habamax')
-              assert(vim.v.errmsg == '', 'switch-away errmsg: ' .. vim.v.errmsg)
+          -- Verify rainbow brackets skip Markdown prose/strings inside fenced code
+          local mdbuf = vim.api.nvim_create_buf(false, true)
+          vim.api.nvim_set_current_buf(mdbuf)
+          vim.api.nvim_buf_set_lines(mdbuf, 0, -1, false, {
+            "Hello (world (nested)) and [docs](https://zed.dev)",
+            "",
+            "```lua",
+            'local s = "("',
+            "local x = (1 + 2)",
+            "```",
+          })
+          vim.bo[mdbuf].filetype = "markdown"
+          local rns = vim.api.nvim_get_namespaces().blade_runner_rainbow_brackets
+          assert(rns, "rainbow namespace missing")
+          local marks = vim.api.nvim_buf_get_extmarks(mdbuf, rns, 0, -1, { details = true })
+          assert(#marks == 2, "expected 2 Lua rainbow marks, got " .. #marks)
+          for _, m in ipairs(marks) do
+            assert(m[2] == 4 and m[4].hl_group == "RainbowDelimiterBlue", "unexpected rainbow mark")
+          end
 
-              -- Verify helptags parse cleanly
-              vim.cmd('helptags doc')
-              assert(vim.v.errmsg == '', 'helptags errmsg: ' .. vim.v.errmsg)
-            " -c "qa!"
+          -- Verify setup options & on_highlights hook
+          require("blade-runner").setup({
+            transparent = true,
+            rainbow_brackets = false,
+            sql_strings = false,
+            on_highlights = function(hl, c)
+              hl.CustomTestGroup = { fg = c.pink, bold = true }
+            end,
+          })
+          vim.cmd("colorscheme blade-runner")
+          local norm_t = vim.api.nvim_get_hl(0, { name = "Normal", link = false })
+          assert(norm_t.bg == nil, "transparent Normal bg should be nil")
+          local custom = vim.api.nvim_get_hl(0, { name = "CustomTestGroup", link = false })
+          assert(string.format("#%06X", custom.fg) == palette.pink and custom.bold, "on_highlights failed")
+
+          -- Verify switching away cleans up cleanly
+          vim.cmd("colorscheme habamax")
+          assert(vim.v.errmsg == "", "switch-away errmsg: " .. vim.v.errmsg)
+
+          -- Verify helptags parse cleanly
+          vim.cmd("helptags doc")
+          assert(vim.v.errmsg == "", "helptags errmsg: " .. vim.v.errmsg)
+          LUA
+          nvim --headless -u NONE             --cmd "set rtp^=$PWD | set rtp+=$PWD/after"             -c "luafile $TMPLUA" -c "qa!"
 
       - name: Smoke test Vim 9 native package
         run: |

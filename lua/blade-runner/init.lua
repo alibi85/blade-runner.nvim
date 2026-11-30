@@ -27,9 +27,14 @@ function M.load()
     if not spec.link then
       if spec.fg and not spec.ctermfg then
         spec.ctermfg = util.hex_to_cterm(spec.fg)
+      elseif spec.sp and not spec.ctermfg then
+        spec.ctermfg = util.hex_to_cterm(spec.sp)
       end
       if spec.bg and not spec.ctermbg then
         spec.ctermbg = util.hex_to_cterm(spec.bg)
+      end
+      if spec.undercurl and not spec.cterm then
+        spec.cterm = { underline = true }
       end
     end
     vim.api.nvim_set_hl(0, name, spec)

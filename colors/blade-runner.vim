@@ -143,7 +143,6 @@ hi cssClassName guifg=#FFD088 gui=NONE ctermfg=222 cterm=NONE
 hi cssIdentifier guifg=#72E7CC gui=NONE ctermfg=80 cterm=NONE
 hi cssProp guifg=#AEE6FC gui=NONE ctermfg=153 cterm=NONE
 hi cssPseudoClassId guifg=#FEF998 gui=italic ctermfg=228 cterm=italic
-hi goBlock guifg=#55A2FF gui=NONE ctermfg=75 cterm=NONE
 hi goBuiltins guifg=#FEF998 gui=NONE ctermfg=228 cterm=NONE
 hi goComplexes guifg=#FF876D gui=NONE ctermfg=209 cterm=NONE
 hi goConditional guifg=#FF83A8 gui=NONE ctermfg=211 cterm=NONE
@@ -158,7 +157,6 @@ hi goFunctionCall guifg=#72E7CC gui=NONE ctermfg=80 cterm=NONE
 hi goImport guifg=#FF83A8 gui=NONE ctermfg=211 cterm=NONE
 hi goOperator guifg=#55A2FF gui=NONE ctermfg=75 cterm=NONE
 hi goPackage guifg=#FF83A8 gui=NONE ctermfg=211 cterm=NONE
-hi goParen guifg=#55A2FF gui=NONE ctermfg=75 cterm=NONE
 hi goPointerOperator guifg=#55A2FF gui=NONE ctermfg=75 cterm=NONE
 hi goPredefinedIdentifiers guifg=#FEF998 gui=NONE ctermfg=228 cterm=NONE
 hi goReceiverType guifg=#FFD088 gui=NONE ctermfg=222 cterm=NONE

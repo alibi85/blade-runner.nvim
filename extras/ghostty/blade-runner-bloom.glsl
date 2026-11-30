@@ -83,8 +83,8 @@ bool nearColor(vec3 a, vec3 b, float tol) {
 
 // Primary Blade Runner canvas check (used to lock shader strictly to Blade Runner theme)
 bool isBladeRunnerCanvas(vec3 c) {
-    if (nearColor(c, BG0, 0.014)) return true;
-    return nearColor(c, BG1, 0.014) || nearColor(c, BG_DARK, 0.014);
+    if (nearColor(c, BG0, 0.003)) return true;
+    return nearColor(c, BG1, 0.003) || nearColor(c, BG_DARK, 0.003);
 }
 
 // Any flat Blade Runner surface tint (must never be misclassified as an antialiased glyph)
@@ -235,17 +235,17 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     // Running Pass B first lets blank canvas regions with zero nearby emissive tokens skip Pass A.
     const float MAX_R  = 28.0 * BLOOM_SCALE;
     const float MAX_R2 = MAX_R * MAX_R;
+    const int HALF_CELLS = int(MAX_R * 0.5 + 0.999);
 
     vec3  colAccum  = vec3(0.0);
     float gainAccum = 0.0;
-    float maxWeight = 0.0;
 
-    for (int iy = -14; iy <= 13; iy++) {
+    for (int iy = -HALF_CELLS; iy < HALF_CELLS; iy++) {
         float dy = float(iy) * 2.0 + 0.5;
         float dy2 = dy * dy;
         if (dy2 > MAX_R2) continue;
 
-        for (int ix = -14; ix <= 13; ix++) {
+        for (int ix = -HALF_CELLS; ix < HALF_CELLS; ix++) {
             float dx = float(ix) * 2.0 + 0.5;
             float r2 = dx * dx + dy2;
             if (r2 > MAX_R2) continue;
@@ -257,11 +257,9 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
             if (e.cov > 0.001) {
                 float s2 = e.outerSigma * e.outerSigma;
                 float g = (4.0 / (TWO_PI * s2)) * exp(-r2 / (2.0 * s2));
-                float w = e.cov * g;
-                float wGain = w * e.outerGain;
+                float wGain = e.cov * g * e.outerGain;
                 colAccum  += e.color * wGain;
                 gainAccum += wGain;
-                maxWeight += w;
             }
         }
     }
@@ -271,16 +269,17 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         return;
     }
 
-    // PASS A: Exact 1px inner moat (7x7 grid, r <= 3.5px) — only runs when emissive glow is present
+    // PASS A: Exact 1px inner moat (scales with BLOOM_SCALE) — only runs when emissive glow is present
     const float MOAT_SIGMA = 1.90 * BLOOM_SCALE;
     const float MOAT_INV2S = 1.0 / (2.0 * MOAT_SIGMA * MOAT_SIGMA);
+    const int MOAT_R = int(3.0 * BLOOM_SCALE + 0.999);
 
     float moatSum = 0.0;
     float moatNorm = 0.0;
     float moatKAcc = 0.0;
 
-    for (int my = -3; my <= 3; my++) {
-        for (int mx = -3; mx <= 3; mx++) {
+    for (int my = -MOAT_R; my <= MOAT_R; my++) {
+        for (int mx = -MOAT_R; mx <= MOAT_R; mx++) {
             float r2 = float(mx * mx + my * my);
             float mw = exp(-r2 * MOAT_INV2S);
             moatNorm += mw;

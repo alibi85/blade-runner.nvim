@@ -29,8 +29,6 @@ function M.get(c)
     goPointerOperator = { fg = c.blue },
     goVarArgs = { fg = c.blue },
     goField = { fg = c.ice },
-    goParen = { fg = c.blue },
-    goBlock = { fg = c.blue },
 
     -- SQL
     sqlKeyword = { fg = c.pink },
