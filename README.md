@@ -58,7 +58,7 @@ A neon-noir dark colorscheme for **Neovim**, **MacVim / Vim 9**, **Ghostty**, an
 }
 ```
 
-`:colorscheme blade-runner` also works with default options without calling `setup()`, includes full Vim regex syntax fallbacks for buffers without Tree-sitter parsers, and automatically cleans up all extmarks and autocmds if you switch to another colorscheme.
+Calling `setup()` is optional — `:colorscheme blade-runner` works out of the box with default options.
 
 ### Ghostty (Theme + Optical Neon Bloom Shader)
 
@@ -76,14 +76,12 @@ Add to `~/.config/ghostty/config`:
 theme = blade-runner
 custom-shader = shaders/blade-runner-bloom.glsl
 
-# macOS only (keeps extras/ghostty/blade-runner portable to Linux):
-font-thicken = true            # match CoreText/Zed stroke weight
-window-colorspace = display-p3 # match Zed's Display P3 output
+# macOS only:
+font-thicken = true
+window-colorspace = display-p3
 ```
 
-- **Works with any font** on macOS and Linux (Metal / OpenGL / Vulkan).
-- **Canvas-locked:** Activates only on the Blade Runner canvas (`#141A28` / `#1B2335` / `#101520`), leaving other dark and light themes untouched.
-- **Zero-bleed hierarchy:** Functions, keywords, built-in types, types, numbers, constants, and operators receive calibrated per-tier Gaussian halos (tuned for 2x Retina; set `#define BLOOM_SCALE 0.5` at the top of the shader on 1x displays) while foreground text, strings, properties, comments, Markdown links, and tinted diff/diagnostic surfaces stay crisp.
+The shader works with any font on macOS and Linux, only activates on the Blade Runner theme, and glows syntax highlights while keeping regular text, strings, and comments crisp. On 1x (non-Retina) displays, set `BLOOM_SCALE` to `0.5` at the top of the shader.
 
 ### MacVim / Vim 9
 
@@ -106,7 +104,7 @@ Includes full 256-color `cterm` fallbacks for terminals running Vim without `ter
 
 ### macOS Terminal.app
 
-Double-click [`extras/terminal_app/Blade Runner.terminal`](extras/terminal_app/Blade%20Runner.terminal) to import the profile into Terminal.app (configured with stock macOS `Menlo-Regular` and the full Blade Runner terminal palette).
+Double-click [`extras/terminal_app/Blade Runner.terminal`](extras/terminal_app/Blade%20Runner.terminal) to import the profile into Terminal.app.
 
 &nbsp;
 
