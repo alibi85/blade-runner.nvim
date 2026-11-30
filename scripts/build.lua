@@ -337,13 +337,13 @@ local function build_readme_palette()
   }
 
   local lines = {
-    "| Scope | Standard | Ghostty Bloom | HEX |",
-    "| --- | :---: | :---: | --- |",
+    "| Scope | Standard | Ghostty Bloom |",
+    "| --- | :---: | :---: |",
   }
   for _, r in ipairs(rows) do
     lines[#lines + 1] = string.format(
-      '| %s | <img src="assets/palette/%s" alt="%s" width="156" height="34"> | <img src="assets/palette/%s" alt="%s" width="156" height="34"> | `%s` |',
-      r[1], r[2], r[3], r[4], r[5], r[6]
+      '| %s<br>`%s` | <img src="assets/palette/%s" alt="%s" width="124" height="36"> | <img src="assets/palette/%s" alt="%s" width="124" height="36"> |',
+      r[1], r[6], r[2], r[3], r[4], r[5]
     )
   end
 
