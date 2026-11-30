@@ -1,7 +1,7 @@
 // Blade Runner Optical Neon Bloom Shader for Ghostty
 //
 // Calibrated pixel-for-pixel against Blade Runner for Zed + Meslo Glow on macOS
-// CoreText (24ppem / 12pt @ 2x Retina) while working cross-platform with ANY font:
+// CoreText (24ppem / 12pt @ 2x Retina) for macOS and Linux:
 //   - Theme-locked via Blade Runner canvas detection (#141A28 / #1B2335 / #101520),
 //     leaving other dark and light themes untouched.
 //   - Exact per-tier Gaussian outer sigmas (Widest 12.00px, Strong 11.04px,

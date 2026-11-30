@@ -1,6 +1,6 @@
 # Blade Runner for Neovim, MacVim & Ghostty
 
-A neon-noir dark colorscheme for **Neovim**, **MacVim / Vim 9**, **Ghostty**, and **macOS Terminal.app** — matching [Blade Runner for Zed](https://github.com/alibi85/blade-runner-zed), with a cross-platform Ghostty GPU bloom shader for optical neon glow on any font.
+A neon-noir dark colorscheme for **Neovim**, **MacVim / Vim 9**, **Ghostty**, and **macOS Terminal.app** — matching [Blade Runner for Zed](https://github.com/alibi85/blade-runner-zed), with an optional Ghostty GPU bloom shader for neon glow.
 
 ## Syntax Palette
 
@@ -81,7 +81,7 @@ font-thicken = true
 window-colorspace = display-p3
 ```
 
-The shader works with any font on macOS and Linux, only activates on the Blade Runner theme, and glows syntax highlights while keeping regular text, strings, and comments crisp. On 1x (non-Retina) displays, set `BLOOM_SCALE` to `0.5` at the top of the shader.
+The shader runs on macOS and Linux, activates only on the Blade Runner theme, and glows syntax highlights while keeping regular text, strings, and comments crisp. On 1x (non-Retina) displays, set `BLOOM_SCALE` to `0.5` at the top of the shader.
 
 ### MacVim / Vim 9
 
