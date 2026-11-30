@@ -38,6 +38,8 @@ hi CursorColumn   guibg=#1B2335 gui=NONE               ctermbg=235 cterm=NONE
 hi ColorColumn    guibg=#1B2335 gui=NONE               ctermbg=235 cterm=NONE
 hi LineNr         guifg=#404850 guibg=#141A28 gui=NONE ctermfg=238 ctermbg=234 cterm=NONE
 hi CursorLineNr   guifg=#F0B040 guibg=#1B2335 gui=NONE ctermfg=215 ctermbg=235 cterm=NONE
+hi CursorLineSign guifg=NONE    guibg=#1B2335 gui=NONE ctermfg=NONE ctermbg=235 cterm=NONE
+hi CursorLineFold guifg=#F0B040 guibg=#1B2335 gui=NONE ctermfg=215 ctermbg=235 cterm=NONE
 hi SignColumn     guifg=#404850 guibg=#141A28 gui=NONE ctermfg=238 ctermbg=234 cterm=NONE
 hi FoldColumn     guifg=#404850 guibg=#141A28 gui=NONE ctermfg=238 ctermbg=234 cterm=NONE
 hi Folded         guifg=#606870 guibg=#1B2335 gui=italic ctermfg=242 ctermbg=235 cterm=italic
@@ -51,6 +53,8 @@ hi MatchParen     guifg=#FEF998 guibg=#213553 gui=NONE ctermfg=228 ctermbg=24  c
 
 hi StatusLine     guifg=#E8EEF5 guibg=#101520 gui=NONE ctermfg=254 ctermbg=233 cterm=NONE
 hi StatusLineNC   guifg=#606870 guibg=#101520 gui=NONE ctermfg=242 ctermbg=233 cterm=NONE
+hi StatusLineTerm   guifg=#E8EEF5 guibg=#101520 gui=NONE ctermfg=254 ctermbg=233 cterm=NONE
+hi StatusLineTermNC guifg=#606870 guibg=#101520 gui=NONE ctermfg=242 ctermbg=233 cterm=NONE
 hi VertSplit      guifg=#242C38 guibg=#141A28 gui=NONE ctermfg=236 ctermbg=234 cterm=NONE
 hi TabLine        guifg=#8090A0 guibg=#101520 gui=NONE ctermfg=245 ctermbg=233 cterm=NONE
 hi TabLineFill    guifg=#8090A0 guibg=#101520 gui=NONE ctermfg=245 ctermbg=233 cterm=NONE
@@ -76,6 +80,9 @@ hi DiffAdd        guibg=#16313A gui=NONE               ctermbg=23  cterm=NONE
 hi DiffChange     guibg=#302D2B gui=NONE               ctermbg=236 cterm=NONE
 hi DiffDelete     guifg=#EE0850 guibg=#34172E gui=NONE ctermfg=197 ctermbg=52  cterm=NONE
 hi DiffText       guibg=#174046 gui=NONE               ctermbg=23  cterm=NONE
+hi Added          guifg=#20C8B0 guibg=NONE    gui=NONE ctermfg=43  ctermbg=NONE cterm=NONE
+hi Changed        guifg=#F0B040 guibg=NONE    gui=NONE ctermfg=215 ctermbg=NONE cterm=NONE
+hi Removed        guifg=#EE0850 guibg=NONE    gui=NONE ctermfg=197 ctermbg=NONE cterm=NONE
 hi diffAdded      guifg=#72E7CC guibg=#16313A gui=NONE ctermfg=116 ctermbg=23  cterm=NONE
 hi diffRemoved    guifg=#FF5266 guibg=#34172E gui=NONE ctermfg=203 ctermbg=52  cterm=NONE
 hi diffChanged    guifg=#FFD088 guibg=#302D2B gui=NONE ctermfg=222 ctermbg=236 cterm=NONE
@@ -258,6 +265,6 @@ hi! link luaFunction             Keyword
 " up the augroup automatically if the user switches to another colorscheme.
 augroup BladeRunnerVimLifecycle
   autocmd!
-  autocmd Syntax python hi! link pythonBoolean Boolean | hi! link pythonConstant brConstBuiltin
+  autocmd Syntax,FileType python hi! link pythonBoolean Boolean | hi! link pythonConstant brConstBuiltin
   autocmd ColorScheme * if get(g:, 'colors_name', '') !=# 'blade-runner' | autocmd! BladeRunnerVimLifecycle | endif
 augroup END

@@ -25,13 +25,21 @@ function M.load()
   end
 
   vim.o.background = "dark"
-  vim.o.termguicolors = true
   vim.g.colors_name = "blade-runner"
 
   local palette = require("blade-runner.palette")
   local groups = require("blade-runner.groups").build(palette, M.config)
+  local cterm_map = palette.hex_to_cterm
 
   for name, spec in pairs(groups) do
+    if not spec.link then
+      if spec.fg and not spec.ctermfg then
+        spec.ctermfg = cterm_map[spec.fg]
+      end
+      if spec.bg and not spec.ctermbg then
+        spec.ctermbg = cterm_map[spec.bg]
+      end
+    end
     vim.api.nvim_set_hl(0, name, spec)
   end
 
@@ -63,8 +71,13 @@ function M.load()
     callback = function()
       -- Vim's built-in syntax/python.vim runs `hi! def link pythonBoolean Function`
       -- and `hi! def link pythonConstant Function`, overriding colorscheme links.
-      vim.api.nvim_set_hl(0, "pythonBoolean", { fg = palette.yellow })
-      vim.api.nvim_set_hl(0, "pythonConstant", { fg = palette.yellow })
+      -- Schedule so this still wins if colorscheme ran in init.lua before synload.vim.
+      vim.schedule(function()
+        if vim.g.colors_name == "blade-runner" then
+          vim.api.nvim_set_hl(0, "pythonBoolean", { fg = palette.yellow, ctermfg = cterm_map[palette.yellow] })
+          vim.api.nvim_set_hl(0, "pythonConstant", { fg = palette.yellow, ctermfg = cterm_map[palette.yellow] })
+        end
+      end)
     end,
   })
   vim.api.nvim_create_autocmd("ColorScheme", {

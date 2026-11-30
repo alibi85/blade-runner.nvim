@@ -45,6 +45,8 @@ function M.build(c, opts)
 
     StatusLine = { fg = c.fg, bg = c.bg_dark },
     StatusLineNC = { fg = c.fg_dim, bg = c.bg_dark },
+    StatusLineTerm = { fg = c.fg, bg = c.bg_dark },
+    StatusLineTermNC = { fg = c.fg_dim, bg = c.bg_dark },
     WinBar = { fg = c.fg_muted, bg = bg_dark },
     WinBarNC = { fg = c.fg_dim, bg = bg_dark },
     VertSplit = { fg = c.border_subtle, bg = bg },

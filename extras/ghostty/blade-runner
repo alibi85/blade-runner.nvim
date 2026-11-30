@@ -1,7 +1,6 @@
 # Blade Runner for Ghostty
 # Synced 1:1 with Blade Runner for Zed (themes/blade-runner.json)
 
-window-colorspace = display-p3
 background = #141A28
 foreground = #E8EEF5
 cursor-color = #FF2870

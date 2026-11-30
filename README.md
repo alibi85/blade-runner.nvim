@@ -75,12 +75,15 @@ Add to `~/.config/ghostty/config`:
 ```ini
 theme = blade-runner
 custom-shader = shaders/blade-runner-bloom.glsl
-font-thicken = true # macOS: match CoreText/Zed stroke weight
+
+# macOS only (keeps extras/ghostty/blade-runner portable to Linux):
+font-thicken = true            # match CoreText/Zed stroke weight
+window-colorspace = display-p3 # match Zed's Display P3 output
 ```
 
 - **Works with any font** on macOS and Linux (Metal / OpenGL / Vulkan).
 - **Canvas-locked:** Activates only on the Blade Runner canvas (`#141A28` / `#1B2335` / `#101520`) — leaving non-Blade-Runner dark and light themes bit-identical (`0` changed pixels).
-- **Zero-bleed hierarchy:** Functions, keywords, built-in types, types, numbers, constants, and operators receive calibrated per-tier Gaussian halos while foreground text, strings, properties, comments, and tinted diff/diagnostic surfaces stay crisp.
+- **Zero-bleed hierarchy:** Functions, keywords, built-in types, types, numbers, constants, and operators receive calibrated per-tier Gaussian halos (tuned for 2x Retina; set `#define BLOOM_SCALE 0.5` at the top of the shader on 1x displays) while foreground text, strings, properties, comments, Markdown links, and tinted diff/diagnostic surfaces stay crisp.
 
 ### MacVim / Vim 9
 
@@ -103,7 +106,7 @@ Includes full 256-color `cterm` fallbacks for terminals running Vim without `ter
 
 ### macOS Terminal.app
 
-Double-click [`extras/terminal_app/Blade Runner.terminal`](extras/terminal_app/Blade%20Runner.terminal) to import the profile into Terminal.app (configured with stock macOS `Menlo-Regular` and all 20 Blade Runner palette colors).
+Double-click [`extras/terminal_app/Blade Runner.terminal`](extras/terminal_app/Blade%20Runner.terminal) to import the profile into Terminal.app (configured with stock macOS `Menlo-Regular` and the full Blade Runner terminal palette).
 
 &nbsp;
 

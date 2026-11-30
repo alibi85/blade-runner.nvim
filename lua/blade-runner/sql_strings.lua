@@ -65,7 +65,62 @@ local STRING_NODES = {
   template_string = true,
 }
 
-local function highlight_sql_in_range(buf, sr, sc, er, ec)
+local EXCLUDED_CHILD_NODES = {
+  escape_sequence = true,
+  interpolation = true,
+  template_substitution = true,
+  interpolated_expression = true,
+  embedded_template = true,
+  format_specifier = true,
+}
+
+local ESCAPE_DELIM_CHARS = {
+  n = true, t = true, r = true, ["0"] = true, a = true, b = true, f = true, v = true,
+}
+
+local function collect_excluded(node, out)
+  for child in node:iter_children() do
+    if EXCLUDED_CHILD_NODES[child:type()] then
+      local sr, sc, er, ec = child:range()
+      out[#out + 1] = { sr, sc, er, ec }
+    else
+      collect_excluded(child, out)
+    end
+  end
+end
+
+local function overlaps_excluded(excluded, row, c0, c1)
+  for i = 1, #excluded do
+    local ex = excluded[i]
+    local sr, sc, er, ec = ex[1], ex[2], ex[3], ex[4]
+    if row >= sr and row <= er then
+      local ex_start = (row == sr) and sc or 0
+      local ex_end = (row == er) and ec or math.huge
+      if c0 < ex_end and c1 > ex_start then
+        return true
+      end
+    end
+  end
+  return false
+end
+
+local function preceded_by_escape(line, s)
+  if s < 3 then
+    return false
+  end
+  if not ESCAPE_DELIM_CHARS[line:sub(s - 1, s - 1)] then
+    return false
+  end
+  local bs = 0
+  local i = s - 2
+  while i >= 1 and line:sub(i, i) == "\\" do
+    bs = bs + 1
+    i = i - 1
+  end
+  return (bs % 2) == 1
+end
+
+local function highlight_sql_in_range(buf, sr, sc, er, ec, excluded)
   local lines = vim.api.nvim_buf_get_lines(buf, sr, er + 1, false)
   for i, line in ipairs(lines) do
     local row = sr + i - 1
@@ -84,7 +139,9 @@ local function highlight_sql_in_range(buf, sr, sc, er, ec)
         local word = line:sub(s, e)
         local prev_c = s > 1 and line:sub(s - 1, s - 1) or ""
         local next_c = e < #line and line:sub(e + 1, e + 1) or ""
-        if SQL_KEYWORDS[word] and not prev_c:match("[%w_]") and not next_c:match("[%w_]") then
+        local prev_ok = (not prev_c:match("[%w_]")) or preceded_by_escape(line, s)
+        local next_ok = not next_c:match("[%w_]")
+        if SQL_KEYWORDS[word] and prev_ok and next_ok and not overlaps_excluded(excluded, row, s - 1, e) then
           vim.api.nvim_buf_set_extmark(buf, ns, row, s - 1, {
             end_row = row,
             end_col = e,
@@ -113,15 +170,14 @@ local function update(buf)
   if not ok or not parser then
     return
   end
-  local trees = parser:parse()
-  if not trees or not trees[1] then
-    return
-  end
+  pcall(parser.parse, parser, true)
 
   local function walk(node)
     if STRING_NODES[node:type()] then
       local sr, sc, er, ec = node:range()
-      highlight_sql_in_range(buf, sr, sc, er, ec)
+      local excluded = {}
+      collect_excluded(node, excluded)
+      highlight_sql_in_range(buf, sr, sc, er, ec, excluded)
       return
     end
     for child in node:iter_children() do
@@ -129,7 +185,12 @@ local function update(buf)
     end
   end
 
-  walk(trees[1]:root())
+  parser:for_each_tree(function(tree)
+    local root = tree:root()
+    if root then
+      walk(root)
+    end
+  end)
 end
 
 local function schedule_update(buf)
@@ -149,14 +210,14 @@ end
 
 function M.enable()
   vim.api.nvim_clear_autocmds({ group = augroup })
-  vim.api.nvim_create_autocmd({ "BufEnter", "FileType", "TextChanged" }, {
+  vim.api.nvim_create_autocmd({ "BufEnter", "FileType" }, {
     group = augroup,
     callback = function(args)
       stop_timer(args.buf)
       update(args.buf)
     end,
   })
-  vim.api.nvim_create_autocmd("TextChangedI", {
+  vim.api.nvim_create_autocmd({ "TextChanged", "TextChangedI" }, {
     group = augroup,
     callback = function(args)
       schedule_update(args.buf)

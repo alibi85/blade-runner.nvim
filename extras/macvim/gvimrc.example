@@ -6,7 +6,7 @@ set linespace=6
 set guioptions-=T
 set guioptions-=r
 set guioptions-=L
-set guifont=Meslo\ LG\ M:h12
+set guifont=Meslo\ LG\ M:h12,Menlo:h12
 
 " Vim's built-in Go syntax leaves these off by default
 let g:go_highlight_types = 1

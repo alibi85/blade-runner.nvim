@@ -27,6 +27,44 @@ local function stop_timer(buf)
   end
 end
 
+local function place_bracket(buf, node, depth)
+  if node:missing() then
+    return
+  end
+  local sr, sc, er, ec = node:range()
+  if sr == er and sc == ec then
+    return
+  end
+  vim.api.nvim_buf_set_extmark(buf, ns, sr, sc, {
+    end_row = er,
+    end_col = ec,
+    hl_group = groups[((math.max(depth, 1) - 1) % #groups) + 1],
+    priority = 200,
+  })
+end
+
+local function walk_ast(buf, node, depth)
+  -- Local depth per parent node isolates unclosed brackets in ERROR nodes
+  -- from shifting colors in subsequent functions or sibling statements.
+  local local_d = depth
+  for child in node:iter_children() do
+    if child:child_count() == 0 then
+      if not child:named() then
+        local t = child:type()
+        if open_br[t] then
+          local_d = local_d + 1
+          place_bracket(buf, child, local_d)
+        elseif close_br[t] then
+          place_bracket(buf, child, math.max(local_d, 1))
+          local_d = math.max(local_d - 1, depth)
+        end
+      end
+    else
+      walk_ast(buf, child, local_d)
+    end
+  end
+end
+
 local function update(buf)
   if not vim.api.nvim_buf_is_valid(buf) then
     stop_timer(buf)
@@ -42,46 +80,13 @@ local function update(buf)
   if not ok or not parser then
     return
   end
-  local trees = parser:parse()
-  if not trees or not trees[1] then
-    return
-  end
-
-  local depth = 0
-  local function walk(node)
-    local n = node:child_count()
-    if n == 0 then
-      if not node:named() then
-        local t = node:type()
-        if open_br[t] then
-          depth = depth + 1
-          local sr, sc, er, ec = node:range()
-          vim.api.nvim_buf_set_extmark(buf, ns, sr, sc, {
-            end_row = er,
-            end_col = ec,
-            hl_group = groups[((depth - 1) % #groups) + 1],
-            priority = 200,
-          })
-        elseif close_br[t] then
-          local d = math.max(depth, 1)
-          local sr, sc, er, ec = node:range()
-          vim.api.nvim_buf_set_extmark(buf, ns, sr, sc, {
-            end_row = er,
-            end_col = ec,
-            hl_group = groups[((d - 1) % #groups) + 1],
-            priority = 200,
-          })
-          depth = math.max(depth - 1, 0)
-        end
-      end
-      return
+  pcall(parser.parse, parser, true)
+  parser:for_each_tree(function(tree)
+    local root = tree:root()
+    if root then
+      walk_ast(buf, root, 0)
     end
-    for child in node:iter_children() do
-      walk(child)
-    end
-  end
-
-  walk(trees[1]:root())
+  end)
 end
 
 local function schedule_update(buf)
@@ -101,14 +106,14 @@ end
 
 function M.enable()
   vim.api.nvim_clear_autocmds({ group = augroup })
-  vim.api.nvim_create_autocmd({ "BufEnter", "FileType", "TextChanged" }, {
+  vim.api.nvim_create_autocmd({ "BufEnter", "FileType" }, {
     group = augroup,
     callback = function(args)
       stop_timer(args.buf)
       update(args.buf)
     end,
   })
-  vim.api.nvim_create_autocmd("TextChangedI", {
+  vim.api.nvim_create_autocmd({ "TextChanged", "TextChangedI" }, {
     group = augroup,
     callback = function(args)
       schedule_update(args.buf)
