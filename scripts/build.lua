@@ -337,7 +337,7 @@ local function build_readme_palette()
   }
 
   local lines = {
-    "| Scope | Standard | Ghostty Bloom | HEX |",
+    "| Scope | No Glow | Glow | HEX |",
     "| --- | :---: | :---: | --- |",
   }
   for _, r in ipairs(rows) do

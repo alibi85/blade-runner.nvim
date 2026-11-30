@@ -5,7 +5,7 @@ A neon-noir dark colorscheme for **Neovim**, **MacVim / Vim 9**, **Ghostty**, an
 ## Syntax Palette
 
 <!-- BEGIN GENERATED PALETTE -->
-| Scope | Standard | Ghostty Bloom | HEX |
+| Scope | No Glow | Glow | HEX |
 | --- | :---: | :---: | --- |
 | Background | <img src="assets/palette/background.png" alt="Background #141A28" width="124" height="36"> | <img src="assets/palette/background.png" alt="Background #141A28" width="124" height="36"> | `#141A28` |
 | Function / Method | <img src="assets/palette/function.png" alt="render() standard" width="124" height="36"> | <img src="assets/palette/function-glow.png" alt="render() glow" width="124" height="36"> | `#72E7CC` |
