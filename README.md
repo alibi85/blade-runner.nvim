@@ -56,6 +56,7 @@ Add to `~/.config/ghostty/config`:
 ```ini
 theme = blade-runner
 custom-shader = shaders/blade-runner-bloom.glsl
+font-thicken = true # macOS: match CoreText/Zed stroke weight
 ```
 
 The shader runs on the GPU (macOS and Linux) with **any** font and locks itself to the Blade Runner canvas (`#141A28`) and palette hex codes, so functions, keywords, numbers, types, and operators bloom while foreground text, strings, properties, and comments stay crisp.
