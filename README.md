@@ -113,20 +113,20 @@ Double-click [`extras/terminal-app/blade-runner.terminal`](extras/terminal-app/b
 <!-- BEGIN GENERATED PALETTE -->
 | Scope | No Glow / Glow | HEX |
 | --- | :---: | --- |
-| Background | <img src="assets/palette/background.svg" alt="Background #141A28" width="198" height="40"> | `#141A28` |
-| Function / Method | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/palette/function-dark.svg"><img src="assets/palette/function.svg" alt="render() no glow vs glow" width="198" height="40"></picture> | `#72E7CC` |
-| Keyword | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/palette/keyword-dark.svg"><img src="assets/palette/keyword.svg" alt="return no glow vs glow" width="198" height="40"></picture> | `#FF83A8` |
-| Built-in Type | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/palette/builtin-dark.svg"><img src="assets/palette/builtin.svg" alt="string no glow vs glow" width="198" height="40"></picture> | `#FF876D` |
-| Number | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/palette/number-dark.svg"><img src="assets/palette/number.svg" alt="2019 no glow vs glow" width="198" height="40"></picture> | `#FF5266` |
-| Type / Interface | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/palette/type-dark.svg"><img src="assets/palette/type.svg" alt="Tyrell no glow vs glow" width="198" height="40"></picture> | `#FFD088` |
-| String | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/palette/string-dark.svg"><img src="assets/palette/string.svg" alt="SELECT string" width="198" height="40"></picture> | `#FCEEA8` |
-| Attribute / Constant | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/palette/attribute-dark.svg"><img src="assets/palette/attribute.svg" alt="@inline no glow vs glow" width="198" height="40"></picture> | `#FEF998` |
-| Operator / Bracket | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/palette/operator-dark.svg"><img src="assets/palette/operator.svg" alt=":= { } no glow vs glow" width="198" height="40"></picture> | `#55A2FF` |
-| Property / Field | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/palette/property-dark.svg"><img src="assets/palette/property.svg" alt=".nexus" width="198" height="40"></picture> | `#AEE6FC` |
-| Foreground / Var | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/palette/foreground-dark.svg"><img src="assets/palette/foreground.svg" alt="deckard" width="198" height="40"></picture> | `#E8EEF5` |
-| Comment | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/palette/comment-dark.svg"><img src="assets/palette/comment.svg" alt="// note" width="198" height="40"></picture> | `#606870` |
-| Link Text | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/palette/link-text-dark.svg"><img src="assets/palette/link-text.svg" alt="[docs]" width="198" height="40"></picture> | `#FF6090` |
-| Link URI | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/palette/link-uri-dark.svg"><img src="assets/palette/link-uri.svg" alt="zed.dev" width="198" height="40"></picture> | `#20C8B0` |
+| Background | <img src="assets/palette/background.svg" alt="Background #141A28" width="198" height="32"> | `#141A28` |
+| Function / Method | <img src="assets/palette/function.svg" alt="render() no glow vs glow" width="198" height="32"> | `#72E7CC` |
+| Keyword | <img src="assets/palette/keyword.svg" alt="return no glow vs glow" width="198" height="32"> | `#FF83A8` |
+| Built-in Type | <img src="assets/palette/builtin.svg" alt="string no glow vs glow" width="198" height="32"> | `#FF876D` |
+| Number | <img src="assets/palette/number.svg" alt="2019 no glow vs glow" width="198" height="32"> | `#FF5266` |
+| Type / Interface | <img src="assets/palette/type.svg" alt="Tyrell no glow vs glow" width="198" height="32"> | `#FFD088` |
+| String | <img src="assets/palette/string.svg" alt="SELECT string" width="198" height="32"> | `#FCEEA8` |
+| Attribute / Constant | <img src="assets/palette/attribute.svg" alt="@inline no glow vs glow" width="198" height="32"> | `#FEF998` |
+| Operator / Bracket | <img src="assets/palette/operator.svg" alt=":= { } no glow vs glow" width="198" height="32"> | `#55A2FF` |
+| Property / Field | <img src="assets/palette/property.svg" alt=".nexus" width="198" height="32"> | `#AEE6FC` |
+| Foreground / Var | <img src="assets/palette/foreground.svg" alt="deckard" width="198" height="32"> | `#E8EEF5` |
+| Comment | <img src="assets/palette/comment.svg" alt="// note" width="198" height="32"> | `#606870` |
+| Link Text | <img src="assets/palette/link-text.svg" alt="[docs]" width="198" height="32"> | `#FF6090` |
+| Link URI | <img src="assets/palette/link-uri.svg" alt="zed.dev" width="198" height="32"> | `#20C8B0` |
 <!-- END GENERATED PALETTE -->
 
 &nbsp;
