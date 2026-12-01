@@ -64,8 +64,9 @@ Add to `~/.config/ghostty/config` and reload Ghostty:
 theme = blade-runner
 
 # Optional: enable neon syntax bloom (macOS & Linux)
-# Remove or comment out this line to return to the crisp palette
+# Remove or comment out these lines to return to the crisp palette
 custom-shader = shaders/blade-runner-bloom.glsl
+custom-shader-animation = false
 
 # macOS only:
 font-thicken = true
