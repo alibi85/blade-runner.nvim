@@ -107,7 +107,7 @@ Double-click [`extras/terminal-app/blade-runner.terminal`](extras/terminal-app/b
 
 ## Syntax Palette
 
-To prevent eye strain, `blade-runner-bloom.glsl` uses selective bloom: high-saturation syntax accents receive a soft neon halo, while variables, properties, strings, comments, and links stay crisp (SQL keywords inside strings are bolded by `sql_strings`).
+`blade-runner-bloom.glsl` uses selective bloom: high-saturation syntax accents receive a soft neon halo for maximum readability, while variables, properties, strings, comments, and links stay crisp.
 
 <!-- BEGIN GENERATED PALETTE -->
 | Scope | No Glow | Glow | HEX |
