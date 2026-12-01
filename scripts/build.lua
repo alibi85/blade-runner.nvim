@@ -396,22 +396,14 @@ local function build_bloom_shader()
     end
   end
 
-  -- Exact integer 1x tap table (r <= 4.0: 1x1 area=1; 4.0 < r <= 13.0: (2,1) area=5)
+  -- Exact half-integer 2x2 bilinear 1x tap table (r <= 14.0: gapless 100% coverage, 154 taps)
   local taps_1x = {}
-  for iy = -4, 4 do
-    for ix = -4, 4 do
-      if ix * ix + iy * iy <= 4.0 * 4.0 then
-        taps_1x[#taps_1x + 1] = { ix * 1.0, iy * 1.0, 1.0 }
-      end
-    end
-  end
-  for iv = -6, 6 do
-    for iu = -6, 6 do
-      local dx = (iu * 2 - iv * 1) * 1.0
-      local dy = (iu * 1 + iv * 2) * 1.0
-      local r2 = dx * dx + dy * dy
-      if r2 > 4.0 * 4.0 and r2 <= 13.0 * 13.0 then
-        taps_1x[#taps_1x + 1] = { dx, dy, 5.0 }
+  for iy = -8, 7 do
+    local dy = iy * 2.0 + 0.5
+    for ix = -8, 7 do
+      local dx = ix * 2.0 + 0.5
+      if dx * dx + dy * dy <= 14.0 * 14.0 then
+        taps_1x[#taps_1x + 1] = { dx, dy, 4.0 }
       end
     end
   end
@@ -422,7 +414,7 @@ local function build_bloom_shader()
     lines[#lines + 1] = l
   end
   lines[#lines + 1] = ""
-  lines[#lines + 1] = "// Row-major 2-ring 1x non-Retina integer tap table: vec4(dx, dy, area, r2)"
+  lines[#lines + 1] = "// Row-major gapless 1x non-Retina 2x2 bilinear tap table: vec4(dx, dy, area, r2)"
   for _, l in ipairs(format_tap_array("TAPS_1X", taps_1x)) do
     lines[#lines + 1] = l
   end

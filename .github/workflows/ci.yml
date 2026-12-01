@@ -11,10 +11,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Vim
+      - name: Install Vim & headless GLSL test dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y vim
+          sudo apt-get install -y vim libegl-dev libgl-dev libgl1-mesa-dri glslang-tools
 
       - uses: rhysd/action-setup-vim@v1
         with:
@@ -169,3 +169,6 @@ jobs:
             -c "source colors/blade-runner.vim" \
             -c "if v:errmsg !=# '' | cquit 31 | endif" \
             -c "qa!"
+
+      - name: Verify Ghostty bloom shader (GLSL, palette, CursorLine, ripple)
+        run: python3 scripts/test_shader.py
