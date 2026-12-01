@@ -122,7 +122,8 @@ See `extras/vim/gvimrc.example` for a complete MacVim configuration, including
 6. EXTRAS                                                *blade-runner-extras*
 
 - `extras/ghostty/blade-runner` — Ghostty terminal color theme
-- `extras/ghostty/blade-runner-bloom.glsl` — Optional Ghostty GPU bloom shader
+- `extras/ghostty/blade-runner-bloom-h.glsl` — Optional Ghostty GPU bloom shader (Pass 1: horizontal)
+- `extras/ghostty/blade-runner-bloom-v.glsl` — Optional Ghostty GPU bloom shader (Pass 2: vertical + moat)
 - `extras/terminal-app/blade-runner.terminal` — macOS Terminal.app profile
 - `extras/vim/gvimrc.example` — Example MacVim `~/.gvimrc`
 

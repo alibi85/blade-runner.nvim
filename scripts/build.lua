@@ -250,23 +250,6 @@ local function vec4_ray(hex_tgt, hex_bg, squared)
   return string.format("vec4(%.6f, %.6f, %.6f, %.6f)", dr, dg, db, inv)
 end
 
-local function format_tap_array(name, taps)
-  table.sort(taps, function(a, b)
-    if a[2] ~= b[2] then
-      return a[2] < b[2]
-    end
-    return a[1] < b[1]
-  end)
-  local out = { string.format("const int %s_COUNT = %d;", name, #taps) }
-  out[#out + 1] = string.format("const vec4 %s[%d] = vec4[%d](", name, #taps, #taps)
-  for i, t in ipairs(taps) do
-    local comma = (i < #taps) and "," or ""
-    out[#out + 1] = string.format("    vec4(%5.1f, %5.1f, %4.1f, %6.2f)%s", t[1], t[2], t[3], t[1] * t[1] + t[2] * t[2], comma)
-  end
-  out[#out + 1] = ");"
-  return out
-end
-
 local function build_bloom_shader()
   local surfaces_primary = {
     { "BG0", palette.bg, "editor background" },
@@ -364,69 +347,37 @@ local function build_bloom_shader()
     lines[#lines + 1] = ");"
   end
 
-  -- 3-ring 2x Retina bilinear tap table (r <= 7.5: 2x2 area=4; 7.5 < r <= 16.5: (3,1) area=10; 16.5 < r <= 25.5: (4,1) area=17)
-  local taps_2x = {}
-  for iy = -4, 3 do
-    local dy = iy * 2.0 + 0.5
-    for ix = -4, 3 do
-      local dx = ix * 2.0 + 0.5
-      if dx * dx + dy * dy <= 7.5 * 7.5 then
-        taps_2x[#taps_2x + 1] = { dx, dy, 4.0 }
+  local lines_v = {}
+  local skip_tok_rgb = false
+  for _, l in ipairs(lines) do
+    if l:find("^// Glowing Blade Runner tokens") or l:find("^// %[0%.%.2%] Teal") then
+      -- keep comment only in -h where TOK_RGB lives
+    elseif l:find("^const vec3 TOK_RGB%[") then
+      skip_tok_rgb = true
+    elseif skip_tok_rgb then
+      if l == ");" then
+        skip_tok_rgb = false
       end
-    end
-  end
-  for iv = -6, 6 do
-    for iu = -6, 6 do
-      local dx = (iu * 3 - iv * 1) + 0.5
-      local dy = (iu * 1 + iv * 3) + 0.5
-      local r2 = dx * dx + dy * dy
-      if r2 > 7.5 * 7.5 and r2 <= 16.5 * 16.5 then
-        taps_2x[#taps_2x + 1] = { dx, dy, 10.0 }
-      end
-    end
-  end
-  for iv = -7, 7 do
-    for iu = -7, 7 do
-      local dx = (iu * 4 - iv * 1) + 0.5
-      local dy = (iu * 1 + iv * 4) + 0.5
-      local r2 = dx * dx + dy * dy
-      if r2 > 16.5 * 16.5 and r2 <= 25.5 * 25.5 then
-        taps_2x[#taps_2x + 1] = { dx, dy, 17.0 }
-      end
+    else
+      lines_v[#lines_v + 1] = l
     end
   end
 
-  -- Exact half-integer 2x2 bilinear 1x tap table (r <= 14.0: gapless 100% coverage, 154 taps)
-  local taps_1x = {}
-  for iy = -8, 7 do
-    local dy = iy * 2.0 + 0.5
-    for ix = -8, 7 do
-      local dx = ix * 2.0 + 0.5
-      if dx * dx + dy * dy <= 14.0 * 14.0 then
-        taps_1x[#taps_1x + 1] = { dx, dy, 4.0 }
-      end
-    end
+  local block_h = table.concat(lines, "\n")
+  local block_v = table.concat(lines_v, "\n")
+  for _, pair in ipairs({
+    { "extras/ghostty/blade-runner-bloom-h.glsl", block_h },
+    { "extras/ghostty/blade-runner-bloom-v.glsl", block_v },
+  }) do
+    local src = read_file(pair[1])
+    local updated = replace_block(
+      src,
+      "// BEGIN GENERATED PALETTE — do not edit by hand; run scripts/build.lua",
+      "// END GENERATED PALETTE",
+      pair[2]
+    )
+    write_file(pair[1], updated)
   end
-
-  lines[#lines + 1] = ""
-  lines[#lines + 1] = "// Row-major 3-ring 2x Retina bilinear tap table: vec4(dx, dy, area, r2)"
-  for _, l in ipairs(format_tap_array("TAPS_2X", taps_2x)) do
-    lines[#lines + 1] = l
-  end
-  lines[#lines + 1] = ""
-  lines[#lines + 1] = "// Row-major gapless 1x non-Retina 2x2 bilinear tap table: vec4(dx, dy, area, r2)"
-  for _, l in ipairs(format_tap_array("TAPS_1X", taps_1x)) do
-    lines[#lines + 1] = l
-  end
-
-  local src = read_file("extras/ghostty/blade-runner-bloom.glsl")
-  local updated = replace_block(
-    src,
-    "// BEGIN GENERATED PALETTE — do not edit by hand; run scripts/build.lua",
-    "// END GENERATED PALETTE",
-    table.concat(lines, "\n")
-  )
-  write_file("extras/ghostty/blade-runner-bloom.glsl", updated)
 end
 
 -- 5. README.md (Syntax Palette table)

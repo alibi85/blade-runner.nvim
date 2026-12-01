@@ -50,12 +50,12 @@ Calling `setup()` is optional — `:colorscheme blade-runner` works out of the b
 <details open>
 <summary><strong>Ghostty</strong> (Theme + Optional GPU Bloom Shader)</summary>
 
-Copy [`extras/ghostty/blade-runner`](extras/ghostty/blade-runner) and the optional [`extras/ghostty/blade-runner-bloom.glsl`](extras/ghostty/blade-runner-bloom.glsl) into `~/.config/ghostty/` (from a repo checkout, or from `~/.local/share/nvim/lazy/blade-runner.nvim/` if already installed via `lazy.nvim`):
+Copy [`extras/ghostty/blade-runner`](extras/ghostty/blade-runner) and the optional two-pass bloom shaders ([`blade-runner-bloom-h.glsl`](extras/ghostty/blade-runner-bloom-h.glsl) + [`blade-runner-bloom-v.glsl`](extras/ghostty/blade-runner-bloom-v.glsl)) into `~/.config/ghostty/` (from a repo checkout, or from `~/.local/share/nvim/lazy/blade-runner.nvim/` if already installed via `lazy.nvim`):
 
 ```bash
 mkdir -p ~/.config/ghostty/themes ~/.config/ghostty/shaders
 cp extras/ghostty/blade-runner ~/.config/ghostty/themes/
-cp extras/ghostty/blade-runner-bloom.glsl ~/.config/ghostty/shaders/
+cp extras/ghostty/blade-runner-bloom-h.glsl extras/ghostty/blade-runner-bloom-v.glsl ~/.config/ghostty/shaders/
 ```
 
 Add to `~/.config/ghostty/config` and reload Ghostty:
@@ -74,7 +74,7 @@ window-colorspace = display-p3
 ```
 
 - **Theme-scoped activation:** The shader activates only when the Blade Runner background (`#141A28`) is on screen, leaving other Ghostty themes unaffected.
-- **Non-Retina (`1x`) displays:** Set `BLOOM_SCALE` to `0.5` at the top of `blade-runner-bloom.glsl` for crisp halation on standard-DPI monitors.
+- **Non-Retina (`1x`) displays:** Set `BLOOM_SCALE` to `0.5` at the top of both `blade-runner-bloom-h.glsl` and `blade-runner-bloom-v.glsl` for crisp halation on standard-DPI monitors.
 - **`tmux` inside Ghostty:** Enable 24-bit truecolor passthrough (e.g. `set -ag terminal-features ",*:RGB"`) so `#141A28` and exact syntax hexes reach the shader.
 
 </details>
@@ -108,7 +108,7 @@ Double-click [`extras/terminal-app/blade-runner.terminal`](extras/terminal-app/b
 
 ## Syntax Palette
 
-`blade-runner-bloom.glsl` uses selective bloom: high-saturation syntax accents receive a soft neon halo for maximum readability, while variables, properties, strings, comments, and links stay crisp.
+`blade-runner-bloom-h.glsl` + `blade-runner-bloom-v.glsl` run a two-pass separable selective bloom: high-saturation syntax accents receive a soft neon halo for maximum readability, while variables, properties, strings, comments, and links stay crisp.
 
 <!-- BEGIN GENERATED PALETTE -->
 | Scope | No Glow | Glow | HEX |

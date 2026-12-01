@@ -27,7 +27,8 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SHADER_PATH = os.path.join(ROOT, "extras", "ghostty", "blade-runner-bloom.glsl")
+SHADER_H_PATH = os.path.join(ROOT, "extras", "ghostty", "blade-runner-bloom-h.glsl")
+SHADER_V_PATH = os.path.join(ROOT, "extras", "ghostty", "blade-runner-bloom-v.glsl")
 PALETTE_PATH = os.path.join(ROOT, "lua", "blade-runner", "palette.lua")
 README_PATH = os.path.join(ROOT, "README.md")
 
@@ -381,67 +382,49 @@ def fill_rect(buf, W, H, x0, y0, x1, y1, rgb):
             i = row + x * 4
             buf[i] = r; buf[i+1] = g; buf[i+2] = b; buf[i+3] = 255
 
-def check_static_lints(shader_src, readme_src):
-    print("[1/6] Static hygiene, alignment, performance budget & README checks...")
-    m = re.search(
-        r"// BEGIN GENERATED PALETTE.*?\n(.*?)// END GENERATED PALETTE",
-        shader_src,
-        re.S,
-    )
-    assert m, "Missing GENERATED PALETTE markers"
-    gen_block = m.group(1)
-    rest = shader_src[:m.start()] + shader_src[m.end():]
+def check_static_lints(shader_h, shader_v, readme_src):
+    print("[1/6] Static hygiene, SPIR-V validation, performance budget & README checks...")
+    for label, src in (("blade-runner-bloom-h.glsl", shader_h), ("blade-runner-bloom-v.glsl", shader_v)):
+        m = re.search(
+            r"// BEGIN GENERATED PALETTE.*?\n(.*?)// END GENERATED PALETTE",
+            src,
+            re.S,
+        )
+        assert m, f"Missing GENERATED PALETTE markers in {label}"
+        gen_block = m.group(1)
+        rest = src[:m.start()] + src[m.end():]
 
-    # Every generated const must be referenced outside its own declaration
-    decls = re.findall(r"const\s+\w+\s+(\w+)\s*(?:\[\d+\])?\s*=", gen_block)
-    assert len(decls) >= 12, f"Expected >= 12 generated consts, got {len(decls)}"
-    for name in decls:
-        uses_in_rest = len(re.findall(rf"\b{name}\b", rest))
-        uses_in_gen = len(re.findall(rf"\b{name}\b", gen_block)) - 1
-        assert uses_in_rest + uses_in_gen > 0, f"Unused generated constant: {name}"
+        # Every generated const must be referenced outside its own declaration
+        decls = re.findall(r"const\s+\w+\s+(\w+)\s*(?:\[\d+\])?\s*=", gen_block)
+        assert len(decls) >= 10, f"Expected >= 10 generated consts in {label}, got {len(decls)}"
+        for name in decls:
+            uses_in_rest = len(re.findall(rf"\b{name}\b", rest))
+            uses_in_gen = len(re.findall(rf"\b{name}\b", gen_block)) - 1
+            assert uses_in_rest + uses_in_gen > 0, f"Unused generated constant in {label}: {name}"
 
-    # Verify TAPS_2X and TAPS_1X offsets are exact half-integers (equal-weight 2x2 bilinear)
-    def parse_taps(arr_name):
-        am = re.search(rf"const\s+vec4\s+{arr_name}\[(\d+)\]\s*=\s*vec4\[\d+\]\((.*?)\);", gen_block, re.S)
-        assert am, f"Missing {arr_name}"
-        count = int(am.group(1))
-        entries = [tuple(float(v) for v in tup) for tup in re.findall(r"vec4\(\s*([^,]+),\s*([^,]+),\s*([^,]+),\s*([^)]+)\)", am.group(2))]
-        assert len(entries) == count, f"{arr_name} count mismatch: {len(entries)} != {count}"
-        return entries
+        # Zero pow() calls in production shaders (keeps ALU fast and avoids register spilling)
+        code_no_comments = re.sub(r"//.*", "", src)
+        assert "pow(" not in code_no_comments, f"Unexpected pow() call in {label}"
 
-    t2x = parse_taps("TAPS_2X")
-    t1x = parse_taps("TAPS_1X")
-    assert len(t2x) <= 200, f"TAPS_2X too large ({len(t2x)} > 200)"
-    assert len(t1x) <= 160, f"TAPS_1X too large ({len(t1x)} > 160)"
-    for dx, dy, area, r2 in t2x:
-        assert abs(dx - math.floor(dx) - 0.5) < 1e-5, f"TAPS_2X dx not half-integer: {dx}"
-        assert abs(dy - math.floor(dy) - 0.5) < 1e-5, f"TAPS_2X dy not half-integer: {dy}"
-        assert abs(r2 - (dx*dx + dy*dy)) < 1e-2, f"TAPS_2X r2 mismatch: {r2} vs {dx*dx+dy*dy}"
-    for dx, dy, area, r2 in t1x:
-        assert abs(dx - math.floor(dx) - 0.5) < 1e-5, f"TAPS_1X dx not half-integer: {dx}"
-        assert abs(dy - math.floor(dy) - 0.5) < 1e-5, f"TAPS_1X dy not half-integer: {dy}"
-        assert abs(r2 - (dx*dx + dy*dy)) < 1e-2, f"TAPS_1X r2 mismatch: {r2} vs {dx*dx+dy*dy}"
-
-    # Zero pow() calls in production shader (keeps ALU fast and avoids register spilling)
-    code_no_comments = re.sub(r"//.*", "", shader_src)
-    assert "pow(" not in code_no_comments, "Unexpected pow() call in blade-runner-bloom.glsl"
-
-    # README must document custom-shader-animation = false
+    # Verify README documents both chained passes + custom-shader-animation = false
+    assert "blade-runner-bloom-h.glsl" in readme_src, "README.md missing blade-runner-bloom-h.glsl"
+    assert "blade-runner-bloom-v.glsl" in readme_src, "README.md missing blade-runner-bloom-v.glsl"
     assert "custom-shader-animation = false" in readme_src, "README.md missing custom-shader-animation = false"
 
     # Validate SPIR-V compilation via glslangValidator if available (installed in CI)
     gv = shutil.which("glslangValidator")
     if gv:
         with tempfile.TemporaryDirectory() as td:
-            for scale in ("1.0", "0.5", "0.75"):
-                fp = os.path.join(td, f"bloom_{scale}.frag")
-                with open(fp, "w") as f:
-                    f.write(wrap_glsl(shader_src, version="450", bloom_scale=scale))
-                r = subprocess.run([gv, "-V", fp, "-o", fp + ".spv"], capture_output=True, text=True)
-                assert r.returncode == 0, f"glslangValidator failed for BLOOM_SCALE={scale}:\n{r.stdout}\n{r.stderr}"
-        print(f"    glslangValidator SPIR-V OK (1.0, 0.5, 0.75); TAPS_2X={len(t2x)}, TAPS_1X={len(t1x)}")
+            for tag, src in (("h", shader_h), ("v", shader_v)):
+                for scale in ("1.0", "0.5", "0.75"):
+                    fp = os.path.join(td, f"bloom_{tag}_{scale}.frag")
+                    with open(fp, "w") as f:
+                        f.write(wrap_glsl(src, version="450", bloom_scale=scale))
+                    r = subprocess.run([gv, "-V", fp, "-o", fp + ".spv"], capture_output=True, text=True)
+                    assert r.returncode == 0, f"glslangValidator failed for {tag} BLOOM_SCALE={scale}:\n{r.stdout}\n{r.stderr}"
+        print("    glslangValidator SPIR-V OK for -h and -v (BLOOM_SCALE = 1.0, 0.5, 0.75)")
     else:
-        print(f"    Static lints OK (TAPS_2X={len(t2x)}, TAPS_1X={len(t1x)}; glslangValidator not installed locally)")
+        print("    Static lints OK for -h and -v (glslangValidator not installed locally)")
 
 def build_runner(td):
     c_path = os.path.join(td, "runner.c")
@@ -473,24 +456,29 @@ def run_shader(bin_path, td, frag_src, in_buf, W, H, tag):
     with open(op, "rb") as f:
         return f.read()
 
-def parse_palette_tokens(shader_src):
-    # Extract exact generated hexes from shader comments so tests stay synced with build.lua
+def run_2pass(bin_path, td, frag_h, frag_v, in_buf, W, H, tag):
+    mid = run_shader(bin_path, td, frag_h, in_buf, W, H, f"{tag}_h")
+    return run_shader(bin_path, td, frag_v, mid, W, H, f"{tag}_v")
+
+def parse_palette_tokens(shader_h):
     bg0 = hex_to_u8("#141A28")
     bg1 = hex_to_u8("#1B2335")
     surfs = []
-    for m in re.finditer(r"//\s*(BG\w*)\s+(#[0-9A-Fa-f]{6})", shader_src):
+    for m in re.finditer(r"//\s*(BG\w*)\s+(#[0-9A-Fa-f]{6})", shader_h):
         surfs.append((m.group(1), hex_to_u8(m.group(2))))
     tokens = []
-    for m in re.finditer(r"//\s*(C_\w+)\s+(#[0-9A-Fa-f]{6})", shader_src):
+    for m in re.finditer(r"//\s*(C_\w+)\s+(#[0-9A-Fa-f]{6})", shader_h):
         tokens.append((m.group(1), hex_to_u8(m.group(2))))
     assert len(surfs) == 14, f"Expected 14 tinted surfaces, got {len(surfs)}"
     assert len(tokens) == 16, f"Expected 16 glowing tokens, got {len(tokens)}"
     return bg0, bg1, surfs, tokens
 
-def max_abs_diff(a, b):
+def max_abs_diff(a, b, check_alpha=False):
     mx = 0
     for i in range(0, len(a), 4):
         d = max(abs(a[i] - b[i]), abs(a[i+1] - b[i+1]), abs(a[i+2] - b[i+2]))
+        if check_alpha:
+            d = max(d, abs(a[i+3] - b[i+3]))
         if d > mx:
             mx = d
     return mx
@@ -509,52 +497,58 @@ def peak_halo_delta(out_buf, W, H, bg_rgb, mask_rect):
     return mx
 
 def main():
-    with open(SHADER_PATH) as f:
-        shader_src = f.read()
+    with open(SHADER_H_PATH) as f:
+        shader_h = f.read()
+    with open(SHADER_V_PATH) as f:
+        shader_v = f.read()
     with open(README_PATH) as f:
         readme_src = f.read()
 
-    check_static_lints(shader_src, readme_src)
-    bg0, bg1, tinted_surfs, glowing_tokens = parse_palette_tokens(shader_src)
+    check_static_lints(shader_h, shader_v, readme_src)
+    bg0, bg1, tinted_surfs, glowing_tokens = parse_palette_tokens(shader_h)
 
-    # Build dense reference shader by keeping palette + isBladeRunnerBg and replacing mainImage
-    prefix_end = shader_src.index("// Fast division-free ray match")
-    ref_shader_src = shader_src[:prefix_end] + DENSE_REF_BODY
+    # Build dense 615-tap reference shader using palette from -h + isBladeRunnerBg from -v
+    gen_block_h = shader_h[:shader_h.index("bool nearColor")]
+    bg_helpers = shader_v[shader_v.index("bool nearColor"):shader_v.index("// Fast division-free ray match")]
+    ref_shader_src = gen_block_h + bg_helpers + DENSE_REF_BODY
 
     with tempfile.TemporaryDirectory() as td:
         runner = build_runner(td)
 
-        # [2/6] Compile & run at BLOOM_SCALE = 1.0, 0.5, 0.75
-        print("[2/6] Compiling & executing verbatim GLSL at BLOOM_SCALE = 1.0, 0.5, 0.75...")
+        # [2/6] Compile & run chained 2-pass pipeline at BLOOM_SCALE = 1.0, 0.5, 0.75
+        print("[2/6] Compiling & executing 2-pass GLSL at BLOOM_SCALE = 1.0, 0.5, 0.75...")
         tiny = make_canvas(32, 32, bg0)
         for scale in ("1.0", "0.5", "0.75"):
-            out = run_shader(runner, td, wrap_glsl(shader_src, bloom_scale=scale), tiny, 32, 32, f"scale_{scale}")
-            assert max_abs_diff(tiny, out) == 0, f"Blank BG0 altered at BLOOM_SCALE={scale}"
+            fh = wrap_glsl(shader_h, bloom_scale=scale)
+            fv = wrap_glsl(shader_v, bloom_scale=scale)
+            out = run_2pass(runner, td, fh, fv, tiny, 32, 32, f"scale_{scale}")
+            assert max_abs_diff(tiny, out, check_alpha=True) == 0, f"Blank BG0 altered at BLOOM_SCALE={scale}"
 
-        # [3/6] Strict theme-locking on non-Blade-Runner background
-        print("[3/6] Verifying strict theme-locking on non-Blade-Runner themes...")
+        # [3/6] Strict theme-locking on non-Blade-Runner background (including alpha preservation!)
+        print("[3/6] Verifying strict theme-locking (RGB + alpha) on non-Blade-Runner themes...")
+        frag_h_2x = wrap_glsl(shader_h, bloom_scale="1.0")
+        frag_v_2x = wrap_glsl(shader_v, bloom_scale="1.0")
+        ref_2x = wrap_glsl(ref_shader_src, bloom_scale="1.0")
         other_bg = (30, 30, 30)
         buf = make_canvas(80, 80, other_bg)
+        for i in range(3, len(buf), 4):
+            buf[i] = 204  # translucent 0.8 alpha must also stay untouched!
         fill_rect(buf, 80, 80, 36, 30, 40, 50, hex_to_u8("#72E7CC"))
-        out = run_shader(runner, td, wrap_glsl(shader_src, bloom_scale="1.0"), buf, 80, 80, "themelock")
-        assert max_abs_diff(buf, out) == 0, "Shader activated on non-Blade-Runner theme!"
+        out = run_2pass(runner, td, frag_h_2x, frag_v_2x, buf, 80, 80, "themelock")
+        assert max_abs_diff(buf, out, check_alpha=True) == 0, "Shader altered non-Blade-Runner theme!"
 
         # [4/6] Zero false bloom on all 17 BG surfaces & all 6 non-glowing tokens
         print("[4/6] Verifying zero false bloom across 17 surfaces & 6 non-glowing tokens...")
-        frag_2x = wrap_glsl(shader_src, bloom_scale="1.0")
-        ref_2x = wrap_glsl(ref_shader_src, bloom_scale="1.0")
         all_surfs = [("BG0", bg0), ("BG1", bg1), ("BG_DARK", hex_to_u8("#101520"))] + tinted_surfs
         for name, rgb in all_surfs:
-            # Full-canvas surface (with 8x8 BG0 corner margin to keep themeActive true)
             buf = make_canvas(80, 80, rgb)
             fill_rect(buf, 80, 80, 0, 0, 8, 8, bg0)
-            out = run_shader(runner, td, frag_2x, buf, 80, 80, f"surf_{name}")
-            # Interior (> 28px from BG0 corner) must be bit-exact 0/255
+            out = run_2pass(runner, td, frag_h_2x, frag_v_2x, buf, 80, 80, f"surf_{name}")
             for y in range(36, 80):
                 for x in range(36, 80):
                     i = (y * 80 + x) * 4
                     assert out[i:i+3] == buf[i:i+3], f"Surface {name} interior altered at ({x},{y})"
-            # Across the sharp BG0|surf 2x2 bilinear edge, diff must stay <= 2/255 (never worse than dense ref)
+                    assert out[i+3] == 255, f"Surface {name} alpha not restored to 255 at ({x},{y})"
             d = max_abs_diff(buf, out)
             assert d <= 2, f"Surface {name} leaked bloom at edge (max diff {d}/255)"
 
@@ -567,7 +561,7 @@ def main():
             for bg_name, bg in (("BG0", bg0), ("BG1", bg1)):
                 buf = make_canvas(80, 80, bg)
                 fill_rect(buf, 80, 80, 38, 30, 42, 48, rgb)
-                out = run_shader(runner, td, frag_2x, buf, 80, 80, f"ng_{name}_{bg_name}")
+                out = run_2pass(runner, td, frag_h_2x, frag_v_2x, buf, 80, 80, f"ng_{name}_{bg_name}")
                 d = max_abs_diff(buf, out)
                 limit = 1 if (name == "link_uri" and bg_name == "BG1") else 0
                 assert d <= limit, f"Non-glowing token {name} on {bg_name} leaked bloom (max diff {d}/255)"
@@ -577,18 +571,14 @@ def main():
         for name, rgb in glowing_tokens:
             min_peak = 3 if name == "C_BLUE" else 10
             for t in (1.0, 0.50):
-                # BG0
                 b0 = make_canvas(80, 80, bg0)
-                c0 = blend_srgb(bg0, rgb, t)
-                fill_rect(b0, 80, 80, 38, 30, 42, 48, c0)
-                o0 = run_shader(runner, td, frag_2x, b0, 80, 80, f"tok_{name}_bg0_{t}")
+                fill_rect(b0, 80, 80, 38, 30, 42, 48, blend_srgb(bg0, rgb, t))
+                o0 = run_2pass(runner, td, frag_h_2x, frag_v_2x, b0, 80, 80, f"tok_{name}_bg0_{t}")
                 p0 = peak_halo_delta(o0, 80, 80, bg0, (38, 30, 42, 48))
 
-                # BG1 (CursorLine)
                 b1 = make_canvas(80, 80, bg1)
-                c1 = blend_srgb(bg1, rgb, t)
-                fill_rect(b1, 80, 80, 38, 30, 42, 48, c1)
-                o1 = run_shader(runner, td, frag_2x, b1, 80, 80, f"tok_{name}_bg1_{t}")
+                fill_rect(b1, 80, 80, 38, 30, 42, 48, blend_srgb(bg1, rgb, t))
+                o1 = run_2pass(runner, td, frag_h_2x, frag_v_2x, b1, 80, 80, f"tok_{name}_bg1_{t}")
                 p1 = peak_halo_delta(o1, 80, 80, bg1, (38, 30, 42, 48))
 
                 req = min_peak if t == 1.0 else max(2, min_peak // 3)
@@ -601,44 +591,49 @@ def main():
                     assert bg1_err <= 4, f"{name} CursorLine (BG1) t=0.50 diverged from dense ref ({bg1_err}/255 > 4/255)"
 
         # [6/6] Worst-case local peak error vs dense 615-tap reference (2x) and 1x1 reference (1x)
-        print("[6/6] Checking worst-case thin-stroke & punctuation ripple vs dense reference...")
+        print("[6/6] Checking worst-case vertical/horizontal strokes, dots & odd viewports vs dense ref...")
         cases_2x = [
             ("bar_teal_2x18",  (39, 31, 41, 49), hex_to_u8("#72E7CC")),
+            ("hbar_teal_18x2", (31, 39, 49, 41), hex_to_u8("#72E7CC")),
             ("dot_teal_3x3",   (39, 39, 42, 42), hex_to_u8("#72E7CC")),
             ("bar_pink_2x18",  (39, 31, 41, 49), hex_to_u8("#FF83A8")),
             ("bar_blue_2x18",  (39, 31, 41, 49), hex_to_u8("#55A2FF")),
             ("bar_gold_bg1",   (39, 31, 41, 49), hex_to_u8("#FFD088")),
+            ("odd_79x79",      (39, 31, 41, 49), hex_to_u8("#72E7CC")),
         ]
         for cname, rect, rgb in cases_2x:
+            W = H = 79 if "odd" in cname else 80
             bg = bg1 if "bg1" in cname else bg0
-            buf = make_canvas(80, 80, bg)
-            fill_rect(buf, 80, 80, *rect, rgb)
-            o_new = run_shader(runner, td, frag_2x, buf, 80, 80, f"cmp2x_new_{cname}")
-            o_ref = run_shader(runner, td, ref_2x, buf, 80, 80, f"cmp2x_ref_{cname}")
+            buf = make_canvas(W, H, bg)
+            fill_rect(buf, W, H, *rect, rgb)
+            o_new = run_2pass(runner, td, frag_h_2x, frag_v_2x, buf, W, H, f"cmp2x_new_{cname}")
+            o_ref = run_shader(runner, td, ref_2x, buf, W, H, f"cmp2x_ref_{cname}")
             err = max_abs_diff(o_new, o_ref)
             print(f"    2x {cname:16s}: max local error = {err}/255")
-            assert err <= 4, f"2x {cname} max error {err}/255 exceeds 4/255 (outer-ring stippling/ripple!)"
+            assert err <= 4, f"2x {cname} max error {err}/255 exceeds 4/255"
 
-        frag_1x = wrap_glsl(shader_src, bloom_scale="0.5")
+        frag_h_1x = wrap_glsl(shader_h, bloom_scale="0.5")
+        frag_v_1x = wrap_glsl(shader_v, bloom_scale="0.5")
         ref_1x = wrap_glsl(ref_shader_src, bloom_scale="0.5")
         cases_1x = [
-            ("bar_teal_1x9", (24, 20, 25, 29), hex_to_u8("#72E7CC")),
-            ("dot_teal_2x2", (24, 24, 26, 26), hex_to_u8("#72E7CC")),
-            ("dot_teal_1x1", (24, 24, 25, 25), hex_to_u8("#72E7CC")),
-            ("bar_pink_1x9", (24, 20, 25, 29), hex_to_u8("#FF83A8")),
-            ("bar_gold_bg1", (24, 20, 25, 29), hex_to_u8("#FFD088")),
+            ("bar_teal_1x9",   (24, 20, 25, 29), hex_to_u8("#72E7CC")),
+            ("hbar_teal_9x1",  (20, 24, 29, 25), hex_to_u8("#72E7CC")),
+            ("dot_teal_2x2",   (24, 24, 26, 26), hex_to_u8("#72E7CC")),
+            ("dot_teal_1x1",   (24, 24, 25, 25), hex_to_u8("#72E7CC")),
+            ("bar_pink_1x9",   (24, 20, 25, 29), hex_to_u8("#FF83A8")),
+            ("bar_gold_bg1",   (24, 20, 25, 29), hex_to_u8("#FFD088")),
         ]
         for cname, rect, rgb in cases_1x:
             bg = bg1 if "bg1" in cname else bg0
             buf = make_canvas(50, 50, bg)
             fill_rect(buf, 50, 50, *rect, rgb)
-            o_new = run_shader(runner, td, frag_1x, buf, 50, 50, f"cmp1x_new_{cname}")
+            o_new = run_2pass(runner, td, frag_h_1x, frag_v_1x, buf, 50, 50, f"cmp1x_new_{cname}")
             o_ref = run_shader(runner, td, ref_1x, buf, 50, 50, f"cmp1x_ref_{cname}")
             err = max_abs_diff(o_new, o_ref)
             print(f"    1x {cname:16s}: max local error = {err}/255")
-            assert err <= 3, f"1x {cname} max error {err}/255 exceeds 3/255 (1x alignment/ripple!)"
+            assert err <= 3, f"1x {cname} max error {err}/255 exceeds 3/255"
 
-    print("ALL SHADER VERIFICATION CHECKS PASSED.")
+    print("ALL 2-PASS SHADER VERIFICATION CHECKS PASSED.")
 
 if __name__ == "__main__":
     main()
