@@ -1,39 +1,21 @@
 # Blade Runner for Neovim, MacVim & Ghostty
 
-A neon-noir dark colorscheme for **Neovim**, **MacVim / Vim 9**, **Ghostty**, and **macOS Terminal.app** — matching [Blade Runner for Zed](https://github.com/alibi85/blade-runner-zed), with an optional Ghostty GPU bloom shader for neon glow.
-
-## Syntax Palette
-
-<!-- BEGIN GENERATED PALETTE -->
-| Scope | No Glow | Glow | HEX |
-| --- | :---: | :---: | --- |
-| Background | <img src="assets/palette/background.png" alt="Background #141A28" width="124" height="36"> | <img src="assets/palette/background.png" alt="Background #141A28" width="124" height="36"> | `#141A28` |
-| Function / Method | <img src="assets/palette/function.png" alt="render() standard" width="124" height="36"> | <img src="assets/palette/function-glow.png" alt="render() glow" width="124" height="36"> | `#72E7CC` |
-| Keyword | <img src="assets/palette/keyword.png" alt="return standard" width="124" height="36"> | <img src="assets/palette/keyword-glow.png" alt="return glow" width="124" height="36"> | `#FF83A8` |
-| Built-in Type | <img src="assets/palette/builtin.png" alt="string standard" width="124" height="36"> | <img src="assets/palette/builtin-glow.png" alt="string glow" width="124" height="36"> | `#FF876D` |
-| Number | <img src="assets/palette/number.png" alt="2019 standard" width="124" height="36"> | <img src="assets/palette/number-glow.png" alt="2019 glow" width="124" height="36"> | `#FF5266` |
-| Type / Interface | <img src="assets/palette/type.png" alt="Replicant standard" width="124" height="36"> | <img src="assets/palette/type-glow.png" alt="Replicant glow" width="124" height="36"> | `#FFD088` |
-| String | <img src="assets/palette/string.png" alt="SELECT id standard" width="124" height="36"> | <img src="assets/palette/string-glow.png" alt="SELECT id glow" width="124" height="36"> | `#FCEEA8` |
-| Attribute / Constant | <img src="assets/palette/attribute.png" alt="@inline standard" width="124" height="36"> | <img src="assets/palette/attribute-glow.png" alt="@inline glow" width="124" height="36"> | `#FEF998` |
-| Operator / Bracket | <img src="assets/palette/operator.png" alt=":= { } standard" width="124" height="36"> | <img src="assets/palette/operator-glow.png" alt=":= { } glow" width="124" height="36"> | `#55A2FF` |
-| Property / Field | <img src="assets/palette/property.png" alt=".nexus" width="124" height="36"> | <img src="assets/palette/property.png" alt=".nexus" width="124" height="36"> | `#AEE6FC` |
-| Foreground / Var | <img src="assets/palette/foreground.png" alt="deckard" width="124" height="36"> | <img src="assets/palette/foreground.png" alt="deckard" width="124" height="36"> | `#E8EEF5` |
-| Comment | <img src="assets/palette/comment.png" alt="// replicant" width="124" height="36"> | <img src="assets/palette/comment.png" alt="// replicant" width="124" height="36"> | `#606870` |
-| Link Text | <img src="assets/palette/link-text.png" alt="[docs]" width="124" height="36"> | <img src="assets/palette/link-text.png" alt="[docs]" width="124" height="36"> | `#FF6090` |
-| Link URI | <img src="assets/palette/link-uri.png" alt="zed.dev" width="124" height="36"> | <img src="assets/palette/link-uri.png" alt="zed.dev" width="124" height="36"> | `#20C8B0` |
-<!-- END GENERATED PALETTE -->
-
-## Preview
-
-### Neovim + Ghostty (GPU Bloom Shader)
+A neon-noir dark colorscheme for **Neovim**, **Vim 9**, **MacVim**, **Ghostty**, and **macOS Terminal.app** — companion to [Blade Runner for Zed](https://github.com/alibi85/blade-runner-zed), with an optional Ghostty GPU bloom shader for neon glow.
 
 ![Blade Runner in Neovim and Ghostty](https://raw.githubusercontent.com/alibi85/blade-runner.nvim/assets/preview-ghostty-nvim.png)
 
-### Git Diff (`nvim -d`)
+> [!NOTE]
+> **How the glow works:** The colorscheme provides the crisp neon-noir palette everywhere (Neovim, Vim 9, MacVim, Terminal.app, and any other terminal or Neovim GUI). Optional neon halation comes from Ghostty's GPU `custom-shader` on macOS and Linux — Neovim, Vim 9, and any CLI or terminal editor running inside Ghostty inherit the glow automatically.
+
+## Previews
+
+### Git Diff (`nvim -d` inside Ghostty)
 
 ![Blade Runner Git Diff](https://raw.githubusercontent.com/alibi85/blade-runner.nvim/assets/preview-diff.png)
 
-### MacVim
+### Without Glow (MacVim & Non-Ghostty Terminals)
+
+_Exact same palette rendered without a GPU shader — representative of MacVim, macOS Terminal.app, Kitty, WezTerm, Alacritty, iTerm2, and Neovim GUIs._
 
 ![Blade Runner in MacVim](https://raw.githubusercontent.com/alibi85/blade-runner.nvim/assets/preview-macvim.png)
 
@@ -50,7 +32,7 @@ A neon-noir dark colorscheme for **Neovim**, **MacVim / Vim 9**, **Ghostty**, an
   opts = {
     rainbow_brackets = true, -- Tree-sitter bracket colors
     sql_strings = true,      -- bold SQL keywords inside strings
-    transparent = false,     -- transparent background
+    transparent = false,     -- keep false if using Ghostty bloom shader (#141A28 check)
     terminal_colors = true,  -- set vim.g.terminal_color_0..15
     on_highlights = nil,     -- function(highlights, palette) end
   },
@@ -65,10 +47,40 @@ Calling `setup()` is optional — `:colorscheme blade-runner` works out of the b
 
 </details>
 
-<details>
-<summary><strong>MacVim / Vim 9</strong></summary>
+<details open>
+<summary><strong>Ghostty</strong> (Theme + Optional GPU Bloom Shader)</summary>
 
-Install as a Vim package so the colorscheme, Python syntax fix, and help docs load automatically:
+Copy [`extras/ghostty/blade-runner`](extras/ghostty/blade-runner) and the optional [`extras/ghostty/blade-runner-bloom.glsl`](extras/ghostty/blade-runner-bloom.glsl) into `~/.config/ghostty/` (from a repo checkout, or from `~/.local/share/nvim/lazy/blade-runner.nvim/` if already installed via `lazy.nvim`):
+
+```bash
+mkdir -p ~/.config/ghostty/themes ~/.config/ghostty/shaders
+cp extras/ghostty/blade-runner ~/.config/ghostty/themes/
+cp extras/ghostty/blade-runner-bloom.glsl ~/.config/ghostty/shaders/
+```
+
+Add to `~/.config/ghostty/config` and reload Ghostty:
+
+```ini
+theme = blade-runner
+
+# Optional: enable neon syntax bloom (macOS & Linux)
+# Remove or comment out this line to return to the crisp palette
+custom-shader = shaders/blade-runner-bloom.glsl
+
+# macOS only:
+font-thicken = true
+window-colorspace = display-p3
+```
+
+- **Theme-scoped activation:** The shader activates only when the Blade Runner background (`#141A28`) is on screen, leaving other Ghostty themes unaffected.
+- **Non-Retina (`1x`) displays:** Set `BLOOM_SCALE` to `0.5` at the top of `blade-runner-bloom.glsl` for crisp halation on standard-DPI monitors.
+
+</details>
+
+<details>
+<summary><strong>Vim 9 &amp; MacVim</strong></summary>
+
+Install as a native Vim package so the colorscheme, Python syntax fix, and `:help` docs load automatically:
 
 ```bash
 mkdir -p ~/.vim/pack/themes/start
@@ -86,55 +98,34 @@ colorscheme blade-runner
 </details>
 
 <details>
-<summary><strong>Ghostty</strong></summary>
-
-Copy [`extras/ghostty/blade-runner`](extras/ghostty/blade-runner) into `~/.config/ghostty/themes/`:
-
-```bash
-mkdir -p ~/.config/ghostty/themes
-cp extras/ghostty/blade-runner ~/.config/ghostty/themes/
-```
-
-Add to `~/.config/ghostty/config`:
-
-```ini
-theme = blade-runner
-
-# macOS only:
-font-thicken = true
-window-colorspace = display-p3
-```
-
-</details>
-
-<details>
 <summary><strong>macOS Terminal.app</strong></summary>
 
 Double-click [`extras/terminal-app/blade-runner.terminal`](extras/terminal-app/blade-runner.terminal) to import the profile into Terminal.app.
 
 </details>
 
-&nbsp;
+## Syntax Palette
 
-## How do I enable the glow seen in the screenshot?
+To prevent eye strain, `blade-runner-bloom.glsl` uses selective bloom: high-saturation syntax accents receive a soft neon halo, while variables, properties, strings, comments, and links stay crisp (SQL keywords inside strings are bolded by `sql_strings`).
 
-The glow requires [Ghostty](https://ghostty.org) (including Neovim or Vim running inside Ghostty, on macOS and Linux). MacVim and macOS Terminal.app do not support custom shaders and render the standard crisp palette shown in the MacVim screenshot.
-
-1. Install Ghostty and enable the `blade-runner` theme above
-2. Copy [`extras/ghostty/blade-runner-bloom.glsl`](extras/ghostty/blade-runner-bloom.glsl) into `~/.config/ghostty/shaders/`:
-
-```bash
-mkdir -p ~/.config/ghostty/shaders
-cp extras/ghostty/blade-runner-bloom.glsl ~/.config/ghostty/shaders/
-```
-
-3. Add to `~/.config/ghostty/config`:
-
-```ini
-custom-shader = shaders/blade-runner-bloom.glsl
-```
-
-The shader activates only on the Blade Runner theme, glowing syntax highlights while keeping regular text, strings, and comments crisp.
+<!-- BEGIN GENERATED PALETTE -->
+| Scope | No Glow | Glow | HEX |
+| --- | :---: | :---: | --- |
+| Background | <img src="assets/palette/background.svg" alt="Background #141A28" width="124" height="36"> | <img src="assets/palette/background.svg" alt="Background #141A28" width="124" height="36"> | `#141A28` |
+| Function / Method | <img src="assets/palette/function.svg" alt="render() standard" width="124" height="36"> | <img src="assets/palette/function-glow.svg" alt="render() glow" width="124" height="36"> | `#72E7CC` |
+| Keyword | <img src="assets/palette/keyword.svg" alt="return standard" width="124" height="36"> | <img src="assets/palette/keyword-glow.svg" alt="return glow" width="124" height="36"> | `#FF83A8` |
+| Built-in Type | <img src="assets/palette/builtin.svg" alt="string standard" width="124" height="36"> | <img src="assets/palette/builtin-glow.svg" alt="string glow" width="124" height="36"> | `#FF876D` |
+| Number | <img src="assets/palette/number.svg" alt="2019 standard" width="124" height="36"> | <img src="assets/palette/number-glow.svg" alt="2019 glow" width="124" height="36"> | `#FF5266` |
+| Type / Interface | <img src="assets/palette/type.svg" alt="Replicant standard" width="124" height="36"> | <img src="assets/palette/type-glow.svg" alt="Replicant glow" width="124" height="36"> | `#FFD088` |
+| String | <img src="assets/palette/string.svg" alt="SELECT id standard" width="124" height="36"> | <img src="assets/palette/string-glow.svg" alt="SELECT id glow" width="124" height="36"> | `#FCEEA8` |
+| Attribute / Constant | <img src="assets/palette/attribute.svg" alt="@inline standard" width="124" height="36"> | <img src="assets/palette/attribute-glow.svg" alt="@inline glow" width="124" height="36"> | `#FEF998` |
+| Operator / Bracket | <img src="assets/palette/operator.svg" alt=":= { } standard" width="124" height="36"> | <img src="assets/palette/operator-glow.svg" alt=":= { } glow" width="124" height="36"> | `#55A2FF` |
+| Property / Field | <img src="assets/palette/property.svg" alt=".nexus" width="124" height="36"> | <img src="assets/palette/property.svg" alt=".nexus" width="124" height="36"> | `#AEE6FC` |
+| Foreground / Var | <img src="assets/palette/foreground.svg" alt="deckard" width="124" height="36"> | <img src="assets/palette/foreground.svg" alt="deckard" width="124" height="36"> | `#E8EEF5` |
+| Comment | <img src="assets/palette/comment.svg" alt="// replicant" width="124" height="36"> | <img src="assets/palette/comment.svg" alt="// replicant" width="124" height="36"> | `#606870` |
+| Link Text | <img src="assets/palette/link-text.svg" alt="[docs]" width="124" height="36"> | <img src="assets/palette/link-text.svg" alt="[docs]" width="124" height="36"> | `#FF6090` |
+| Link URI | <img src="assets/palette/link-uri.svg" alt="zed.dev" width="124" height="36"> | <img src="assets/palette/link-uri.svg" alt="zed.dev" width="124" height="36"> | `#20C8B0` |
+<!-- END GENERATED PALETTE -->
 
 &nbsp;
 

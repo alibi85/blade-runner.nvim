@@ -320,20 +320,20 @@ end
 -- 5. README.md (Syntax Palette table)
 local function build_readme_palette()
   local rows = {
-    { "Background", "background.png", "Background " .. palette.bg, "background.png", "Background " .. palette.bg, palette.bg },
-    { "Function / Method", "function.png", "render() standard", "function-glow.png", "render() glow", palette.teal },
-    { "Keyword", "keyword.png", "return standard", "keyword-glow.png", "return glow", palette.pink },
-    { "Built-in Type", "builtin.png", "string standard", "builtin-glow.png", "string glow", palette.coral },
-    { "Number", "number.png", "2019 standard", "number-glow.png", "2019 glow", palette.red },
-    { "Type / Interface", "type.png", "Replicant standard", "type-glow.png", "Replicant glow", palette.gold },
-    { "String", "string.png", "SELECT id standard", "string-glow.png", "SELECT id glow", palette.cream },
-    { "Attribute / Constant", "attribute.png", "@inline standard", "attribute-glow.png", "@inline glow", palette.yellow },
-    { "Operator / Bracket", "operator.png", ":= { } standard", "operator-glow.png", ":= { } glow", palette.blue },
-    { "Property / Field", "property.png", ".nexus", "property.png", ".nexus", palette.ice },
-    { "Foreground / Var", "foreground.png", "deckard", "foreground.png", "deckard", palette.fg },
-    { "Comment", "comment.png", "// replicant", "comment.png", "// replicant", palette.fg_dim },
-    { "Link Text", "link-text.png", "[docs]", "link-text.png", "[docs]", palette.link },
-    { "Link URI", "link-uri.png", "zed.dev", "link-uri.png", "zed.dev", palette.accent },
+    { "Background", "background.svg", "Background " .. palette.bg, "background.svg", "Background " .. palette.bg, palette.bg },
+    { "Function / Method", "function.svg", "render() standard", "function-glow.svg", "render() glow", palette.teal },
+    { "Keyword", "keyword.svg", "return standard", "keyword-glow.svg", "return glow", palette.pink },
+    { "Built-in Type", "builtin.svg", "string standard", "builtin-glow.svg", "string glow", palette.coral },
+    { "Number", "number.svg", "2019 standard", "number-glow.svg", "2019 glow", palette.red },
+    { "Type / Interface", "type.svg", "Replicant standard", "type-glow.svg", "Replicant glow", palette.gold },
+    { "String", "string.svg", "SELECT id standard", "string-glow.svg", "SELECT id glow", palette.cream },
+    { "Attribute / Constant", "attribute.svg", "@inline standard", "attribute-glow.svg", "@inline glow", palette.yellow },
+    { "Operator / Bracket", "operator.svg", ":= { } standard", "operator-glow.svg", ":= { } glow", palette.blue },
+    { "Property / Field", "property.svg", ".nexus", "property.svg", ".nexus", palette.ice },
+    { "Foreground / Var", "foreground.svg", "deckard", "foreground.svg", "deckard", palette.fg },
+    { "Comment", "comment.svg", "// replicant", "comment.svg", "// replicant", palette.fg_dim },
+    { "Link Text", "link-text.svg", "[docs]", "link-text.svg", "[docs]", palette.link },
+    { "Link URI", "link-uri.svg", "zed.dev", "link-uri.svg", "zed.dev", palette.accent },
   }
 
   local lines = {
