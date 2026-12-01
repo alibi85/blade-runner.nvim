@@ -137,5 +137,5 @@ Double-click [`extras/terminal-app/blade-runner.terminal`](extras/terminal-app/b
 </p>
 
 <p align="center">
-  <sub>Companion to <a href="https://github.com/alibi85/blade-runner-zed">Blade Runner for Zed</a></sub>
+  <sub>Blade Runner is based on the great <a href="https://github.com/AhmedAbdulrahman/aylin-vscode-theme/tree/da194569ecd5c8cb5414a0365a55a16710d4d925">Aylin</a> theme.<br>Companion to <a href="https://github.com/alibi85/blade-runner-zed">Blade Runner for Zed</a></sub>
 </p>
