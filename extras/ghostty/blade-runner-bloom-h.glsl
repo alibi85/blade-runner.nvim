@@ -315,6 +315,6 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     ivec2 sub = ivec2(mod(floor(fragCoord), 2.0));
     int q = sub.y * 2 + sub.x;
     float val = (q == 0) ? colH.r : ((q == 1) ? colH.g : ((q == 2) ? colH.b : gainH));
-    float packed = sqrt(clamp(val * PACK_SCALE, 0.0, 1.0));
-    fragColor = vec4(base.rgb, packed);
+    float enc = sqrt(clamp(val * PACK_SCALE, 0.0, 1.0));
+    fragColor = vec4(base.rgb, enc);
 }
