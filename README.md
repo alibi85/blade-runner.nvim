@@ -5,7 +5,7 @@ A neon-noir dark colorscheme for **Neovim**, **Vim 9**, **MacVim**, **Ghostty**,
 ![Blade Runner in Neovim and Ghostty](https://raw.githubusercontent.com/alibi85/blade-runner.nvim/assets/preview-ghostty-nvim.png)
 
 > [!NOTE]
-> **How the glow works:** The colorscheme provides the crisp neon-noir palette everywhere (Neovim, Vim 9, MacVim, Terminal.app, and any other terminal or Neovim GUI). Optional neon halation comes from Ghostty's GPU `custom-shader` on macOS and Linux — Neovim, Vim 9, and any CLI or terminal editor running inside Ghostty inherit the glow automatically.
+> **How the glow works:** The colorscheme provides the crisp neon-noir palette everywhere (Neovim, Vim 9, MacVim, Terminal.app, and any other terminal or Neovim GUI). Optional neon halation comes from Ghostty's GPU `custom-shader` on macOS and Linux — Neovim and Vim 9 (with this colorscheme), `tmux` (with truecolor passthrough), and CLIs using Ghostty's ANSI palette inherit the glow automatically. Other terminal editors (such as Helix, Kakoune, or `emacs -nw`) do not have bundled themes here and only glow if configured to use the terminal's default background and ANSI colors.
 
 ## Previews
 
@@ -15,7 +15,7 @@ A neon-noir dark colorscheme for **Neovim**, **Vim 9**, **MacVim**, **Ghostty**,
 
 ### Without Glow (MacVim & Non-Ghostty Terminals)
 
-_Exact same palette rendered without a GPU shader — representative of MacVim, macOS Terminal.app, Kitty, WezTerm, Alacritty, iTerm2, and Neovim GUIs._
+_Exact same palette rendered without a GPU shader — representative of MacVim, macOS Terminal.app, Kitty, WezTerm, Alacritty, iTerm2, and Neovim GUIs (such as Neovide)._
 
 ![Blade Runner in MacVim](https://raw.githubusercontent.com/alibi85/blade-runner.nvim/assets/preview-macvim.png)
 
@@ -74,6 +74,7 @@ window-colorspace = display-p3
 
 - **Theme-scoped activation:** The shader activates only when the Blade Runner background (`#141A28`) is on screen, leaving other Ghostty themes unaffected.
 - **Non-Retina (`1x`) displays:** Set `BLOOM_SCALE` to `0.5` at the top of `blade-runner-bloom.glsl` for crisp halation on standard-DPI monitors.
+- **`tmux` inside Ghostty:** Enable 24-bit truecolor passthrough (e.g. `set -ag terminal-features ",*:RGB"`) so `#141A28` and exact syntax hexes reach the shader.
 
 </details>
 
