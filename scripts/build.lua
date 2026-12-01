@@ -404,10 +404,18 @@ local function build_readme_palette()
     "| --- | :---: | --- |",
   }
   for _, r in ipairs(rows) do
-    lines[#lines + 1] = string.format(
-      '| %s | <img src="assets/palette/%s" alt="%s" width="198" height="40"> | `%s` |',
-      r[1], r[2], r[3], r[4]
-    )
+    if r[2] == "background.svg" then
+      lines[#lines + 1] = string.format(
+        '| %s | <img src="assets/palette/%s" alt="%s" width="198" height="40"> | `%s` |',
+        r[1], r[2], r[3], r[4]
+      )
+    else
+      local dark = r[2]:gsub("%.svg$", "-dark.svg")
+      lines[#lines + 1] = string.format(
+        '| %s | <picture><source media="(prefers-color-scheme: dark)" srcset="assets/palette/%s"><img src="assets/palette/%s" alt="%s" width="198" height="40"></picture> | `%s` |',
+        r[1], dark, r[2], r[3], r[4]
+      )
+    end
   end
 
   local src = read_file("README.md")
