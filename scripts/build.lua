@@ -383,30 +383,30 @@ end
 -- 5. README.md (Syntax Palette table)
 local function build_readme_palette()
   local rows = {
-    { "Background", "background.svg", "Background " .. palette.bg, "background.svg", "Background " .. palette.bg, palette.bg },
-    { "Function / Method", "function.svg", "render() standard", "function-glow.svg", "render() glow", palette.teal },
-    { "Keyword", "keyword.svg", "return standard", "keyword-glow.svg", "return glow", palette.pink },
-    { "Built-in Type", "builtin.svg", "string standard", "builtin-glow.svg", "string glow", palette.coral },
-    { "Number", "number.svg", "2019 standard", "number-glow.svg", "2019 glow", palette.red },
-    { "Type / Interface", "type.svg", "Replicant standard", "type-glow.svg", "Replicant glow", palette.gold },
-    { "String", "string.svg", "SELECT id standard", "string-glow.svg", "SELECT id glow", palette.cream },
-    { "Attribute / Constant", "attribute.svg", "@inline standard", "attribute-glow.svg", "@inline glow", palette.yellow },
-    { "Operator / Bracket", "operator.svg", ":= { } standard", "operator-glow.svg", ":= { } glow", palette.blue },
-    { "Property / Field", "property.svg", ".nexus", "property.svg", ".nexus", palette.ice },
-    { "Foreground / Var", "foreground.svg", "deckard", "foreground.svg", "deckard", palette.fg },
-    { "Comment", "comment.svg", "// replicant", "comment.svg", "// replicant", palette.fg_dim },
-    { "Link Text", "link-text.svg", "[docs]", "link-text.svg", "[docs]", palette.link },
-    { "Link URI", "link-uri.svg", "zed.dev", "link-uri.svg", "zed.dev", palette.accent },
+    { "Background", "background.svg", "Background " .. palette.bg, palette.bg },
+    { "Function / Method", "function.svg", "render() no glow vs glow", palette.teal },
+    { "Keyword", "keyword.svg", "return no glow vs glow", palette.pink },
+    { "Built-in Type", "builtin.svg", "string no glow vs glow", palette.coral },
+    { "Number", "number.svg", "2019 no glow vs glow", palette.red },
+    { "Type / Interface", "type.svg", "Tyrell no glow vs glow", palette.gold },
+    { "String", "string.svg", "SELECT string", palette.cream },
+    { "Attribute / Constant", "attribute.svg", "@inline no glow vs glow", palette.yellow },
+    { "Operator / Bracket", "operator.svg", ":= { } no glow vs glow", palette.blue },
+    { "Property / Field", "property.svg", ".nexus", palette.ice },
+    { "Foreground / Var", "foreground.svg", "deckard", palette.fg },
+    { "Comment", "comment.svg", "// note", palette.fg_dim },
+    { "Link Text", "link-text.svg", "[docs]", palette.link },
+    { "Link URI", "link-uri.svg", "zed.dev", palette.accent },
   }
 
   local lines = {
-    "| Scope | No Glow | Glow | HEX |",
-    "| --- | :---: | :---: | --- |",
+    "| Scope | No Glow / Glow | HEX |",
+    "| --- | :---: | --- |",
   }
   for _, r in ipairs(rows) do
     lines[#lines + 1] = string.format(
-      '| %s | <img src="assets/palette/%s" alt="%s" width="124" height="36"> | <img src="assets/palette/%s" alt="%s" width="124" height="36"> | `%s` |',
-      r[1], r[2], r[3], r[4], r[5], r[6]
+      '| %s | <img src="assets/palette/%s" alt="%s" width="198" height="40"> | `%s` |',
+      r[1], r[2], r[3], r[4]
     )
   end
 

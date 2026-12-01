@@ -111,22 +111,22 @@ Double-click [`extras/terminal-app/blade-runner.terminal`](extras/terminal-app/b
 `blade-runner-bloom-h.glsl` + `blade-runner-bloom-v.glsl` run a two-pass separable selective bloom: high-saturation syntax accents receive a soft neon halo for maximum readability, while variables, properties, strings, comments, and links stay crisp.
 
 <!-- BEGIN GENERATED PALETTE -->
-| Scope | No Glow | Glow | HEX |
-| --- | :---: | :---: | --- |
-| Background | <img src="assets/palette/background.svg" alt="Background #141A28" width="124" height="36"> | <img src="assets/palette/background.svg" alt="Background #141A28" width="124" height="36"> | `#141A28` |
-| Function / Method | <img src="assets/palette/function.svg" alt="render() standard" width="124" height="36"> | <img src="assets/palette/function-glow.svg" alt="render() glow" width="124" height="36"> | `#72E7CC` |
-| Keyword | <img src="assets/palette/keyword.svg" alt="return standard" width="124" height="36"> | <img src="assets/palette/keyword-glow.svg" alt="return glow" width="124" height="36"> | `#FF83A8` |
-| Built-in Type | <img src="assets/palette/builtin.svg" alt="string standard" width="124" height="36"> | <img src="assets/palette/builtin-glow.svg" alt="string glow" width="124" height="36"> | `#FF876D` |
-| Number | <img src="assets/palette/number.svg" alt="2019 standard" width="124" height="36"> | <img src="assets/palette/number-glow.svg" alt="2019 glow" width="124" height="36"> | `#FF5266` |
-| Type / Interface | <img src="assets/palette/type.svg" alt="Replicant standard" width="124" height="36"> | <img src="assets/palette/type-glow.svg" alt="Replicant glow" width="124" height="36"> | `#FFD088` |
-| String | <img src="assets/palette/string.svg" alt="SELECT id standard" width="124" height="36"> | <img src="assets/palette/string-glow.svg" alt="SELECT id glow" width="124" height="36"> | `#FCEEA8` |
-| Attribute / Constant | <img src="assets/palette/attribute.svg" alt="@inline standard" width="124" height="36"> | <img src="assets/palette/attribute-glow.svg" alt="@inline glow" width="124" height="36"> | `#FEF998` |
-| Operator / Bracket | <img src="assets/palette/operator.svg" alt=":= { } standard" width="124" height="36"> | <img src="assets/palette/operator-glow.svg" alt=":= { } glow" width="124" height="36"> | `#55A2FF` |
-| Property / Field | <img src="assets/palette/property.svg" alt=".nexus" width="124" height="36"> | <img src="assets/palette/property.svg" alt=".nexus" width="124" height="36"> | `#AEE6FC` |
-| Foreground / Var | <img src="assets/palette/foreground.svg" alt="deckard" width="124" height="36"> | <img src="assets/palette/foreground.svg" alt="deckard" width="124" height="36"> | `#E8EEF5` |
-| Comment | <img src="assets/palette/comment.svg" alt="// replicant" width="124" height="36"> | <img src="assets/palette/comment.svg" alt="// replicant" width="124" height="36"> | `#606870` |
-| Link Text | <img src="assets/palette/link-text.svg" alt="[docs]" width="124" height="36"> | <img src="assets/palette/link-text.svg" alt="[docs]" width="124" height="36"> | `#FF6090` |
-| Link URI | <img src="assets/palette/link-uri.svg" alt="zed.dev" width="124" height="36"> | <img src="assets/palette/link-uri.svg" alt="zed.dev" width="124" height="36"> | `#20C8B0` |
+| Scope | No Glow / Glow | HEX |
+| --- | :---: | --- |
+| Background | <img src="assets/palette/background.svg" alt="Background #141A28" width="198" height="40"> | `#141A28` |
+| Function / Method | <img src="assets/palette/function.svg" alt="render() no glow vs glow" width="198" height="40"> | `#72E7CC` |
+| Keyword | <img src="assets/palette/keyword.svg" alt="return no glow vs glow" width="198" height="40"> | `#FF83A8` |
+| Built-in Type | <img src="assets/palette/builtin.svg" alt="string no glow vs glow" width="198" height="40"> | `#FF876D` |
+| Number | <img src="assets/palette/number.svg" alt="2019 no glow vs glow" width="198" height="40"> | `#FF5266` |
+| Type / Interface | <img src="assets/palette/type.svg" alt="Tyrell no glow vs glow" width="198" height="40"> | `#FFD088` |
+| String | <img src="assets/palette/string.svg" alt="SELECT string" width="198" height="40"> | `#FCEEA8` |
+| Attribute / Constant | <img src="assets/palette/attribute.svg" alt="@inline no glow vs glow" width="198" height="40"> | `#FEF998` |
+| Operator / Bracket | <img src="assets/palette/operator.svg" alt=":= { } no glow vs glow" width="198" height="40"> | `#55A2FF` |
+| Property / Field | <img src="assets/palette/property.svg" alt=".nexus" width="198" height="40"> | `#AEE6FC` |
+| Foreground / Var | <img src="assets/palette/foreground.svg" alt="deckard" width="198" height="40"> | `#E8EEF5` |
+| Comment | <img src="assets/palette/comment.svg" alt="// note" width="198" height="40"> | `#606870` |
+| Link Text | <img src="assets/palette/link-text.svg" alt="[docs]" width="198" height="40"> | `#FF6090` |
+| Link URI | <img src="assets/palette/link-uri.svg" alt="zed.dev" width="198" height="40"> | `#20C8B0` |
 <!-- END GENERATED PALETTE -->
 
 &nbsp;
