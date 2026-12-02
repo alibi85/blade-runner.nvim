@@ -78,8 +78,8 @@ static GLuint compile_shader(GLenum type, const char *src) {
 }
 
 int main(int argc, char **argv) {
-    if (argc != 6) {
-        fprintf(stderr, "Usage: %s <frag.glsl> <in.rgba> <out.rgba> <W> <H>\n", argv[0]);
+    if (argc < 6 || argc > 7) {
+        fprintf(stderr, "Usage: %s <frag.glsl> <in.rgba> <out.rgba> <W> <H> [srgb]\n", argv[0]);
         return 1;
     }
     const char *frag_path = argv[1];
@@ -87,6 +87,7 @@ int main(int argc, char **argv) {
     const char *out_path = argv[3];
     int W = atoi(argv[4]);
     int H = atoi(argv[5]);
+    int srgb_mode = (argc == 7 && strcmp(argv[6], "srgb") == 0);
 
 #ifdef __APPLE__
     CGLPixelFormatAttribute attrs[] = {
@@ -177,11 +178,13 @@ int main(int argc, char **argv) {
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, W, H, 0, GL_RGBA, GL_UNSIGNED_BYTE, in_buf);
+    GLint int_fmt = srgb_mode ? GL_SRGB8_ALPHA8 : GL_RGBA8;
+    if (srgb_mode) glEnable(GL_FRAMEBUFFER_SRGB);
+    glTexImage2D(GL_TEXTURE_2D, 0, int_fmt, W, H, 0, GL_RGBA, GL_UNSIGNED_BYTE, in_buf);
 
     glGenTextures(1, &out_tex);
     glBindTexture(GL_TEXTURE_2D, out_tex);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, W, H, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
+    glTexImage2D(GL_TEXTURE_2D, 0, int_fmt, W, H, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
 
     glGenFramebuffers(1, &fbo);
     glBindFramebuffer(GL_FRAMEBUFFER, fbo);
@@ -383,7 +386,7 @@ def fill_rect(buf, W, H, x0, y0, x1, y1, rgb):
             buf[i] = r; buf[i+1] = g; buf[i+2] = b; buf[i+3] = 255
 
 def check_static_lints(shader_h, shader_v, readme_src):
-    print("[1/6] Static hygiene, SPIR-V validation, performance budget & README checks...")
+    print("[1/7] Static hygiene, SPIR-V validation, performance budget & README checks...")
     for label, src in (("blade-runner-bloom-h.glsl", shader_h), ("blade-runner-bloom-v.glsl", shader_v)):
         m = re.search(
             r"// BEGIN GENERATED PALETTE.*?\n(.*?)// END GENERATED PALETTE",
@@ -441,7 +444,7 @@ def build_runner(td):
     assert r.returncode == 0, f"Failed to build GL runner:\n{r.stderr}"
     return bin_path
 
-def run_shader(bin_path, td, frag_src, in_buf, W, H, tag):
+def run_shader(bin_path, td, frag_src, in_buf, W, H, tag, srgb=False):
     fp = os.path.join(td, f"{tag}.frag")
     ip = os.path.join(td, f"{tag}.in.rgba")
     op = os.path.join(td, f"{tag}.out.rgba")
@@ -453,14 +456,15 @@ def run_shader(bin_path, td, frag_src, in_buf, W, H, tag):
     if platform.system() != "Darwin":
         env.setdefault("LIBGL_ALWAYS_SOFTWARE", "1")
         env.setdefault("EGL_PLATFORM", "surfaceless")
-    r = subprocess.run([bin_path, fp, ip, op, str(W), str(H)], capture_output=True, text=True, env=env)
+    cmd = [bin_path, fp, ip, op, str(W), str(H)] + (["srgb"] if srgb else [])
+    r = subprocess.run(cmd, capture_output=True, text=True, env=env)
     assert r.returncode == 0, f"Shader run failed ({tag}):\n{r.stderr}"
     with open(op, "rb") as f:
         return f.read()
 
-def run_2pass(bin_path, td, frag_h, frag_v, in_buf, W, H, tag):
-    mid = run_shader(bin_path, td, frag_h, in_buf, W, H, f"{tag}_h")
-    return run_shader(bin_path, td, frag_v, mid, W, H, f"{tag}_v")
+def run_2pass(bin_path, td, frag_h, frag_v, in_buf, W, H, tag, srgb=False):
+    mid = run_shader(bin_path, td, frag_h, in_buf, W, H, f"{tag}_h", srgb=srgb)
+    return run_shader(bin_path, td, frag_v, mid, W, H, f"{tag}_v", srgb=srgb)
 
 def parse_palette_tokens(shader_h):
     bg0 = hex_to_u8("#141A28")
@@ -517,8 +521,8 @@ def main():
     with tempfile.TemporaryDirectory() as td:
         runner = build_runner(td)
 
-        # [2/6] Compile & run chained 2-pass pipeline at BLOOM_SCALE = 1.0, 0.5, 0.75
-        print("[2/6] Compiling & executing 2-pass GLSL at BLOOM_SCALE = 1.0, 0.5, 0.75...")
+        # [2/7] Compile & run chained 2-pass pipeline at BLOOM_SCALE = 1.0, 0.5, 0.75
+        print("[2/7] Compiling & executing 2-pass GLSL at BLOOM_SCALE = 1.0, 0.5, 0.75...")
         tiny = make_canvas(32, 32, bg0)
         for scale in ("1.0", "0.5", "0.75"):
             fh = wrap_glsl(shader_h, bloom_scale=scale)
@@ -526,8 +530,8 @@ def main():
             out = run_2pass(runner, td, fh, fv, tiny, 32, 32, f"scale_{scale}")
             assert max_abs_diff(tiny, out, check_alpha=True) == 0, f"Blank BG0 altered at BLOOM_SCALE={scale}"
 
-        # [3/6] Strict theme-locking on non-Blade-Runner background (including alpha preservation!)
-        print("[3/6] Verifying strict theme-locking (RGB + alpha) on non-Blade-Runner themes...")
+        # [3/7] Strict theme-locking on non-Blade-Runner background (including alpha preservation!)
+        print("[3/7] Verifying strict theme-locking (RGB + alpha) on non-Blade-Runner themes...")
         frag_h_2x = wrap_glsl(shader_h, bloom_scale="1.0")
         frag_v_2x = wrap_glsl(shader_v, bloom_scale="1.0")
         ref_2x = wrap_glsl(ref_shader_src, bloom_scale="1.0")
@@ -539,8 +543,8 @@ def main():
         out = run_2pass(runner, td, frag_h_2x, frag_v_2x, buf, 80, 80, "themelock")
         assert max_abs_diff(buf, out, check_alpha=True) == 0, "Shader altered non-Blade-Runner theme!"
 
-        # [4/6] Zero false bloom on all 17 BG surfaces & all 6 non-glowing tokens
-        print("[4/6] Verifying zero false bloom across 17 surfaces & 6 non-glowing tokens...")
+        # [4/7] Zero false bloom on all 17 BG surfaces & all 6 non-glowing tokens
+        print("[4/7] Verifying zero false bloom across 17 surfaces & 6 non-glowing tokens...")
         all_surfs = [("BG0", bg0), ("BG1", bg1), ("BG_DARK", hex_to_u8("#101520"))] + tinted_surfs
         for name, rgb in all_surfs:
             buf = make_canvas(80, 80, rgb)
@@ -582,8 +586,8 @@ def main():
                 limit = 1 if (name == "link_uri" and bg_name == "BG1") else 0
                 assert d <= limit, f"Non-glowing token {name} on {bg_name} leaked bloom (max diff {d}/255)"
 
-        # [5/6] Full 16-token glowing sweep on BG0 vs CursorLine (BG1) at t=1.0 and t=0.50
-        print("[5/6] Sweeping all 16 glowing tokens on BG0 & CursorLine (BG1) at t=1.0 and t=0.50...")
+        # [5/7] Full 16-token glowing sweep on BG0 vs CursorLine (BG1) at t=1.0 and t=0.50
+        print("[5/7] Sweeping all 16 glowing tokens on BG0 & CursorLine (BG1) at t=1.0 and t=0.50...")
         for name, rgb in glowing_tokens:
             min_peak = 3 if name == "C_BLUE" else 10
             for t in (1.0, 0.50):
@@ -606,8 +610,8 @@ def main():
                     bg1_err = max_abs_diff(o1, o1_ref)
                     assert bg1_err <= 4, f"{name} CursorLine (BG1) t=0.50 diverged from dense ref ({bg1_err}/255 > 4/255)"
 
-        # [6/6] Worst-case local peak error vs dense 615-tap reference (2x) and 1x1 reference (1x)
-        print("[6/6] Checking worst-case vertical/horizontal strokes, dots & odd viewports vs dense ref...")
+        # [6/7] Worst-case local peak error vs dense 615-tap reference (2x) and 1x1 reference (1x)
+        print("[6/7] Checking worst-case vertical/horizontal strokes, dots & odd viewports vs dense ref...")
         cases_2x = [
             ("bar_teal_2x18",  (39, 31, 41, 49), hex_to_u8("#72E7CC")),
             ("hbar_teal_18x2", (31, 39, 49, 41), hex_to_u8("#72E7CC")),
@@ -687,6 +691,79 @@ def main():
             err_yf = max_abs_diff(out_yf, ref_yf)
             print(f"    2x {tag_yf:15s} : max local error = {err_yf}/255")
             assert err_yf <= 4, f"2x {tag_yf} error too large ({err_yf}/255 > 4/255)"
+
+        # [7/7] Linux Ghostty linear-blending pipeline (GL_SRGB8_ALPHA8 + GL_FRAMEBUFFER_SRGB)
+        print("[7/7] Verifying linear-blending sRGB FBO pipeline (Ghostty Linux default)...")
+        for hx in ("#000000", "#1E1E2E", "#282A36", "#020305", "#4F596E", "#4F5A6E", "#475163"):
+            buf_u = make_canvas(80, 80, hex_to_u8(hx))
+            fill_rect(buf_u, 80, 80, 36, 28, 44, 52, hex_to_u8("#72E7CC"))
+            out_u = run_2pass(runner, td, frag_h_2x, frag_v_2x, buf_u, 80, 80, f"srgb_unrel_{hx[1:]}", srgb=True)
+            d_u = max_abs_diff(buf_u, out_u, check_alpha=True)
+            assert d_u == 0, f"sRGB-FBO non-Blade-Runner bg {hx} was modified (max diff {d_u}/255)"
+
+        for name, rgb in tinted_surfs:
+            buf_s = make_canvas(80, 80, bg0)
+            fill_rect(buf_s, 80, 80, 12, 12, 68, 68, rgb)
+            out_s = run_2pass(runner, td, frag_h_2x, frag_v_2x, buf_s, 80, 80, f"srgb_surf_{name}", srgb=True)
+            assert max_abs_diff(buf_s, out_s) == 0, f"sRGB-FBO tinted surface {name} leaked false bloom!"
+
+        for name, hx in non_glow:
+            rgb = hex_to_u8(hx)
+            for bg_name, bg in (("BG0", bg0), ("BG1", bg1)):
+                buf_ng = make_canvas(80, 80, bg)
+                fill_rect(buf_ng, 80, 80, 38, 30, 42, 48, rgb)
+                out_ng = run_2pass(runner, td, frag_h_2x, frag_v_2x, buf_ng, 80, 80, f"srgb_ng_{name}_{bg_name}", srgb=True)
+                d_ng = max_abs_diff(buf_ng, out_ng)
+                limit = 1 if (name == "link_uri" and bg_name == "BG1") else 0
+                assert d_ng <= limit, f"sRGB-FBO non-glow {name} on {bg_name} leaked bloom ({d_ng}/255)"
+
+        for name, rgb in glowing_tokens:
+            min_peak = 3 if name == "C_BLUE" else 10
+            for t in (1.0, 0.50):
+                b0 = make_canvas(80, 80, bg0)
+                fill_rect(b0, 80, 80, 38, 30, 42, 48, blend_srgb(bg0, rgb, t))
+                o0 = run_2pass(runner, td, frag_h_2x, frag_v_2x, b0, 80, 80, f"srgb_tok_{name}_bg0_{t}", srgb=True)
+                p0 = peak_halo_delta(o0, 80, 80, bg0, (38, 30, 42, 48))
+
+                b1 = make_canvas(80, 80, bg1)
+                fill_rect(b1, 80, 80, 38, 30, 42, 48, blend_srgb(bg1, rgb, t))
+                o1 = run_2pass(runner, td, frag_h_2x, frag_v_2x, b1, 80, 80, f"srgb_tok_{name}_bg1_{t}", srgb=True)
+                p1 = peak_halo_delta(o1, 80, 80, bg1, (38, 30, 42, 48))
+
+                req = min_peak if t == 1.0 else max(2, min_peak // 3)
+                assert p0 >= req, f"sRGB-FBO {name} on BG0 t={t} peak halo too weak ({p0} < {req})"
+                assert p1 >= req, f"sRGB-FBO {name} on BG1 t={t} peak halo too weak ({p1} < {req})"
+
+        for cname, rect, rgb in cases_2x:
+            W = H = 79 if "odd" in cname else 80
+            bg = bg1 if "bg1" in cname else bg0
+            buf_l = make_canvas(W, H, bg)
+            fill_rect(buf_l, W, H, *rect, rgb)
+            o_lin = run_2pass(runner, td, frag_h_2x, frag_v_2x, buf_l, W, H, f"srgb_2x_{cname}", srgb=True)
+            o_ref = run_shader(runner, td, ref_2x, buf_l, W, H, f"srgb_ref_{cname}")
+            err_l = max_abs_diff(o_lin, o_ref)
+            print(f"    sRGB-FBO 2x {cname:16s}: max local error = {err_l}/255")
+            assert err_l <= 5, f"sRGB-FBO 2x {cname} max error {err_l}/255 exceeds 5/255"
+
+        for cname, rect, rgb in [("bar_teal_1x9", (24, 20, 25, 29), hex_to_u8("#72E7CC")), ("dot_teal_1x1", (24, 24, 25, 25), hex_to_u8("#72E7CC"))]:
+            buf_l1 = make_canvas(50, 50, bg0)
+            fill_rect(buf_l1, 50, 50, *rect, rgb)
+            o_lin1 = run_2pass(runner, td, frag_h_1x, frag_v_1x, buf_l1, 50, 50, f"srgb_1x_{cname}", srgb=True)
+            o_ref1 = run_shader(runner, td, ref_1x, buf_l1, 50, 50, f"srgb_1x_ref_{cname}")
+            err_l1 = max_abs_diff(o_lin1, o_ref1)
+            print(f"    sRGB-FBO 1x {cname:16s}: max local error = {err_l1}/255")
+            assert err_l1 <= 4, f"sRGB-FBO 1x {cname} max error {err_l1}/255 exceeds 4/255"
+
+        # Anchor-collision test: #4F596E linearizes to sRGB BG0; ensure 8 anchors of #4F596E + 1 BG0 still picks linear
+        buf_col = make_canvas(80, 80, bg0)
+        slate = hex_to_u8("#4F596E")
+        for ax, ay in [(4, 4), (75, 4), (4, 75), (75, 75), (20, 20), (60, 20), (20, 60), (60, 60)]:
+            fill_rect(buf_col, 80, 80, ax - 2, ay - 2, ax + 3, ay + 3, slate)
+        fill_rect(buf_col, 80, 80, 39, 31, 41, 49, hex_to_u8("#72E7CC"))
+        o_col = run_2pass(runner, td, frag_h_2x, frag_v_2x, buf_col, 80, 80, "srgb_anchor_collision", srgb=True)
+        p_col = peak_halo_delta(o_col, 80, 80, bg0, (39, 31, 41, 49))
+        print(f"    sRGB-FBO anchor-collision (#4F596E): peak halo = +{p_col}/255")
+        assert p_col >= 15, f"sRGB-FBO anchor-collision broke linear detection (peak={p_col})"
 
     print("ALL 2-PASS SHADER VERIFICATION CHECKS PASSED.")
 

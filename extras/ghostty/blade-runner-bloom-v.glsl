@@ -24,6 +24,9 @@ const float TWO_PI = 6.28318530718;
 const vec3 BG0     = vec3(0.07843, 0.10196, 0.15686); // #141A28 editor background
 const vec3 BG1     = vec3(0.10588, 0.13725, 0.20784); // #1B2335 cursorline / active line
 const vec3 BG_DARK = vec3(0.06275, 0.08235, 0.12549); // #101520 statusline / dark panel
+const vec3 BG0_LIN     = vec3(0.006995, 0.010330, 0.021219); // #141A28 linear editor background
+const vec3 BG1_LIN     = vec3(0.010960, 0.016807, 0.035601); // #1B2335 linear cursorline / active line
+const vec3 BG_DARK_LIN = vec3(0.005182, 0.007499, 0.014444); // #101520 linear statusline / dark panel
 
 // Tinted Blade Runner surfaces (excluded from glyph classification)
 const vec3 TINTED_SURFS[14] = vec3[14](
@@ -108,8 +111,30 @@ bool nearColor(vec3 a, vec3 b, float tol) {
 }
 
 bool isBladeRunnerCanvas(vec3 c) {
-    if (nearColor(c, BG0, 0.003)) return true;
-    return nearColor(c, BG1, 0.003) || nearColor(c, BG_DARK, 0.003);
+    if (nearColor(c, BG0, 0.0006)) return true;
+    return nearColor(c, BG1, 0.0006) || nearColor(c, BG_DARK, 0.0006);
+}
+
+bool isBladeRunnerCanvasLin(vec3 c) {
+    if (nearColor(c, BG0_LIN, 0.0007)) return true;
+    return nearColor(c, BG1_LIN, 0.0007) || nearColor(c, BG_DARK_LIN, 0.0007);
+}
+
+// Zero-pow IEC 61966-2-1 sRGB <-> linear (0/255 quantized byte error across all 256 levels)
+vec3 linearToSrgb(vec3 c) {
+    vec3 cl = max(c, vec3(0.0));
+    vec3 s1 = sqrt(cl);
+    vec3 s2 = sqrt(s1);
+    vec3 s3 = sqrt(s2);
+    vec3 hi = -0.0012559 + 0.6480199 * s1 + 0.7027361 * s2 - 0.3303434 * s3 - 0.0191994 * cl;
+    return mix(cl * 12.92, hi, step(vec3(0.0031308), cl));
+}
+
+vec3 srgbToLinear(vec3 c) {
+    vec3 cs = clamp(c, 0.0, 1.0);
+    vec3 c2 = cs * cs;
+    vec3 hi = 0.0007323 + 0.0411910 * cs + 0.3112810 * c2 + 0.6576056 * c2 * sqrt(cs) - 0.0107855 * c2 * cs;
+    return mix(cs / 12.92, hi, step(vec3(0.04045), cs));
 }
 
 bool isBladeRunnerBg(vec3 c) {
@@ -249,21 +274,37 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float dySign = dFdy(dFdx(float(sub.x * sub.y)));
     bool fineQuad = (abs(dySign) > 0.5) && (abs(dFdy(blockOrg.y)) < 0.5);
 
-    // Strictly screen-uniform theme-lock check (zero local/blockCenter terms so
-    // non-uniform early returns can never leak raw base.a = 1.0 into Pass 2 or
-    // place dFdx/dFdy in non-uniform control flow)
-    bool themeActive = isBladeRunnerCanvas(textureLod(iChannel0, vec2(4.0, 4.0) * px, 0.0).rgb)
-        || isBladeRunnerCanvas(textureLod(iChannel0, vec2(iResolution.x - 4.0, 4.0) * px, 0.0).rgb)
-        || isBladeRunnerCanvas(textureLod(iChannel0, vec2(4.0, iResolution.y - 4.0) * px, 0.0).rgb)
-        || isBladeRunnerCanvas(textureLod(iChannel0, vec2(iResolution.x - 4.0, iResolution.y - 4.0) * px, 0.0).rgb)
-        || isBladeRunnerCanvas(textureLod(iChannel0, vec2(0.50, 0.50), 0.0).rgb)
-        || isBladeRunnerCanvas(textureLod(iChannel0, vec2(0.25, 0.25), 0.0).rgb)
-        || isBladeRunnerCanvas(textureLod(iChannel0, vec2(0.75, 0.25), 0.0).rgb)
-        || isBladeRunnerCanvas(textureLod(iChannel0, vec2(0.25, 0.75), 0.0).rgb)
-        || isBladeRunnerCanvas(textureLod(iChannel0, vec2(0.75, 0.75), 0.0).rgb);
-    if (!themeActive) {
-        fragColor = base;
-        return;
+    // Strictly screen-uniform theme-lock & color-space check on texel-centered anchors.
+    // Supports both sRGB (macOS alpha-blending = native) and linear RGB (Linux Ghostty
+    // default alpha-blending = linear-corrected with GL_SRGB8_ALPHA8 + GL_FRAMEBUFFER_SRGB).
+    // isBladeRunnerCanvas (tol 0.0006) and isBladeRunnerCanvasLin (tol 0.0007) are
+    // mathematically disjoint across all 16.7M 24-bit colors, so a single fast-path fetch
+    // at (4.5, 4.5) resolves 99.9% of frames in 1 texture tap on both macOS and Linux.
+    vec3 a0 = textureLod(iChannel0, vec2(4.5, 4.5) * px, 0.0).rgb;
+    bool isLinear = isBladeRunnerCanvasLin(a0);
+    bool isSrgb = !isLinear && isBladeRunnerCanvas(a0);
+    if (!isLinear && !isSrgb) {
+        vec2 p25 = floor(iResolution.xy * 0.25) + 0.5;
+        vec2 p50 = floor(iResolution.xy * 0.50) + 0.5;
+        vec2 p75 = floor(iResolution.xy * 0.75) + 0.5;
+        vec3 a1 = textureLod(iChannel0, vec2(iResolution.x - 4.5, 4.5) * px, 0.0).rgb;
+        vec3 a2 = textureLod(iChannel0, vec2(4.5, iResolution.y - 4.5) * px, 0.0).rgb;
+        vec3 a3 = textureLod(iChannel0, vec2(iResolution.x - 4.5, iResolution.y - 4.5) * px, 0.0).rgb;
+        vec3 a4 = textureLod(iChannel0, p50 * px, 0.0).rgb;
+        vec3 a5 = textureLod(iChannel0, p25 * px, 0.0).rgb;
+        vec3 a6 = textureLod(iChannel0, vec2(p75.x, p25.y) * px, 0.0).rgb;
+        vec3 a7 = textureLod(iChannel0, vec2(p25.x, p75.y) * px, 0.0).rgb;
+        vec3 a8 = textureLod(iChannel0, p75 * px, 0.0).rgb;
+        isLinear = isBladeRunnerCanvasLin(a1) || isBladeRunnerCanvasLin(a2)
+            || isBladeRunnerCanvasLin(a3) || isBladeRunnerCanvasLin(a4) || isBladeRunnerCanvasLin(a5)
+            || isBladeRunnerCanvasLin(a6) || isBladeRunnerCanvasLin(a7) || isBladeRunnerCanvasLin(a8);
+        isSrgb = !isLinear && (isBladeRunnerCanvas(a1) || isBladeRunnerCanvas(a2)
+            || isBladeRunnerCanvas(a3) || isBladeRunnerCanvas(a4) || isBladeRunnerCanvas(a5)
+            || isBladeRunnerCanvas(a6) || isBladeRunnerCanvas(a7) || isBladeRunnerCanvas(a8));
+        if (!isLinear && !isSrgb) {
+            fragColor = base;
+            return;
+        }
     }
 
     // 4-way quad-cooperative vertical Gaussian via textureGather(..., 3) (max 6 fetches/lane @ 2x!)
@@ -302,12 +343,20 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         return;
     }
 
-    bool baseIsBg = isBladeRunnerBg(base.rgb);
-    bool onSurface = baseIsBg
-        || isBladeRunnerBg(textureLod(iChannel0, uv + vec2( 6.0,  6.0) * px, 0.0).rgb)
-        || isBladeRunnerBg(textureLod(iChannel0, uv + vec2(-6.0,  6.0) * px, 0.0).rgb)
-        || isBladeRunnerBg(textureLod(iChannel0, uv + vec2( 6.0, -6.0) * px, 0.0).rgb)
-        || isBladeRunnerBg(textureLod(iChannel0, uv + vec2(-6.0, -6.0) * px, 0.0).rgb);
+    vec3 baseSrgb = isLinear ? linearToSrgb(base.rgb) : base.rgb;
+    bool baseIsBg = isBladeRunnerBg(baseSrgb);
+    bool onSurface = baseIsBg;
+    if (!onSurface) {
+        vec3 s0 = textureLod(iChannel0, uv + vec2( 6.0,  6.0) * px, 0.0).rgb;
+        vec3 s1 = textureLod(iChannel0, uv + vec2(-6.0,  6.0) * px, 0.0).rgb;
+        vec3 s2 = textureLod(iChannel0, uv + vec2( 6.0, -6.0) * px, 0.0).rgb;
+        vec3 s3 = textureLod(iChannel0, uv + vec2(-6.0, -6.0) * px, 0.0).rgb;
+        if (isLinear) {
+            s0 = linearToSrgb(s0); s1 = linearToSrgb(s1);
+            s2 = linearToSrgb(s2); s3 = linearToSrgb(s3);
+        }
+        onSurface = isBladeRunnerBg(s0) || isBladeRunnerBg(s1) || isBladeRunnerBg(s2) || isBladeRunnerBg(s3);
+    }
     if (!onSurface) {
         fragColor = vec4(base.rgb, 1.0);
         return;
@@ -316,10 +365,10 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     // Exact foreground core coverage at current pixel so crisp glyph cores never wash out
     float baseCore = 0.0;
     if (!baseIsBg) {
-        vec3 d1b = base.rgb - BG1;
-        vec3 d0b = base.rgb - BG0;
+        vec3 d1b = baseSrgb - BG1;
+        vec3 d0b = baseSrgb - BG0;
         vec3 bgRef = (dot(d1b, d1b) < dot(d0b, d0b)) ? BG1 : BG0;
-        vec3 baseDelta = max(base.rgb - bgRef, vec3(0.0));
+        vec3 baseDelta = max(baseSrgb - bgRef, vec3(0.0));
         baseCore = clamp(max(baseDelta.r, max(baseDelta.g, baseDelta.b)) / 0.85, 0.0, 1.0);
         if (baseCore >= 0.98) {
             fragColor = vec4(base.rgb, 1.0);
@@ -341,7 +390,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
                     if (r2 > 4.5) continue;
                     float mw = exp(-r2 * MOAT_INV2S);
                     moatNorm += mw;
-                    vec3 s = (mx == 0 && my == 0) ? base.rgb : textureLod(iChannel0, uv + vec2(float(mx), float(my)) * px, 0.0).rgb;
+                    vec3 s = (mx == 0 && my == 0) ? baseSrgb : textureLod(iChannel0, uv + vec2(float(mx), float(my)) * px, 0.0).rgb;
+                    if (isLinear && !(mx == 0 && my == 0)) s = linearToSrgb(s);
                     float cov;
                     int idx = classifyPixel(s, cov);
                     if (idx >= 0 && cov > 0.001) {
@@ -358,7 +408,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
             moatNorm = 1.0 + 4.0 * (MW1 + MW2);
             if (!baseIsBg) {
                 float cov;
-                int idx = classifyPixel(base.rgb, cov);
+                int idx = classifyPixel(baseSrgb, cov);
                 if (idx >= 0 && cov > 0.001) {
                     moatSum += cov;
                     moatKAcc += cov * TOK_PARM[idx].w;
@@ -373,9 +423,11 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
             for (int i = 0; i < 8; i++) {
                 vec3 mt = MOAT_8[i];
                 vec3 s = textureLod(iChannel0, uv + mt.xy * px, 0.0).rgb;
+                if (isLinear) s = linearToSrgb(s);
                 float cov;
                 int idx = classifyPixel(s, cov);
                 if (idx >= 0 && cov > 0.001) {
+                    if (isLinear) cov *= cov;
                     float wc = cov * mt.z;
                     moatSum += wc;
                     moatKAcc += wc * TOK_PARM[idx].w;
@@ -391,9 +443,10 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     vec3 haloColor = colAccum / max(gainAccum, 1e-5);
     float haloAlpha = clamp(gainAccum * moatSuppress, 0.0, 0.36);
 
-    // Subtle IGN dither (+/- 0.5/255) eliminates 8-bit banding in the dark glow tail
+    // Subtle IGN dither (+/- 0.5/255) in sRGB space eliminates 8-bit banding in the dark glow tail
     float dither = (ign(fragCoord) - 0.5) / 255.0;
-    vec3 outRgb = mix(base.rgb, haloColor, haloAlpha * (1.0 - baseCore));
+    vec3 outRgb = mix(baseSrgb, haloColor, haloAlpha * (1.0 - baseCore));
     outRgb += vec3(dither) * step(0.003, haloAlpha);
-    fragColor = vec4(clamp(outRgb, 0.0, 1.0), 1.0);
+    outRgb = clamp(outRgb, 0.0, 1.0);
+    fragColor = vec4(isLinear ? srgbToLinear(outRgb) : outRgb, 1.0);
 }

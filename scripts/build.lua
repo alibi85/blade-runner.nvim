@@ -238,6 +238,18 @@ local function build_ghostty_theme()
 end
 
 -- 4. extras/ghostty/blade-runner-bloom.glsl (constants block)
+local function srgb_to_linear_ch(c)
+  if c <= 0.04045 then
+    return c / 12.92
+  end
+  return ((c + 0.055) / 1.055) ^ 2.4
+end
+
+local function vec3_linear(hex)
+  local r, g, b = hex_to_rgb(hex)
+  return string.format("vec3(%.6f, %.6f, %.6f)", srgb_to_linear_ch(r), srgb_to_linear_ch(g), srgb_to_linear_ch(b))
+end
+
 local function vec4_ray(hex_tgt, hex_bg, squared)
   local tr, tg, tb = hex_to_rgb(hex_tgt)
   local br, bg, bb = hex_to_rgb(hex_bg)
@@ -299,6 +311,9 @@ local function build_bloom_shader()
   }
   for _, item in ipairs(surfaces_primary) do
     lines[#lines + 1] = string.format("const vec3 %-7s = %s; // %s %s", item[1], vec3_srgb(item[2]), item[2], item[3])
+  end
+  for _, item in ipairs(surfaces_primary) do
+    lines[#lines + 1] = string.format("const vec3 %-11s = %s; // %s linear %s", item[1] .. "_LIN", vec3_linear(item[2]), item[2], item[3])
   end
   lines[#lines + 1] = "const vec3 BG0_SQ  = BG0 * BG0;"
   lines[#lines + 1] = "const vec3 BG1_SQ  = BG1 * BG1;"
