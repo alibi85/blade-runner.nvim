@@ -1,13 +1,15 @@
 // Blade Runner 2019 — Ghostty Neon Bloom Shader (Pass 1 of 2: Horizontal)
 //
-// Paired with blade-runner-bloom-v.glsl for locked 120 FPS separable bloom:
+// Paired with blade-runner-bloom-v.glsl for locked 120+ FPS separable bloom:
 //   custom-shader = shaders/blade-runner-bloom-h.glsl
 //   custom-shader = shaders/blade-runner-bloom-v.glsl
 //   custom-shader-animation = false
 //
 // Preserves full-resolution terminal text untouched in fragColor.rgb and packs
 // the half-resolution horizontal Gaussian bloom (colH.rgb + gainH) into 2x2
-// alpha tiles using sqrt() encoding for banding-free dark tails.
+// alpha tiles using sqrt() encoding for banding-free dark tails. Each 2x2 pixel
+// quad cooperates via dFdx/dFdy (4-way on fine-derivative GPUs, automatic 2-way
+// fallback on coarse GPUs) so every fragment evaluates at most 6 horizontal taps.
 //
 // Requires opaque Ghostty background (default background-opacity = 1).
 //
@@ -84,6 +86,26 @@ const vec4 TOK_PARM[16] = vec4[16](
     vec4(0.026, 1.10 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), -0.5 / ((11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), 1.90), // C_BRTRED
     vec4(0.048, 1.05 / (TWO_PI * (10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE)), -0.5 / ((10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE)), 1.85), // C_CURSOR
     vec4(0.048, 1.05 / (TWO_PI * (10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE)), -0.5 / ((10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE)), 1.85) // C_ERR
+);
+
+// Precomputed horizontal pass weight: 2 * gain/(2*pi*s^2) * (s / SIGMA_V), folded at compile time
+const float TOK_HGAIN[16] = float[16](
+    2.0 * (1.60 / (TWO_PI * (12.00 * BLOOM_SCALE) * (12.00 * BLOOM_SCALE))) * (12.00 / 11.10), // C_TEAL
+    2.0 * (1.60 / (TWO_PI * (12.00 * BLOOM_SCALE) * (12.00 * BLOOM_SCALE))) * (12.00 / 11.10), // C_GRN
+    2.0 * (1.55 / (TWO_PI * (12.00 * BLOOM_SCALE) * (12.00 * BLOOM_SCALE))) * (12.00 / 11.10), // C_CYN
+    2.0 * (0.32 / (TWO_PI * (5.76 * BLOOM_SCALE) * (5.76 * BLOOM_SCALE))) * (5.76 / 11.10), // C_BLUE
+    2.0 * (1.05 / (TWO_PI * (10.80 * BLOOM_SCALE) * (10.80 * BLOOM_SCALE))) * (10.80 / 11.10), // C_YELLOW
+    2.0 * (0.85 / (TWO_PI * (10.08 * BLOOM_SCALE) * (10.08 * BLOOM_SCALE))) * (10.08 / 11.10), // C_GOLD
+    2.0 * (0.82 / (TWO_PI * (10.08 * BLOOM_SCALE) * (10.08 * BLOOM_SCALE))) * (10.08 / 11.10), // C_AMBER
+    2.0 * (1.10 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE))) * (11.04 / 11.10), // C_CORAL
+    2.0 * (1.00 / (TWO_PI * (10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE))) * (10.50 / 11.10), // C_WARN
+    2.0 * (1.15 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE))) * (11.04 / 11.10), // C_PINK
+    2.0 * (1.15 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE))) * (11.04 / 11.10), // C_BRTMAG
+    2.0 * (1.10 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE))) * (11.04 / 11.10), // C_RED
+    2.0 * (1.10 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE))) * (11.04 / 11.10), // C_ANSIRED
+    2.0 * (1.10 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE))) * (11.04 / 11.10), // C_BRTRED
+    2.0 * (1.05 / (TWO_PI * (10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE))) * (10.50 / 11.10), // C_CURSOR
+    2.0 * (1.05 / (TWO_PI * (10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE))) * (10.50 / 11.10) // C_ERR
 );
 
 // Precomputed ray vectors (tgt - bg) and inverse squared length (zero runtime divisions)
@@ -166,25 +188,25 @@ bool nearColor(vec3 a, vec3 b, float tol) {
     return max(d.r, max(d.g, d.b)) < tol;
 }
 
-// Primary Blade Runner canvas check (locks shader strictly to Blade Runner theme)
 bool isBladeRunnerCanvas(vec3 c) {
     if (nearColor(c, BG0, 0.003)) return true;
     return nearColor(c, BG1, 0.003) || nearColor(c, BG_DARK, 0.003);
 }
 
-// Fast division-free ray match along antialiased blend segment BG -> target (sRGB or gamma-2.0 linear)
-float matchRayFast(vec3 dCol, vec3 dColSq, vec4 ds, vec4 dl, float tol) {
+// Fast algebraic ray match against both sRGB and gamma-2.0 linear blends (zero runtime divisions).
+// dLen2 = dot(dCol, dCol) and dSqLen2 = dot(dColSq, dColSq) are computed once per pixel.
+float matchRayAlg(vec3 dCol, float dLen2, vec3 dColSq, float dSqLen2, vec4 ds, vec4 dl, float tol) {
     float tol2 = tol * tol;
     float best2 = tol2;
     float bestCov = 0.0;
 
-    float ts = dot(dCol, ds.xyz) * ds.w;
+    float dps = dot(dCol, ds.xyz);
+    float ts = dps * ds.w;
     if (ts > 0.03 && ts < 1.05) {
-        float tc = clamp(ts, 0.0, 1.0);
-        vec3 v = dCol - tc * ds.xyz;
+        float tc = min(ts, 1.0);
+        float vv = (ts <= 1.0) ? max(dLen2 - ts * dps, 0.0) : dot(dCol - ds.xyz, dCol - ds.xyz);
         float dm = max(ts, 0.12);
         float dm2 = dm * dm;
-        float vv = dot(v, v);
         if (vv < best2 * dm2) {
             best2 = vv / dm2;
             bestCov = tc;
@@ -192,13 +214,13 @@ float matchRayFast(vec3 dCol, vec3 dColSq, vec4 ds, vec4 dl, float tol) {
         }
     }
 
-    float tl = dot(dColSq, dl.xyz) * dl.w;
+    float dpl = dot(dColSq, dl.xyz);
+    float tl = dpl * dl.w;
     if (tl > 0.02 && tl < 1.05) {
-        float tc = clamp(tl, 0.0, 1.0);
-        vec3 v = dColSq - tc * dl.xyz;
+        float tc = min(tl, 1.0);
+        float vv = (tl <= 1.0) ? max(dSqLen2 - tl * dpl, 0.0) : dot(dColSq - dl.xyz, dColSq - dl.xyz);
         float dm = max(tl, 0.10);
         float dm2 = dm * dm;
-        float vv = dot(v, v);
         if (vv < best2 * dm2) {
             best2 = vv / dm2;
             bestCov = sqrt(tc);
@@ -209,112 +231,144 @@ float matchRayFast(vec3 dCol, vec3 dColSq, vec4 ds, vec4 dl, float tol) {
     return (1.0 - smoothstep(tol * 0.55, tol, sqrt(best2))) * bestCov;
 }
 
-// Returns matching token index [0..15] or -1, writing stroke coverage [0..1] to outCov.
 int classifyPixel(vec3 col, out float outCov) {
     outCov = 0.0;
 
-    // Fast reject BG0, BG_DARK, white foreground (#E8EEF5), and neutral comments (#606870)
+    // Fast reject: background, near-neutral grays/white text (#E8EEF5, #606870)
     vec3 d0 = col - BG0;
     float mx = max(d0.r, max(d0.g, d0.b));
     if (mx < 0.025) return -1;
     float mn = min(d0.r, min(d0.g, d0.b));
     if ((mx - mn) < 0.18 * mx) return -1;
 
-    // Fast reject BG1 and all 14 tinted surfaces (bright glyphs skip the loop via max > 0.38)
+    // Reject CursorLine & tinted UI/diff surfaces (all have max channel <= 0.36)
     if (nearColor(col, BG1, 0.014)) return -1;
-    if (max(col.r, max(col.g, col.b)) <= 0.38) {
+    if (max(col.r, max(col.g, col.b)) <= 0.36) {
         for (int i = 0; i < 14; i++) {
             if (nearColor(col, TINTED_SURFS[i], 0.020)) return -1;
         }
     }
 
-    // Hue-sector range narrowing into the sorted TOK_RGB array
+    // Hue-sector dispatch narrows 16 tokens down to 1-7 candidates
     int k0, k1;
     if (d0.b > d0.r && d0.b > d0.g) {
-        k0 = 2; k1 = 4;   // C_CYN, C_BLUE
+        k0 = (d0.b > d0.g + 0.018 && d0.b > 0.08) ? 3 : 2;
+        k1 = 4;
     } else if (d0.g >= d0.r - 0.015) {
-        k0 = 0; k1 = 5;   // C_TEAL, C_GRN, C_CYN, C_BLUE, C_YELLOW
+        bool pureTeal = (d0.g > d0.r + 0.015 && d0.r < 0.65 * d0.g);
+        k0 = 0;
+        k1 = pureTeal ? 3 : 5;
     } else if (d0.g > d0.b + 0.01) {
-        k0 = 4; k1 = 9;   // C_YELLOW, C_GOLD, C_AMBER, C_CORAL, C_WARN
+        if (d0.r > 0.18 && d0.g > 0.56 * d0.r)      { k0 = 4; k1 = 7; }
+        else if (d0.r > 0.18 && d0.g < 0.50 * d0.r) { k0 = 7; k1 = 9; }
+        else                                         { k0 = 4; k1 = 9; }
     } else {
-        k0 = 7; k1 = 16;  // C_CORAL, C_WARN, C_PINK..C_ERR
+        k0 = (d0.g < d0.b - 0.010 && d0.r > 0.12) ? 9 : 7;
+        k1 = 16;
     }
 
     vec3 colSq = col * col;
     vec3 d0Sq = colSq - BG0_SQ;
-    vec3 d1 = col - BG1;
-    vec3 d1Sq = colSq - BG1_SQ;
+    float d0Len2 = dot(d0, d0);
+    float d0SqLen2 = dot(d0Sq, d0Sq);
 
     int bestIdx = -1;
     float bestCov = 0.0;
     for (int k = k0; k < k1; k++) {
-        float tol = TOK_PARM[k].x;
-        float m = matchRayFast(d0, d0Sq, DS0[k], DL0[k], tol);
-        // Check CursorLine (BG1) ray whenever BG0 isn't already a strong match
-        if (m < 0.40) {
-            m = max(m, matchRayFast(d1, d1Sq, DS1[k], DL1[k], tol));
-        }
+        float m = matchRayAlg(d0, d0Len2, d0Sq, d0SqLen2, DS0[k], DL0[k], TOK_PARM[k].x);
         if (m > bestCov) {
             bestCov = m;
             bestIdx = k;
-            if (m > 0.40) break;
+            if (m > 0.40) { outCov = bestCov; return bestIdx; }
+        }
+    }
+    vec3 d1 = col - BG1;
+    if (max(d1.r, max(d1.g, d1.b)) >= 0.020) {
+        vec3 d1Sq = colSq - BG1_SQ;
+        float d1Len2 = dot(d1, d1);
+        float d1SqLen2 = dot(d1Sq, d1Sq);
+        for (int k = k0; k < k1; k++) {
+            float m = matchRayAlg(d1, d1Len2, d1Sq, d1SqLen2, DS1[k], DL1[k], TOK_PARM[k].x);
+            if (m > bestCov) {
+                bestCov = m;
+                bestIdx = k;
+                if (m > 0.40) break;
+            }
         }
     }
     outCov = bestCov;
     return bestIdx;
 }
 
-const float SIGMA_V = 11.10 * BLOOM_SCALE;
 const float PACK_SCALE = 10.0;
 
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     vec2 uv = fragCoord / iResolution.xy;
     vec2 px = 1.0 / iResolution.xy;
-    vec4 base = texture(iChannel0, uv);
+    vec4 base = textureLod(iChannel0, uv, 0.0);
+    if (min(iResolution.x, iResolution.y) < 2.0) {
+        fragColor = base;
+        return;
+    }
 
-    // Strict Blade Runner theme-lock: leave non-Blade-Runner themes (including alpha) untouched
-    bool themeActive = isBladeRunnerCanvas(base.rgb)
-        || isBladeRunnerCanvas(texture(iChannel0, vec2(4.0, 4.0) * px).rgb)
-        || isBladeRunnerCanvas(texture(iChannel0, vec2(iResolution.x - 4.0, 4.0) * px).rgb)
-        || isBladeRunnerCanvas(texture(iChannel0, vec2(4.0, iResolution.y - 4.0) * px).rgb)
-        || isBladeRunnerCanvas(texture(iChannel0, vec2(iResolution.x - 4.0, iResolution.y - 4.0) * px).rgb)
-        || isBladeRunnerCanvas(texture(iChannel0, uv + vec2( 6.0,  6.0) * px).rgb)
-        || isBladeRunnerCanvas(texture(iChannel0, uv + vec2(-6.0,  6.0) * px).rgb)
-        || isBladeRunnerCanvas(texture(iChannel0, uv + vec2( 6.0, -6.0) * px).rgb)
-        || isBladeRunnerCanvas(texture(iChannel0, uv + vec2(-6.0, -6.0) * px).rgb);
+    // Compute 2x2 block origin (clamped on odd viewports so edge blocks stay complete)
+    vec2 maxOrg = max(floor((iResolution.xy - 2.0) * 0.5) * 2.0, vec2(0.0));
+    vec2 blockOrg = min(floor(fragCoord * 0.5) * 2.0, maxOrg);
+    vec2 blockCenter = blockOrg + vec2(1.0, 1.0);
+
+    // Detect fine quad derivatives & Y-derivative sign (uniform across all pixels;
+    // handles OpenGL, Vulkan, Metal/SPIRV-Cross Y-flip, and coarse-GPU 2-way fallback)
+    ivec2 sub = ivec2(mod(floor(fragCoord), 2.0));
+    float dySign = dFdy(dFdx(float(sub.x * sub.y)));
+    bool fineQuad = (abs(dySign) > 0.5) && (abs(dFdy(blockOrg.y)) < 0.5);
+
+    // Strictly screen-uniform theme-lock check (zero local/blockCenter terms so
+    // non-uniform early returns can never leak raw base.a = 1.0 into Pass 2 or
+    // place dFdx/dFdy in non-uniform control flow)
+    bool themeActive = isBladeRunnerCanvas(textureLod(iChannel0, vec2(4.0, 4.0) * px, 0.0).rgb)
+        || isBladeRunnerCanvas(textureLod(iChannel0, vec2(iResolution.x - 4.0, 4.0) * px, 0.0).rgb)
+        || isBladeRunnerCanvas(textureLod(iChannel0, vec2(4.0, iResolution.y - 4.0) * px, 0.0).rgb)
+        || isBladeRunnerCanvas(textureLod(iChannel0, vec2(iResolution.x - 4.0, iResolution.y - 4.0) * px, 0.0).rgb)
+        || isBladeRunnerCanvas(textureLod(iChannel0, vec2(0.50, 0.50), 0.0).rgb)
+        || isBladeRunnerCanvas(textureLod(iChannel0, vec2(0.25, 0.25), 0.0).rgb)
+        || isBladeRunnerCanvas(textureLod(iChannel0, vec2(0.75, 0.25), 0.0).rgb)
+        || isBladeRunnerCanvas(textureLod(iChannel0, vec2(0.25, 0.75), 0.0).rgb)
+        || isBladeRunnerCanvas(textureLod(iChannel0, vec2(0.75, 0.75), 0.0).rgb);
     if (!themeActive) {
         fragColor = base;
         return;
     }
 
-    // Clamp 2x2 tile origin so odd viewport dimensions stay strictly in-bounds
-    vec2 maxOrg = max(floor((iResolution.xy - 2.0) * 0.5) * 2.0, vec2(0.0));
-    vec2 blockOrg = min(floor(fragCoord * 0.5) * 2.0, maxOrg);
-    vec2 blockCenter = blockOrg + vec2(1.0, 1.0);
+    // 4-way quad-cooperative horizontal Gaussian (23 taps @ 2x -> max 6 iterations/lane!)
+    const int HALF_TAPS = (BLOOM_SCALE <= 0.55) ? 7 : ((BLOOM_SCALE <= 1.05) ? 11 : 17);
+    int q = sub.y * 2 + sub.x;
+    int lane = fineQuad ? q : sub.x;
+    int stride = fineQuad ? 4 : 2;
 
-    // Gapless 2x2 bilinear horizontal Gaussian pass (quad-uniform texture reads & branches)
-    const int HALF_TAPS = (BLOOM_SCALE <= 0.55) ? 7 : ((BLOOM_SCALE <= 1.05) ? 12 : 18);
     vec3 colH = vec3(0.0);
     float gainH = 0.0;
 
-    for (int k = -HALF_TAPS; k <= HALF_TAPS; k++) {
+    for (int k = -HALF_TAPS + lane; k <= HALF_TAPS; k += stride) {
         float dx = float(k) * 2.0;
-        vec3 s = texture(iChannel0, (blockCenter + vec2(dx, 0.0)) * px).rgb;
+        vec3 s = textureLod(iChannel0, (blockCenter + vec2(dx, 0.0)) * px, 0.0).rgb;
         float cov;
         int idx = classifyPixel(s, cov);
         if (idx >= 0 && cov > 0.001) {
-            vec4 p = TOK_PARM[idx];
-            float sigmaK = inversesqrt(-2.0 * p.z);
-            float w = cov * 2.0 * p.y * (sigmaK / SIGMA_V) * exp(dx * dx * p.z);
+            float w = cov * TOK_HGAIN[idx] * exp(dx * dx * TOK_PARM[idx].z);
             colH += TOK_RGB[idx] * w;
             gainH += w;
         }
     }
 
-    // Preserve sharp full-resolution base.rgb; pack (colH.r, colH.g, colH.b, gainH) into 2x2 alpha tile
-    ivec2 sub = ivec2(mod(floor(fragCoord), 2.0));
-    int q = sub.y * 2 + sub.x;
-    float val = (q == 0) ? colH.r : ((q == 1) ? colH.g : ((q == 2) ? colH.b : gainH));
+    // Sum partial results across the 2x2 quad in 1-2 derivative instructions
+    vec4 partial = vec4(colH, gainH);
+    vec4 total = -dFdx((sub.x == 0) ? partial : -partial);
+    if (fineQuad) {
+        total = (-dySign) * dFdy((sub.y == 0) ? total : -total);
+    }
+
+    // Pack R, G, B, gain into the 4 alpha slots of the 2x2 block using sqrt() encoding
+    float val = (q == 0) ? total.r : ((q == 1) ? total.g : ((q == 2) ? total.b : total.a));
     float enc = sqrt(clamp(val * PACK_SCALE, 0.0, 1.0));
     fragColor = vec4(base.rgb, enc);
 }

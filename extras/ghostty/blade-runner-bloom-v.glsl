@@ -1,13 +1,15 @@
 // Blade Runner 2019 — Ghostty Neon Bloom Shader (Pass 2 of 2: Vertical + Moat + Composite)
 //
-// Paired with blade-runner-bloom-h.glsl for locked 120 FPS separable bloom:
+// Paired with blade-runner-bloom-h.glsl for locked 120+ FPS separable bloom:
 //   custom-shader = shaders/blade-runner-bloom-h.glsl
 //   custom-shader = shaders/blade-runner-bloom-v.glsl
 //   custom-shader-animation = false
 //
-// Integrates the packed 2x2 alpha tiles vertically with zero classifyPixel calls
-// in the outer blur, applies a symmetric 13-tap exact-coverage inner moat near
-// glowing strokes so glyph edges stay razor sharp, and restores alpha = 1.0.
+// Integrates packed 2x2 alpha tiles vertically via 4-way quad-cooperative
+// textureGather(..., 3) (max 6 fetches/lane @ 2x with precomputed Gaussian
+// weights and zero classifyPixel calls in the outer blur), skips the moat on
+// rows with no nearby glowing strokes, applies a symmetric 8-tap inner bilinear
+// moat around glowing glyphs so letterforms stay razor sharp, and restores alpha = 1.0.
 //
 // Tuning:
 //   BLOOM_SCALE = 1.0  for 2x Retina / HiDPI displays (default)
@@ -22,8 +24,6 @@ const float TWO_PI = 6.28318530718;
 const vec3 BG0     = vec3(0.07843, 0.10196, 0.15686); // #141A28 editor background
 const vec3 BG1     = vec3(0.10588, 0.13725, 0.20784); // #1B2335 cursorline / active line
 const vec3 BG_DARK = vec3(0.06275, 0.08235, 0.12549); // #101520 statusline / dark panel
-const vec3 BG0_SQ  = BG0 * BG0;
-const vec3 BG1_SQ  = BG1 * BG1;
 
 // Tinted Blade Runner surfaces (excluded from glyph classification)
 const vec3 TINTED_SURFS[14] = vec3[14](
@@ -42,7 +42,6 @@ const vec3 TINTED_SURFS[14] = vec3[14](
     vec3(0.21569, 0.14118, 0.21569), // BG_DOC_WRT  #372437 LspReferenceWrite tint
     vec3(0.12941, 0.20784, 0.32549) // BG_MPAREN   #213553 MatchParen / active parameter tint
 );
-
 
 // Per-token bloom params: x=tol, y=gain/(2*pi*s^2), z=-0.5/s^2, w=moatK (folded at compile time)
 const vec4 TOK_PARM[16] = vec4[16](
@@ -83,24 +82,6 @@ const vec4 DS0[16] = vec4[16](
     vec4(0.921569, 0.054902, 0.282353, 1.072931),
     vec4(0.921569, -0.101961, 0.094118, 1.151354)
 );
-const vec4 DL0[16] = vec4[16](
-    vec4(0.193710, 0.810227, 0.615394, 0.932226),
-    vec4(0.035433, 0.521646, 0.340115, 2.570377),
-    vec4(0.009596, 0.604752, 0.640738, 1.288058),
-    vec4(0.104960, 0.393203, 0.975394, 0.895240),
-    vec4(0.986021, 0.943099, 0.330704, 0.507347),
-    vec4(0.993849, 0.654948, 0.259839, 0.673760),
-    vec4(0.879662, 0.465975, 0.038385, 1.007648),
-    vec4(0.993849, 0.269881, 0.158108, 0.921176),
-    vec4(0.843137, 0.064960, -0.018454, 1.397740),
-    vec4(0.993849, 0.253518, 0.409443, 0.819908),
-    vec4(0.993849, 0.274048, 0.473664, 0.776883),
-    vec4(0.993849, 0.093010, 0.135394, 0.985496),
-    vec4(0.894487, 0.009535, 0.105559, 1.232529),
-    vec4(0.993849, 0.143391, 0.259839, 0.929531),
-    vec4(0.993849, 0.014210, 0.168304, 0.983997),
-    vec4(0.993849, -0.010396, 0.038385, 1.010799)
-);
 const vec4 DS1[16] = vec4[16](
     vec4(0.341176, 0.768627, 0.592157, 0.945323),
     vec4(0.098039, 0.592157, 0.396078, 1.933714),
@@ -119,24 +100,6 @@ const vec4 DS1[16] = vec4[16](
     vec4(0.894118, 0.019608, 0.231373, 1.171833),
     vec4(0.894118, -0.137255, 0.043137, 1.219295)
 );
-const vec4 DL1[16] = vec4[16](
-    vec4(0.188651, 0.801784, 0.596801, 0.966540),
-    vec4(0.030373, 0.513203, 0.321522, 2.719785),
-    vec4(0.004537, 0.596309, 0.622145, 1.346493),
-    vec4(0.099900, 0.384760, 0.956801, 0.931542),
-    vec4(0.980961, 0.934656, 0.312111, 0.517256),
-    vec4(0.988789, 0.646505, 0.241246, 0.687818),
-    vec4(0.874602, 0.457532, 0.019792, 1.026003),
-    vec4(0.988789, 0.261438, 0.139516, 0.938511),
-    vec4(0.838078, 0.056517, -0.037047, 1.414546),
-    vec4(0.988789, 0.245075, 0.390850, 0.839963),
-    vec4(0.988789, 0.265606, 0.455071, 0.796597),
-    vec4(0.988789, 0.084567, 0.116801, 1.001505),
-    vec4(0.889427, 0.001092, 0.086967, 1.252121),
-    vec4(0.988789, 0.134948, 0.241246, 0.948664),
-    vec4(0.988789, 0.005767, 0.149712, 0.999850),
-    vec4(0.988789, -0.018839, 0.019792, 1.022024)
-);
 // END GENERATED PALETTE
 
 bool nearColor(vec3 a, vec3 b, float tol) {
@@ -144,150 +107,207 @@ bool nearColor(vec3 a, vec3 b, float tol) {
     return max(d.r, max(d.g, d.b)) < tol;
 }
 
-// Primary Blade Runner canvas check (locks shader strictly to Blade Runner theme)
 bool isBladeRunnerCanvas(vec3 c) {
     if (nearColor(c, BG0, 0.003)) return true;
     return nearColor(c, BG1, 0.003) || nearColor(c, BG_DARK, 0.003);
 }
 
-// Any flat Blade Runner surface tint (must never be misclassified as an antialiased glyph)
 bool isBladeRunnerBg(vec3 c) {
-    if (nearColor(c, BG0, 0.014)) return true;
-    if (nearColor(c, BG1, 0.014) || nearColor(c, BG_DARK, 0.014)) return true;
-    if (max(c.r, max(c.g, c.b)) > 0.38) return false;
+    if (nearColor(c, BG0, 0.012)) return true;
+    if (nearColor(c, BG1, 0.014)) return true;
+    if (nearColor(c, BG_DARK, 0.012)) return true;
+    if (max(c.r, max(c.g, c.b)) > 0.36) return false;
     for (int i = 0; i < 14; i++) {
         if (nearColor(c, TINTED_SURFS[i], 0.020)) return true;
     }
     return false;
 }
 
-// Fast division-free ray match along antialiased blend segment BG -> target (sRGB or gamma-2.0 linear)
-float matchRayFast(vec3 dCol, vec3 dColSq, vec4 ds, vec4 dl, float tol) {
+// Fast division-free ray match for bilinear moat samples (sRGB rays on BG0/BG1)
+float matchRayAlg(vec3 dCol, float dLen2, vec4 ds, float tol) {
+    float dps = dot(dCol, ds.xyz);
+    float ts = dps * ds.w;
+    if (ts <= 0.03 || ts >= 1.05) return 0.0;
+    float tc = min(ts, 1.0);
+    float vv = (ts <= 1.0) ? max(dLen2 - ts * dps, 0.0) : dot(dCol - ds.xyz, dCol - ds.xyz);
+    float dm = max(ts, 0.12);
     float tol2 = tol * tol;
-    float best2 = tol2;
-    float bestCov = 0.0;
-
-    float ts = dot(dCol, ds.xyz) * ds.w;
-    if (ts > 0.03 && ts < 1.05) {
-        float tc = clamp(ts, 0.0, 1.0);
-        vec3 v = dCol - tc * ds.xyz;
-        float dm = max(ts, 0.12);
-        float dm2 = dm * dm;
-        float vv = dot(v, v);
-        if (vv < best2 * dm2) {
-            best2 = vv / dm2;
-            bestCov = tc;
-            if (best2 <= tol2 * 0.3025) return bestCov;
-        }
-    }
-
-    float tl = dot(dColSq, dl.xyz) * dl.w;
-    if (tl > 0.02 && tl < 1.05) {
-        float tc = clamp(tl, 0.0, 1.0);
-        vec3 v = dColSq - tc * dl.xyz;
-        float dm = max(tl, 0.10);
-        float dm2 = dm * dm;
-        float vv = dot(v, v);
-        if (vv < best2 * dm2) {
-            best2 = vv / dm2;
-            bestCov = sqrt(tc);
-        }
-    }
-
-    if (best2 >= tol2) return 0.0;
-    return (1.0 - smoothstep(tol * 0.55, tol, sqrt(best2))) * bestCov;
+    float dm2 = dm * dm;
+    if (vv >= tol2 * dm2) return 0.0;
+    float d2 = vv / dm2;
+    if (d2 <= tol2 * 0.3025) return tc;
+    return (1.0 - smoothstep(tol * 0.55, tol, sqrt(d2))) * tc;
 }
 
-// Returns matching token index [0..15] or -1, writing stroke coverage [0..1] to outCov.
 int classifyPixel(vec3 col, out float outCov) {
     outCov = 0.0;
 
-    // Fast reject BG0, BG_DARK, white foreground (#E8EEF5), and neutral comments (#606870)
     vec3 d0 = col - BG0;
     float mx = max(d0.r, max(d0.g, d0.b));
     if (mx < 0.025) return -1;
     float mn = min(d0.r, min(d0.g, d0.b));
     if ((mx - mn) < 0.18 * mx) return -1;
 
-    // Fast reject BG1 and all 14 tinted surfaces (bright glyphs skip the loop via max > 0.38)
     if (nearColor(col, BG1, 0.014)) return -1;
-    if (max(col.r, max(col.g, col.b)) <= 0.38) {
+    if (max(col.r, max(col.g, col.b)) <= 0.36) {
         for (int i = 0; i < 14; i++) {
             if (nearColor(col, TINTED_SURFS[i], 0.020)) return -1;
         }
     }
 
-    // Hue-sector range narrowing into the sorted TOK_RGB array
     int k0, k1;
     if (d0.b > d0.r && d0.b > d0.g) {
-        k0 = 2; k1 = 4;   // C_CYN, C_BLUE
+        k0 = (d0.b > d0.g + 0.018 && d0.b > 0.08) ? 3 : 2;
+        k1 = 4;
     } else if (d0.g >= d0.r - 0.015) {
-        k0 = 0; k1 = 5;   // C_TEAL, C_GRN, C_CYN, C_BLUE, C_YELLOW
+        bool pureTeal = (d0.g > d0.r + 0.015 && d0.r < 0.65 * d0.g);
+        k0 = 0;
+        k1 = pureTeal ? 3 : 5;
     } else if (d0.g > d0.b + 0.01) {
-        k0 = 4; k1 = 9;   // C_YELLOW, C_GOLD, C_AMBER, C_CORAL, C_WARN
+        if (d0.r > 0.18 && d0.g > 0.56 * d0.r)      { k0 = 4; k1 = 7; }
+        else if (d0.r > 0.18 && d0.g < 0.50 * d0.r) { k0 = 7; k1 = 9; }
+        else                                         { k0 = 4; k1 = 9; }
     } else {
-        k0 = 7; k1 = 16;  // C_CORAL, C_WARN, C_PINK..C_ERR
+        k0 = (d0.g < d0.b - 0.010 && d0.r > 0.12) ? 9 : 7;
+        k1 = 16;
     }
 
-    vec3 colSq = col * col;
-    vec3 d0Sq = colSq - BG0_SQ;
-    vec3 d1 = col - BG1;
-    vec3 d1Sq = colSq - BG1_SQ;
-
+    float d0Len2 = dot(d0, d0);
     int bestIdx = -1;
     float bestCov = 0.0;
     for (int k = k0; k < k1; k++) {
-        float tol = TOK_PARM[k].x;
-        float m = matchRayFast(d0, d0Sq, DS0[k], DL0[k], tol);
-        // Check CursorLine (BG1) ray whenever BG0 isn't already a strong match
-        if (m < 0.40) {
-            m = max(m, matchRayFast(d1, d1Sq, DS1[k], DL1[k], tol));
-        }
+        float m = matchRayAlg(d0, d0Len2, DS0[k], TOK_PARM[k].x);
         if (m > bestCov) {
             bestCov = m;
             bestIdx = k;
-            if (m > 0.40) break;
+            if (m > 0.40) { outCov = bestCov; return bestIdx; }
+        }
+    }
+    vec3 d1 = col - BG1;
+    if (max(d1.r, max(d1.g, d1.b)) >= 0.020) {
+        float d1Len2 = dot(d1, d1);
+        for (int k = k0; k < k1; k++) {
+            float m = matchRayAlg(d1, d1Len2, DS1[k], TOK_PARM[k].x);
+            if (m > bestCov) {
+                bestCov = m;
+                bestIdx = k;
+                if (m > 0.40) break;
+            }
         }
     }
     outCov = bestCov;
     return bestIdx;
 }
 
-// Interleaved Gradient Noise (Jimenez 2014) for subtle 8-bit dark-tail dithering
 float ign(vec2 p) {
     return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
 }
 
-const float SIGMA_V = 11.10 * BLOOM_SCALE;
-const float V_INV2S = -1.0 / (2.0 * SIGMA_V * SIGMA_V);
-const float INV_PACK = 1.0 / 10.0;
+const float PACK_SCALE = 10.0;
+const float INV_PACK   = 1.0 / PACK_SCALE;
+const float SIGMA_V    = 11.10 * BLOOM_SCALE;
+const float V_INV2S    = -0.5 / (SIGMA_V * SIGMA_V);
+
+// Compile-time folded vertical Gaussian weights: 2 * INV_PACK * exp((2*m)^2 * V_INV2S)
+const float VW_TAB[19] = float[19](
+    2.0 * INV_PACK,
+    2.0 * INV_PACK * exp(   4.0 * V_INV2S),
+    2.0 * INV_PACK * exp(  16.0 * V_INV2S),
+    2.0 * INV_PACK * exp(  36.0 * V_INV2S),
+    2.0 * INV_PACK * exp(  64.0 * V_INV2S),
+    2.0 * INV_PACK * exp( 100.0 * V_INV2S),
+    2.0 * INV_PACK * exp( 144.0 * V_INV2S),
+    2.0 * INV_PACK * exp( 196.0 * V_INV2S),
+    2.0 * INV_PACK * exp( 256.0 * V_INV2S),
+    2.0 * INV_PACK * exp( 324.0 * V_INV2S),
+    2.0 * INV_PACK * exp( 400.0 * V_INV2S),
+    2.0 * INV_PACK * exp( 484.0 * V_INV2S),
+    2.0 * INV_PACK * exp( 576.0 * V_INV2S),
+    2.0 * INV_PACK * exp( 676.0 * V_INV2S),
+    2.0 * INV_PACK * exp( 784.0 * V_INV2S),
+    2.0 * INV_PACK * exp( 900.0 * V_INV2S),
+    2.0 * INV_PACK * exp(1024.0 * V_INV2S),
+    2.0 * INV_PACK * exp(1156.0 * V_INV2S),
+    2.0 * INV_PACK * exp(1296.0 * V_INV2S)
+);
 
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     vec2 uv = fragCoord / iResolution.xy;
     vec2 px = 1.0 / iResolution.xy;
-    vec4 base = texture(iChannel0, uv);
+    vec4 base = textureLod(iChannel0, uv, 0.0);
+    if (min(iResolution.x, iResolution.y) < 2.0) {
+        fragColor = base;
+        return;
+    }
 
-    // Strict Blade Runner theme-lock: leave non-Blade-Runner themes (including alpha) untouched
-    bool themeActive = isBladeRunnerCanvas(base.rgb)
-        || isBladeRunnerCanvas(texture(iChannel0, vec2(4.0, 4.0) * px).rgb)
-        || isBladeRunnerCanvas(texture(iChannel0, vec2(iResolution.x - 4.0, 4.0) * px).rgb)
-        || isBladeRunnerCanvas(texture(iChannel0, vec2(4.0, iResolution.y - 4.0) * px).rgb)
-        || isBladeRunnerCanvas(texture(iChannel0, vec2(iResolution.x - 4.0, iResolution.y - 4.0) * px).rgb)
-        || isBladeRunnerCanvas(texture(iChannel0, uv + vec2( 6.0,  6.0) * px).rgb)
-        || isBladeRunnerCanvas(texture(iChannel0, uv + vec2(-6.0,  6.0) * px).rgb)
-        || isBladeRunnerCanvas(texture(iChannel0, uv + vec2( 6.0, -6.0) * px).rgb)
-        || isBladeRunnerCanvas(texture(iChannel0, uv + vec2(-6.0, -6.0) * px).rgb);
+    vec2 maxOrg = max(floor((iResolution.xy - 2.0) * 0.5) * 2.0, vec2(0.0));
+    vec2 blockOrg = min(floor(fragCoord * 0.5) * 2.0, maxOrg);
+    vec2 blockCenter = blockOrg + vec2(1.0, 1.0);
+
+    // Detect fine quad derivatives & Y-derivative sign (uniform across all pixels)
+    ivec2 sub = ivec2(mod(floor(fragCoord), 2.0));
+    float dySign = dFdy(dFdx(float(sub.x * sub.y)));
+    bool fineQuad = (abs(dySign) > 0.5) && (abs(dFdy(blockOrg.y)) < 0.5);
+
+    // Strictly screen-uniform theme-lock check (zero local/blockCenter terms so
+    // non-uniform early returns can never leak raw base.a = 1.0 into Pass 2 or
+    // place dFdx/dFdy in non-uniform control flow)
+    bool themeActive = isBladeRunnerCanvas(textureLod(iChannel0, vec2(4.0, 4.0) * px, 0.0).rgb)
+        || isBladeRunnerCanvas(textureLod(iChannel0, vec2(iResolution.x - 4.0, 4.0) * px, 0.0).rgb)
+        || isBladeRunnerCanvas(textureLod(iChannel0, vec2(4.0, iResolution.y - 4.0) * px, 0.0).rgb)
+        || isBladeRunnerCanvas(textureLod(iChannel0, vec2(iResolution.x - 4.0, iResolution.y - 4.0) * px, 0.0).rgb)
+        || isBladeRunnerCanvas(textureLod(iChannel0, vec2(0.50, 0.50), 0.0).rgb)
+        || isBladeRunnerCanvas(textureLod(iChannel0, vec2(0.25, 0.25), 0.0).rgb)
+        || isBladeRunnerCanvas(textureLod(iChannel0, vec2(0.75, 0.25), 0.0).rgb)
+        || isBladeRunnerCanvas(textureLod(iChannel0, vec2(0.25, 0.75), 0.0).rgb)
+        || isBladeRunnerCanvas(textureLod(iChannel0, vec2(0.75, 0.75), 0.0).rgb);
     if (!themeActive) {
         fragColor = base;
         return;
     }
 
-    // Local surface check: allows seamless bloom over multi-line diff/selection/search blocks
-    bool onSurface = isBladeRunnerBg(base.rgb)
-        || isBladeRunnerBg(texture(iChannel0, uv + vec2( 6.0,  6.0) * px).rgb)
-        || isBladeRunnerBg(texture(iChannel0, uv + vec2(-6.0,  6.0) * px).rgb)
-        || isBladeRunnerBg(texture(iChannel0, uv + vec2( 6.0, -6.0) * px).rgb)
-        || isBladeRunnerBg(texture(iChannel0, uv + vec2(-6.0, -6.0) * px).rgb);
+    // 4-way quad-cooperative vertical Gaussian via textureGather(..., 3) (max 6 fetches/lane @ 2x!)
+    // textureGather at blockCenter returns: .w=(0,0)=rq, .z=(1,0)=gq, .x=(0,1)=bq, .y=(1,1)=wq
+    const int HALF_TAPS = (BLOOM_SCALE <= 0.55) ? 7 : ((BLOOM_SCALE <= 1.05) ? 11 : 17);
+    int q = sub.y * 2 + sub.x;
+    int lane = fineQuad ? q : sub.x;
+    int stride = fineQuad ? 4 : 2;
+
+    vec4 part = vec4(0.0);
+    float nearPart = 0.0;
+    float bxU = (blockOrg.x + 1.0) * px.x;
+
+    for (int m = -HALF_TAPS + lane; m <= HALF_TAPS; m += stride) {
+        float by = clamp(blockOrg.y + float(m) * 2.0, 0.0, maxOrg.y);
+        vec4 g = textureGather(iChannel0, vec2(bxU, (by + 1.0) * px.y), 3);
+        if (g.y > 0.0) {
+            float vw = VW_TAB[abs(m)];
+            vec4 sq = g * g;
+            part += vec4(sq.w, sq.z, sq.x, sq.y) * vw;
+            if (abs(m) <= 2) nearPart += g.y;
+        }
+    }
+
+    vec4 total = -dFdx((sub.x == 0) ? part : -part);
+    float nearTotal = -dFdx((sub.x == 0) ? nearPart : -nearPart);
+    if (fineQuad) {
+        total = (-dySign) * dFdy((sub.y == 0) ? total : -total);
+        nearTotal = (-dySign) * dFdy((sub.y == 0) ? nearTotal : -nearTotal);
+    }
+
+    vec3 colAccum = total.rgb;
+    float gainAccum = total.a;
+    if (gainAccum <= 0.0005) {
+        fragColor = vec4(base.rgb, 1.0);
+        return;
+    }
+
+    bool baseIsBg = isBladeRunnerBg(base.rgb);
+    bool onSurface = baseIsBg
+        || isBladeRunnerBg(textureLod(iChannel0, uv + vec2( 6.0,  6.0) * px, 0.0).rgb)
+        || isBladeRunnerBg(textureLod(iChannel0, uv + vec2(-6.0,  6.0) * px, 0.0).rgb)
+        || isBladeRunnerBg(textureLod(iChannel0, uv + vec2( 6.0, -6.0) * px, 0.0).rgb)
+        || isBladeRunnerBg(textureLod(iChannel0, uv + vec2(-6.0, -6.0) * px, 0.0).rgb);
     if (!onSurface) {
         fragColor = vec4(base.rgb, 1.0);
         return;
@@ -295,93 +315,78 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
 
     // Exact foreground core coverage at current pixel so crisp glyph cores never wash out
     float baseCore = 0.0;
-    if (!isBladeRunnerBg(base.rgb)) {
-        vec3 bgRef = (length(base.rgb - BG1) < length(base.rgb - BG0)) ? BG1 : BG0;
+    if (!baseIsBg) {
+        vec3 d1b = base.rgb - BG1;
+        vec3 d0b = base.rgb - BG0;
+        vec3 bgRef = (dot(d1b, d1b) < dot(d0b, d0b)) ? BG1 : BG0;
         vec3 baseDelta = max(base.rgb - bgRef, vec3(0.0));
         baseCore = clamp(max(baseDelta.r, max(baseDelta.g, baseDelta.b)) / 0.85, 0.0, 1.0);
-    }
-    if (baseCore >= 0.98) {
-        fragColor = vec4(base.rgb, 1.0);
-        return;
-    }
-
-    // Vertical Gaussian pass reading packed 2x2 alpha tiles from Pass 1 (zero classifyPixel calls!)
-    vec2 maxOrg = max(floor((iResolution.xy - 2.0) * 0.5) * 2.0, vec2(0.0));
-    vec2 blockOrg = min(floor(fragCoord * 0.5) * 2.0, maxOrg);
-
-    const int HALF_TAPS = (BLOOM_SCALE <= 0.55) ? 7 : ((BLOOM_SCALE <= 1.05) ? 12 : 18);
-    vec3 colAccum = vec3(0.0);
-    float gainAccum = 0.0;
-
-    for (int m = -HALF_TAPS; m <= HALF_TAPS; m++) {
-        float dy = float(m) * 2.0;
-        float by = clamp(blockOrg.y + dy, 0.0, maxOrg.y);
-        float wq = texture(iChannel0, vec2(blockOrg.x + 1.5, by + 1.5) * px).a;
-        if (wq > 0.0) {
-            float vw = 2.0 * INV_PACK * exp(dy * dy * V_INV2S);
-            float rq = texture(iChannel0, vec2(blockOrg.x + 0.5, by + 0.5) * px).a;
-            float gq = texture(iChannel0, vec2(blockOrg.x + 1.5, by + 0.5) * px).a;
-            float bq = texture(iChannel0, vec2(blockOrg.x + 0.5, by + 1.5) * px).a;
-            colAccum += vec3(rq * rq, gq * gq, bq * bq) * vw;
-            gainAccum += (wq * wq) * vw;
+        if (baseCore >= 0.98) {
+            fragColor = vec4(base.rgb, 1.0);
+            return;
         }
     }
 
-    if (gainAccum <= 0.0005) {
-        fragColor = vec4(base.rgb, 1.0);
-        return;
-    }
+    // Exact-coverage inner moat (skipped mathematically when no glowing stroke is within +/-4px vertically)
+    float moatSuppress = 1.0;
+    if (nearTotal > 0.0) {
+        const float MOAT_SIGMA = 1.90 * BLOOM_SCALE;
+        const float MOAT_INV2S = 1.0 / (2.0 * MOAT_SIGMA * MOAT_SIGMA);
+        float moatSum = 0.0, moatNorm = 0.0, moatKAcc = 0.0;
 
-    // Symmetric 13-tap exact-coverage circular inner moat (covers all 29 pixels in r <= 3 @ 2x)
-    const float MOAT_SIGMA = 1.90 * BLOOM_SCALE;
-    const float MOAT_INV2S = 1.0 / (2.0 * MOAT_SIGMA * MOAT_SIGMA);
-    float moatSum = 0.0, moatNorm = 0.0, moatKAcc = 0.0;
-
-    if (BLOOM_SCALE <= 0.55) {
-        for (int my = -2; my <= 2; my++) {
-            for (int mx = -2; mx <= 2; mx++) {
-                float r2 = float(mx * mx + my * my);
-                if (r2 > 4.5) continue;
-                float mw = exp(-r2 * MOAT_INV2S);
-                moatNorm += mw;
-                vec3 s = texture(iChannel0, uv + vec2(float(mx), float(my)) * px).rgb;
+        if (BLOOM_SCALE <= 0.55) {
+            for (int my = -2; my <= 2; my++) {
+                for (int mx = -2; mx <= 2; mx++) {
+                    float r2 = float(mx * mx + my * my);
+                    if (r2 > 4.5) continue;
+                    float mw = exp(-r2 * MOAT_INV2S);
+                    moatNorm += mw;
+                    vec3 s = (mx == 0 && my == 0) ? base.rgb : textureLod(iChannel0, uv + vec2(float(mx), float(my)) * px, 0.0).rgb;
+                    float cov;
+                    int idx = classifyPixel(s, cov);
+                    if (idx >= 0 && cov > 0.001) {
+                        float wc = cov * mw;
+                        moatSum += wc;
+                        moatKAcc += wc * TOK_PARM[idx].w;
+                    }
+                }
+            }
+        } else {
+            // Symmetric 8-tap bilinear moat + cached center covers all 25 pixels of [-2,+2]x[-2,+2]
+            const float MW1 = 2.0 * exp(-2.25 * MOAT_INV2S);
+            const float MW2 = 4.0 * exp(-4.50 * MOAT_INV2S);
+            moatNorm = 1.0 + 4.0 * (MW1 + MW2);
+            if (!baseIsBg) {
+                float cov;
+                int idx = classifyPixel(base.rgb, cov);
+                if (idx >= 0 && cov > 0.001) {
+                    moatSum += cov;
+                    moatKAcc += cov * TOK_PARM[idx].w;
+                }
+            }
+            const vec3 MOAT_8[8] = vec3[8](
+                vec3(-1.5,  0.0, MW1), vec3( 1.5,  0.0, MW1),
+                vec3( 0.0, -1.5, MW1), vec3( 0.0,  1.5, MW1),
+                vec3(-1.5, -1.5, MW2), vec3( 1.5, -1.5, MW2),
+                vec3(-1.5,  1.5, MW2), vec3( 1.5,  1.5, MW2)
+            );
+            for (int i = 0; i < 8; i++) {
+                vec3 mt = MOAT_8[i];
+                vec3 s = textureLod(iChannel0, uv + mt.xy * px, 0.0).rgb;
                 float cov;
                 int idx = classifyPixel(s, cov);
                 if (idx >= 0 && cov > 0.001) {
-                    float wc = cov * mw;
+                    float wc = cov * mt.z;
                     moatSum += wc;
                     moatKAcc += wc * TOK_PARM[idx].w;
                 }
             }
         }
-    } else {
-        const vec4 MOAT_TAPS[13] = vec4[13](
-            vec4( 0.0,  0.0, 1.0, 0.00),
-            vec4(-1.5,  0.0, 2.0, 2.25), vec4( 1.5,  0.0, 2.0, 2.25),
-            vec4( 0.0, -1.5, 2.0, 2.25), vec4( 0.0,  1.5, 2.0, 2.25),
-            vec4(-1.5, -1.5, 4.0, 4.50), vec4( 1.5, -1.5, 4.0, 4.50),
-            vec4(-1.5,  1.5, 4.0, 4.50), vec4( 1.5,  1.5, 4.0, 4.50),
-            vec4(-3.0,  0.0, 1.0, 9.00), vec4( 3.0,  0.0, 1.0, 9.00),
-            vec4( 0.0, -3.0, 1.0, 9.00), vec4( 0.0,  3.0, 1.0, 9.00)
-        );
-        for (int i = 0; i < 13; i++) {
-            vec4 mt = MOAT_TAPS[i];
-            float mw = mt.z * exp(-mt.w * MOAT_INV2S);
-            moatNorm += mw;
-            vec3 s = texture(iChannel0, uv + mt.xy * px).rgb;
-            float cov;
-            int idx = classifyPixel(s, cov);
-            if (idx >= 0 && cov > 0.001) {
-                float wc = cov * mw;
-                moatSum += wc;
-                moatKAcc += wc * TOK_PARM[idx].w;
-            }
-        }
-    }
 
-    float moatDensity = moatSum / moatNorm;
-    float avgMoatK = (moatSum > 0.001) ? (moatKAcc / moatSum) : 1.75;
-    float moatSuppress = 1.0 - clamp(moatDensity * avgMoatK, 0.0, 0.90);
+        float moatDensity = moatSum / moatNorm;
+        float avgMoatK = (moatSum > 0.001) ? (moatKAcc / moatSum) : 1.75;
+        moatSuppress = 1.0 - clamp(moatDensity * avgMoatK, 0.0, 0.90);
+    }
 
     vec3 haloColor = colAccum / max(gainAccum, 1e-5);
     float haloAlpha = clamp(gainAccum * moatSuppress, 0.0, 0.36);

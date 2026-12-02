@@ -65,7 +65,8 @@ theme = blade-runner
 
 # Optional: enable neon syntax bloom (macOS & Linux)
 # Remove or comment out these lines to return to the crisp palette
-custom-shader = shaders/blade-runner-bloom.glsl
+custom-shader = shaders/blade-runner-bloom-h.glsl
+custom-shader = shaders/blade-runner-bloom-v.glsl
 custom-shader-animation = false
 
 # macOS only:

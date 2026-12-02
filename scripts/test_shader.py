@@ -90,7 +90,7 @@ int main(int argc, char **argv) {
 
 #ifdef __APPLE__
     CGLPixelFormatAttribute attrs[] = {
-        kCGLPFAOpenGLProfile, (CGLPixelFormatAttribute)kCGLOGLPVersion_3_2_Core,
+        kCGLPFAOpenGLProfile, (CGLPixelFormatAttribute)kCGLOGLPVersion_GL4_Core,
         kCGLPFAColorSize, 24, kCGLPFAAlphaSize, 8, (CGLPixelFormatAttribute)0
     };
     CGLPixelFormatObj pix; GLint npix;
@@ -125,8 +125,8 @@ int main(int argc, char **argv) {
         fprintf(stderr, "eglChooseConfig failed\n"); return 4;
     }
     EGLint ctx_attrs[] = {
-        EGL_CONTEXT_MAJOR_VERSION, 3,
-        EGL_CONTEXT_MINOR_VERSION, 3,
+        EGL_CONTEXT_MAJOR_VERSION, 4,
+        EGL_CONTEXT_MINOR_VERSION, 1,
         EGL_CONTEXT_OPENGL_PROFILE_MASK, EGL_CONTEXT_OPENGL_CORE_PROFILE_BIT,
         EGL_NONE
     };
@@ -144,7 +144,7 @@ int main(int argc, char **argv) {
 #endif
 
     const char *vs_src =
-        "#version 330 core\n"
+        "#version 410 core\n"
         "const vec2 P[3] = vec2[3](vec2(-1.0,-1.0), vec2(3.0,-1.0), vec2(-1.0,3.0));\n"
         "void main() { gl_Position = vec4(P[gl_VertexID], 0.0, 1.0); }\n";
     char *fs_src = read_all(frag_path);
@@ -341,7 +341,7 @@ def hex_to_u8(h):
 def blend_srgb(bg, fg, t):
     return tuple(int(round(bg[i] * (1.0 - t) + fg[i] * t)) for i in range(3))
 
-def wrap_glsl(shader_src, version="330 core", bloom_scale=None):
+def wrap_glsl(shader_src, version="410 core", bloom_scale=None):
     body = shader_src
     if bloom_scale is not None:
         body = re.sub(r"#define\s+BLOOM_SCALE\s+[0-9.]+", f"#define BLOOM_SCALE {bloom_scale}", body, count=1)
@@ -396,7 +396,8 @@ def check_static_lints(shader_h, shader_v, readme_src):
 
         # Every generated const must be referenced outside its own declaration
         decls = re.findall(r"const\s+\w+\s+(\w+)\s*(?:\[\d+\])?\s*=", gen_block)
-        assert len(decls) >= 10, f"Expected >= 10 generated consts in {label}, got {len(decls)}"
+        min_decls = 12 if label.endswith("-h.glsl") else 7
+        assert len(decls) >= min_decls, f"Expected >= {min_decls} generated consts in {label}, got {len(decls)}"
         for name in decls:
             uses_in_rest = len(re.findall(rf"\b{name}\b", rest))
             uses_in_gen = len(re.findall(rf"\b{name}\b", gen_block)) - 1
@@ -405,6 +406,7 @@ def check_static_lints(shader_h, shader_v, readme_src):
         # Zero pow() calls in production shaders (keeps ALU fast and avoids register spilling)
         code_no_comments = re.sub(r"//.*", "", src)
         assert "pow(" not in code_no_comments, f"Unexpected pow() call in {label}"
+        assert "dFdxFine(" not in code_no_comments and "dFdyFine(" not in code_no_comments, f"GLSL 450-only fine derivative in {label}"
 
     # Verify README documents both chained passes + custom-shader-animation = false
     assert "blade-runner-bloom-h.glsl" in readme_src, "README.md missing blade-runner-bloom-h.glsl"
@@ -552,6 +554,20 @@ def main():
             d = max_abs_diff(buf, out)
             assert d <= 2, f"Surface {name} leaked bloom at edge (max diff {d}/255)"
 
+        # Covered-corners test: all 4 viewport corners covered by tinted UI (BG_SELECT / BG_DIFF_ADD),
+        # with BG0 only in the middle (verifies screen-uniform themeActive leaves zero alpha=1.0 fog band)
+        buf_cov = make_canvas(80, 80, hex_to_u8("#16335B"))  # BG_SELECT across all 4 corners
+        fill_rect(buf_cov, 80, 80, 16, 20, 64, 60, bg0)      # BG0 editor interior
+        fill_rect(buf_cov, 80, 80, 16, 20, 64, 38, hex_to_u8("#16313A"))  # 18px BG_DIFF_ADD band
+        out_cov = run_2pass(runner, td, frag_h_2x, frag_v_2x, buf_cov, 80, 80, "covered_corners")
+        d_cov = max_abs_diff(buf_cov, out_cov)
+        assert d_cov <= 2, f"Covered-corners tinted band leaked fog halo (max diff {d_cov}/255)"
+
+        # Degenerate < 2px viewport guard (transient resize/split)
+        buf_1px = make_canvas(1, 32, bg0)
+        out_1px = run_2pass(runner, td, frag_h_2x, frag_v_2x, buf_1px, 1, 32, "deg_1x32")
+        assert max_abs_diff(buf_1px, out_1px, check_alpha=True) == 0, "1x32 viewport altered!"
+
         non_glow = [
             ("fg", "#E8EEF5"), ("comment", "#606870"), ("string", "#FCEEA8"),
             ("property", "#AEE6FC"), ("link_text", "#FF6090"), ("link_uri", "#20C8B0"),
@@ -632,6 +648,45 @@ def main():
             err = max_abs_diff(o_new, o_ref)
             print(f"    1x {cname:16s}: max local error = {err}/255")
             assert err <= 3, f"1x {cname} max error {err}/255 exceeds 3/255"
+
+        # Verify coarse-derivative GPU fallback (dySign = 0.0 -> 2-way dFdx reduction)
+        coarse_h = wrap_glsl(shader_h.replace("dFdy(dFdx(float(sub.x * sub.y)))", "0.0"), bloom_scale="1.0")
+        coarse_v = wrap_glsl(shader_v.replace("dFdy(dFdx(float(sub.x * sub.y)))", "0.0"), bloom_scale="1.0")
+        buf_c = make_canvas(80, 80, bg0)
+        fill_rect(buf_c, 80, 80, 39, 31, 41, 49, hex_to_u8("#72E7CC"))
+        out_c = run_2pass(runner, td, coarse_h, coarse_v, buf_c, 80, 80, "coarse_2x")
+        ref_c = run_shader(runner, td, ref_2x, buf_c, 80, 80, "coarse_2x_ref")
+        err_c = max_abs_diff(out_c, ref_c)
+        print(f"    2x coarse_fallback : max local error = {err_c}/255")
+        assert err_c <= 4, f"2x coarse fallback error too large ({err_c}/255 > 4/255)"
+
+        # Verify true Y-flipped fragCoord path (Metal/SPIRV-Cross) on BOTH even (80x80) and odd (79x79) heights
+        # Note: flipping mainImage's fragCoord.y inverts dFdy AND on odd heights makes hardware 2x2 quads
+        # straddle two blockOrg.y tiles, testing the abs(dFdy(blockOrg.y)) < 0.5 guard directly.
+        def wrap_yflip(src):
+            return wrap_glsl(src, bloom_scale="1.0").replace(
+                "mainImage(_fragColor, gl_FragCoord.xy);",
+                "mainImage(_fragColor, vec2(gl_FragCoord.x, iResolution.y - gl_FragCoord.y));"
+            )
+        flip_h = wrap_yflip(shader_h)
+        flip_v = wrap_yflip(shader_v)
+        def flip_rows(buf, W, H):
+            out = bytearray(len(buf))
+            stride = W * 4
+            for y in range(H):
+                out[y * stride:(y + 1) * stride] = buf[(H - 1 - y) * stride:(H - y) * stride]
+            return out
+        # True Y-flipped pipeline: shader runs with inverted fragCoord.y relative to hw 2x2 quads,
+        # while Pass 1 FBO rows map to matching texture V rows (flip_rows aligns GL FBO to flipped uv.y).
+        for tag_yf, dim, rect in [("yflip_80x80", 80, (39, 31, 41, 49)), ("yflip_odd_79x79", 79, (39, 31, 41, 48))]:
+            buf_yf = make_canvas(dim, dim, bg0)
+            fill_rect(buf_yf, dim, dim, *rect, hex_to_u8("#72E7CC"))
+            mid_yf = run_shader(runner, td, flip_h, buf_yf, dim, dim, f"{tag_yf}_h")
+            out_yf = flip_rows(run_shader(runner, td, flip_v, flip_rows(mid_yf, dim, dim), dim, dim, f"{tag_yf}_v"), dim, dim)
+            ref_yf = run_shader(runner, td, ref_2x, buf_yf, dim, dim, f"{tag_yf}_ref")
+            err_yf = max_abs_diff(out_yf, ref_yf)
+            print(f"    2x {tag_yf:15s} : max local error = {err_yf}/255")
+            assert err_yf <= 4, f"2x {tag_yf} error too large ({err_yf}/255 > 4/255)"
 
     print("ALL 2-PASS SHADER VERIFICATION CHECKS PASSED.")
 

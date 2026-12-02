@@ -331,6 +331,17 @@ local function build_bloom_shader()
   end
   lines[#lines + 1] = ");"
   lines[#lines + 1] = ""
+  lines[#lines + 1] = "// Precomputed horizontal pass weight: 2 * gain/(2*pi*s^2) * (s / SIGMA_V), folded at compile time"
+  lines[#lines + 1] = string.format("const float TOK_HGAIN[%d] = float[%d](", #glowing_tokens, #glowing_tokens)
+  for i, item in ipairs(glowing_tokens) do
+    local comma = (i < #glowing_tokens) and "," or ""
+    lines[#lines + 1] = string.format(
+      "    2.0 * (%.2f / (TWO_PI * (%.2f * BLOOM_SCALE) * (%.2f * BLOOM_SCALE))) * (%.2f / 11.10)%s // %s",
+      item[4], item[5], item[5], item[5], comma, item[1]
+    )
+  end
+  lines[#lines + 1] = ");"
+  lines[#lines + 1] = ""
   lines[#lines + 1] = "// Precomputed ray vectors (tgt - bg) and inverse squared length (zero runtime divisions)"
   local ray_specs = {
     { "DS0", palette.bg, false },
@@ -348,20 +359,37 @@ local function build_bloom_shader()
   end
 
   local lines_v = {}
-  local skip_tok_rgb = false
+  local skip_array = false
   for _, l in ipairs(lines) do
-    if l:find("^// Glowing Blade Runner tokens") or l:find("^// %[0%.%.2%] Teal") then
-      -- keep comment only in -h where TOK_RGB lives
-    elseif l:find("^const vec3 TOK_RGB%[") then
-      skip_tok_rgb = true
-    elseif skip_tok_rgb then
+    if l:find("^// Glowing Blade Runner tokens")
+      or l:find("^// %[0%.%.2%] Teal")
+      or l:find("^// Precomputed horizontal pass weight")
+      or l:find("^const vec3 BG0_SQ")
+      or l:find("^const vec3 BG1_SQ")
+    then
+      -- keep only in -h (Pass 2 moat uses sRGB-bilinear rays only)
+    elseif l:find("^const vec3 TOK_RGB%[")
+      or l:find("^const float TOK_HGAIN%[")
+      or l:find("^const vec4 DL0%[")
+      or l:find("^const vec4 DL1%[")
+    then
+      skip_array = true
+    elseif skip_array then
       if l == ");" then
-        skip_tok_rgb = false
+        skip_array = false
       end
     else
       lines_v[#lines_v + 1] = l
     end
   end
+  -- Collapse any consecutive blank lines created by omitting -h-only tables
+  local cleaned_v = {}
+  for _, l in ipairs(lines_v) do
+    if not (l == "" and cleaned_v[#cleaned_v] == "") then
+      cleaned_v[#cleaned_v + 1] = l
+    end
+  end
+  lines_v = cleaned_v
 
   local block_h = table.concat(lines, "\n")
   local block_v = table.concat(lines_v, "\n")
