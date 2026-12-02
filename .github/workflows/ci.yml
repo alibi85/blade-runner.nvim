@@ -107,7 +107,9 @@ jobs:
           vim.cmd("helptags doc")
           assert(vim.v.errmsg == "", "helptags errmsg: " .. vim.v.errmsg)
           LUA
-          nvim --headless -u NONE             --cmd "set rtp^=$PWD | set rtp+=$PWD/after"             -c "luafile $TMPLUA" -c "qa!"
+          nvim --headless -u NONE \
+            --cmd "set rtp^=$PWD | set rtp+=$PWD/after" \
+            -l "$TMPLUA"
 
       - name: Smoke test Vim 9 native package
         run: |
