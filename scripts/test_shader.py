@@ -344,6 +344,18 @@ def hex_to_u8(h):
 def blend_srgb(bg, fg, t):
     return tuple(int(round(bg[i] * (1.0 - t) + fg[i] * t)) for i in range(3))
 
+def _s2l(c):
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+def _l2s(c):
+    return c * 12.92 if c <= 0.0031308 else 1.055 * (c ** (1.0 / 2.4)) - 0.055
+
+def blend_linear(bg, fg, t):
+    return tuple(
+        int(round(max(0.0, min(1.0, _l2s(_s2l(bg[i] / 255.0) * (1.0 - t) + _s2l(fg[i] / 255.0) * t))) * 255.0))
+        for i in range(3)
+    )
+
 def wrap_glsl(shader_src, version="410 core", bloom_scale=None):
     body = shader_src
     if bloom_scale is not None:
@@ -489,6 +501,19 @@ def max_abs_diff(a, b, check_alpha=False):
             mx = d
     return mx
 
+def max_halo_diff(a, b, W, H, mask_rect):
+    x0, y0, x1, y1 = mask_rect
+    mx = 0
+    for y in range(H):
+        for x in range(W):
+            if x0 <= x < x1 and y0 <= y < y1:
+                continue
+            i = (y * W + x) * 4
+            d = max(abs(a[i] - b[i]), abs(a[i+1] - b[i+1]), abs(a[i+2] - b[i+2]))
+            if d > mx:
+                mx = d
+    return mx
+
 def peak_halo_delta(out_buf, W, H, bg_rgb, mask_rect):
     x0, y0, x1, y1 = mask_rect
     mx = 0
@@ -515,7 +540,7 @@ def main():
 
     # Build dense 615-tap reference shader using palette from -h + isBladeRunnerBg from -v
     gen_block_h = shader_h[:shader_h.index("bool nearColor")]
-    bg_helpers = shader_v[shader_v.index("bool nearColor"):shader_v.index("// Fast division-free ray match")]
+    bg_helpers = shader_v[shader_v.index("bool nearColor"):shader_v.index("float matchRayAlg")]
     ref_shader_src = gen_block_h + bg_helpers + DENSE_REF_BODY
 
     with tempfile.TemporaryDirectory() as td:
@@ -692,9 +717,10 @@ def main():
             print(f"    2x {tag_yf:15s} : max local error = {err_yf}/255")
             assert err_yf <= 4, f"2x {tag_yf} error too large ({err_yf}/255 > 4/255)"
 
-        # [7/7] Linux Ghostty linear-blending pipeline (GL_SRGB8_ALPHA8 + GL_FRAMEBUFFER_SRGB)
+        # [7/7] Linux/macOS linear-blending pipeline (GL_SRGB8_ALPHA8 + GL_FRAMEBUFFER_SRGB)
         print("[7/7] Verifying linear-blending sRGB FBO pipeline (Ghostty Linux default)...")
-        for hx in ("#000000", "#1E1E2E", "#282A36", "#020305", "#4F596E", "#4F5A6E", "#475163"):
+        # Include 1-LSB dark navy neighbors (#151B28..#1C2335) and closest linearized collisions (#475163, #4F5A6E)
+        for hx in ("#000000", "#1E1E2E", "#282A36", "#020305", "#151B28", "#131928", "#111620", "#0F1420", "#1A2335", "#1C2335", "#4F596E", "#4F5A6E", "#475163"):
             buf_u = make_canvas(80, 80, hex_to_u8(hx))
             fill_rect(buf_u, 80, 80, 36, 28, 44, 52, hex_to_u8("#72E7CC"))
             out_u = run_2pass(runner, td, frag_h_2x, frag_v_2x, buf_u, 80, 80, f"srgb_unrel_{hx[1:]}", srgb=True)
@@ -717,22 +743,62 @@ def main():
                 limit = 1 if (name == "link_uri" and bg_name == "BG1") else 0
                 assert d_ng <= limit, f"sRGB-FBO non-glow {name} on {bg_name} leaked bloom ({d_ng}/255)"
 
+        # Sweep all 16 tokens on BG0 & BG1: t=1.0 exact parity + t=0.50 linear-blended AA parity vs sRGB-blended AA
         for name, rgb in glowing_tokens:
             min_peak = 3 if name == "C_BLUE" else 10
             for t in (1.0, 0.50):
-                b0 = make_canvas(80, 80, bg0)
-                fill_rect(b0, 80, 80, 38, 30, 42, 48, blend_srgb(bg0, rgb, t))
-                o0 = run_2pass(runner, td, frag_h_2x, frag_v_2x, b0, 80, 80, f"srgb_tok_{name}_bg0_{t}", srgb=True)
-                p0 = peak_halo_delta(o0, 80, 80, bg0, (38, 30, 42, 48))
+                b0_lin = make_canvas(80, 80, bg0)
+                fill_rect(b0_lin, 80, 80, 38, 30, 42, 48, blend_linear(bg0, rgb, t))
+                o0_lin = run_2pass(runner, td, frag_h_2x, frag_v_2x, b0_lin, 80, 80, f"srgb_tok_{name}_bg0_{t}", srgb=True)
+                p0 = peak_halo_delta(o0_lin, 80, 80, bg0, (38, 30, 42, 48))
 
-                b1 = make_canvas(80, 80, bg1)
-                fill_rect(b1, 80, 80, 38, 30, 42, 48, blend_srgb(bg1, rgb, t))
-                o1 = run_2pass(runner, td, frag_h_2x, frag_v_2x, b1, 80, 80, f"srgb_tok_{name}_bg1_{t}", srgb=True)
-                p1 = peak_halo_delta(o1, 80, 80, bg1, (38, 30, 42, 48))
+                b0_srgb = make_canvas(80, 80, bg0)
+                fill_rect(b0_srgb, 80, 80, 38, 30, 42, 48, blend_srgb(bg0, rgb, t))
+                o0_srgb = run_2pass(runner, td, frag_h_2x, frag_v_2x, b0_srgb, 80, 80, f"nat_tok_{name}_bg0_{t}", srgb=False)
+                hd0 = max_halo_diff(o0_lin, o0_srgb, 80, 80, (38, 30, 42, 48))
 
-                req = min_peak if t == 1.0 else max(2, min_peak // 3)
+                b1_lin = make_canvas(80, 80, bg1)
+                fill_rect(b1_lin, 80, 80, 38, 30, 42, 48, blend_linear(bg1, rgb, t))
+                o1_lin = run_2pass(runner, td, frag_h_2x, frag_v_2x, b1_lin, 80, 80, f"srgb_tok_{name}_bg1_{t}", srgb=True)
+                p1 = peak_halo_delta(o1_lin, 80, 80, bg1, (38, 30, 42, 48))
+
+                b1_srgb = make_canvas(80, 80, bg1)
+                fill_rect(b1_srgb, 80, 80, 38, 30, 42, 48, blend_srgb(bg1, rgb, t))
+                o1_srgb = run_2pass(runner, td, frag_h_2x, frag_v_2x, b1_srgb, 80, 80, f"nat_tok_{name}_bg1_{t}", srgb=False)
+                hd1 = max_halo_diff(o1_lin, o1_srgb, 80, 80, (38, 30, 42, 48))
+
+                req = min_peak if t == 1.0 else max(2, min_peak // 2)
+                hlim = 2 if t == 1.0 else 3
                 assert p0 >= req, f"sRGB-FBO {name} on BG0 t={t} peak halo too weak ({p0} < {req})"
                 assert p1 >= req, f"sRGB-FBO {name} on BG1 t={t} peak halo too weak ({p1} < {req})"
+                assert hd0 <= hlim, f"sRGB-FBO {name} on BG0 t={t} diverged from native sRGB ({hd0}/255 > {hlim}/255)"
+                assert hd1 <= hlim, f"sRGB-FBO {name} on BG1 t={t} diverged from native sRGB ({hd1}/255 > {hlim}/255)"
+
+        # Narrow-gap glyph interior ('H' & 1px parallel stems) across warm/saturated tokens (guards Pass 2 moat)
+        tok_map = dict(glowing_tokens)
+        for tname in ("C_TEAL", "C_YELLOW", "C_GOLD", "C_CORAL", "C_WARN", "C_PINK", "C_RED", "C_BRTRED", "C_ERR"):
+            rgb = tok_map[tname]
+            buf_h = make_canvas(80, 80, bg0)
+            fill_rect(buf_h, 80, 80, 36, 31, 38, 49, rgb)
+            fill_rect(buf_h, 80, 80, 42, 31, 44, 49, rgb)
+            fill_rect(buf_h, 80, 80, 38, 39, 42, 41, rgb)
+            o_hl = run_2pass(runner, td, frag_h_2x, frag_v_2x, buf_h, 80, 80, f"srgb_H_{tname}", srgb=True)
+            o_hs = run_2pass(runner, td, frag_h_2x, frag_v_2x, buf_h, 80, 80, f"nat_H_{tname}", srgb=False)
+            o_hr = run_shader(runner, td, ref_2x, buf_h, 80, 80, f"ref_H_{tname}")
+            d_ls = max_abs_diff(o_hl, o_hs)
+            d_lr = max_abs_diff(o_hl, o_hr)
+            d_sr = max_abs_diff(o_hs, o_hr)
+            assert d_ls <= 2, f"sRGB-FBO H-glyph {tname} diverged from native sRGB ({d_ls}/255 > 2/255)"
+            assert d_lr <= d_sr + 1, f"sRGB-FBO H-glyph {tname} worse than native vs ref ({d_lr} > {d_sr}+1)"
+
+            buf_p = make_canvas(80, 80, bg0)
+            fill_rect(buf_p, 80, 80, 38, 31, 39, 49, rgb)
+            fill_rect(buf_p, 80, 80, 41, 31, 42, 49, rgb)
+            o_pl = run_2pass(runner, td, frag_h_2x, frag_v_2x, buf_p, 80, 80, f"srgb_stems_{tname}", srgb=True)
+            o_ps = run_2pass(runner, td, frag_h_2x, frag_v_2x, buf_p, 80, 80, f"nat_stems_{tname}", srgb=False)
+            d_pls = max_abs_diff(o_pl, o_ps)
+            assert d_pls <= 2, f"sRGB-FBO 1px-gap stems {tname} diverged from native sRGB ({d_pls}/255 > 2/255)"
+        print("    sRGB-FBO H-glyph & 1px-gap moat parity (9 tokens): all <= 2/255 vs native")
 
         for cname, rect, rgb in cases_2x:
             W = H = 79 if "odd" in cname else 80
@@ -743,7 +809,28 @@ def main():
             o_ref = run_shader(runner, td, ref_2x, buf_l, W, H, f"srgb_ref_{cname}")
             err_l = max_abs_diff(o_lin, o_ref)
             print(f"    sRGB-FBO 2x {cname:16s}: max local error = {err_l}/255")
-            assert err_l <= 5, f"sRGB-FBO 2x {cname} max error {err_l}/255 exceeds 5/255"
+            assert err_l <= 4, f"sRGB-FBO 2x {cname} max error {err_l}/255 exceeds 4/255"
+
+        # Fractional BLOOM_SCALE = 0.75 & y-flipped viewport under srgb=True
+        frag_h_075 = wrap_glsl(shader_h, bloom_scale="0.75")
+        frag_v_075 = wrap_glsl(shader_v, bloom_scale="0.75")
+        ref_075 = wrap_glsl(ref_shader_src, bloom_scale="0.75")
+        buf_075 = make_canvas(80, 80, bg0)
+        fill_rect(buf_075, 80, 80, 39, 31, 41, 49, hex_to_u8("#72E7CC"))
+        o_075 = run_2pass(runner, td, frag_h_075, frag_v_075, buf_075, 80, 80, "srgb_075", srgb=True)
+        r_075 = run_shader(runner, td, ref_075, buf_075, 80, 80, "srgb_075_ref")
+        err_075 = max_abs_diff(o_075, r_075)
+        print(f"    sRGB-FBO 0.75x bar_teal     : max local error = {err_075}/255")
+        assert err_075 <= 4, f"sRGB-FBO 0.75x error too large ({err_075}/255 > 4/255)"
+
+        buf_syf = make_canvas(79, 79, bg0)
+        fill_rect(buf_syf, 79, 79, 39, 31, 41, 48, hex_to_u8("#72E7CC"))
+        mid_syf = run_shader(runner, td, flip_h, buf_syf, 79, 79, "srgb_yflip_79_h", srgb=True)
+        o_syf = flip_rows(run_shader(runner, td, flip_v, flip_rows(mid_syf, 79, 79), 79, 79, "srgb_yflip_79_v", srgb=True), 79, 79)
+        r_syf = run_shader(runner, td, ref_2x, buf_syf, 79, 79, "srgb_yflip_79_ref")
+        err_syf = max_abs_diff(o_syf, r_syf)
+        print(f"    sRGB-FBO 2x yflip_odd_79x79 : max local error = {err_syf}/255")
+        assert err_syf <= 4, f"sRGB-FBO yflip_odd_79x79 error too large ({err_syf}/255 > 4/255)"
 
         for cname, rect, rgb in [("bar_teal_1x9", (24, 20, 25, 29), hex_to_u8("#72E7CC")), ("dot_teal_1x1", (24, 24, 25, 25), hex_to_u8("#72E7CC"))]:
             buf_l1 = make_canvas(50, 50, bg0)
@@ -754,16 +841,19 @@ def main():
             print(f"    sRGB-FBO 1x {cname:16s}: max local error = {err_l1}/255")
             assert err_l1 <= 4, f"sRGB-FBO 1x {cname} max error {err_l1}/255 exceeds 4/255"
 
-        # Anchor-collision test: #4F596E linearizes to sRGB BG0; ensure 8 anchors of #4F596E + 1 BG0 still picks linear
-        buf_col = make_canvas(80, 80, bg0)
-        slate = hex_to_u8("#4F596E")
-        for ax, ay in [(4, 4), (75, 4), (4, 75), (75, 75), (20, 20), (60, 20), (20, 60), (60, 60)]:
-            fill_rect(buf_col, 80, 80, ax - 2, ay - 2, ax + 3, ay + 3, slate)
-        fill_rect(buf_col, 80, 80, 39, 31, 41, 49, hex_to_u8("#72E7CC"))
-        o_col = run_2pass(runner, td, frag_h_2x, frag_v_2x, buf_col, 80, 80, "srgb_anchor_collision", srgb=True)
-        p_col = peak_halo_delta(o_col, 80, 80, bg0, (39, 31, 41, 49))
-        print(f"    sRGB-FBO anchor-collision (#4F596E): peak halo = +{p_col}/255")
-        assert p_col >= 15, f"sRGB-FBO anchor-collision broke linear detection (peak={p_col})"
+        # Anchor-collision tests: 8 anchors covered by closest linear->sRGB collisions (#475163, #4F5A6E)
+        # with only a4=(40,40) left as BG0; bar placed at x=30..34 so (40,40) stays unobstructed.
+        for col_hex in ("#475163", "#4F5A6E"):
+            buf_col = make_canvas(80, 80, bg0)
+            slate = hex_to_u8(col_hex)
+            for ax, ay in [(4, 4), (75, 4), (4, 75), (75, 75), (20, 20), (60, 20), (20, 60), (60, 60)]:
+                fill_rect(buf_col, 80, 80, ax - 2, ay - 2, ax + 3, ay + 3, slate)
+            bar_col = (30, 31, 34, 49)
+            fill_rect(buf_col, 80, 80, *bar_col, hex_to_u8("#72E7CC"))
+            o_col = run_2pass(runner, td, frag_h_2x, frag_v_2x, buf_col, 80, 80, f"srgb_anchor_{col_hex[1:]}", srgb=True)
+            p_col = max_halo_diff(o_col, buf_col, 80, 80, bar_col)
+            print(f"    sRGB-FBO anchor-collision ({col_hex}): peak halo = +{p_col}/255")
+            assert p_col >= 15, f"sRGB-FBO anchor-collision ({col_hex}) broke linear detection (peak={p_col})"
 
     print("ALL 2-PASS SHADER VERIFICATION CHECKS PASSED.")
 

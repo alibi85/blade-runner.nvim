@@ -250,6 +250,16 @@ local function vec3_linear(hex)
   return string.format("vec3(%.6f, %.6f, %.6f)", srgb_to_linear_ch(r), srgb_to_linear_ch(g), srgb_to_linear_ch(b))
 end
 
+local function vec4_linear_ray(hex_tgt, hex_bg)
+  local tr, tg, tb = hex_to_rgb(hex_tgt)
+  local br, bg, bb = hex_to_rgb(hex_bg)
+  local dr = srgb_to_linear_ch(tr) - srgb_to_linear_ch(br)
+  local dg = srgb_to_linear_ch(tg) - srgb_to_linear_ch(bg)
+  local db = srgb_to_linear_ch(tb) - srgb_to_linear_ch(bb)
+  local inv2 = 1.0 / (dr * dr + dg * dg + db * db)
+  return string.format("vec4(%.6f, %.6f, %.6f, %.6f)", dr, dg, db, inv2)
+end
+
 local function vec4_ray(hex_tgt, hex_bg, squared)
   local tr, tg, tb = hex_to_rgb(hex_tgt)
   local br, bg, bb = hex_to_rgb(hex_bg)
@@ -312,8 +322,8 @@ local function build_bloom_shader()
   for _, item in ipairs(surfaces_primary) do
     lines[#lines + 1] = string.format("const vec3 %-7s = %s; // %s %s", item[1], vec3_srgb(item[2]), item[2], item[3])
   end
-  for _, item in ipairs(surfaces_primary) do
-    lines[#lines + 1] = string.format("const vec3 %-11s = %s; // %s linear %s", item[1] .. "_LIN", vec3_linear(item[2]), item[2], item[3])
+  for _, item in ipairs({ surfaces_primary[1], surfaces_primary[2] }) do
+    lines[#lines + 1] = string.format("const vec3 %-7s = %s; // %s linear %s", item[1] .. "_LIN", vec3_linear(item[2]), item[2], item[3])
   end
   lines[#lines + 1] = "const vec3 BG0_SQ  = BG0 * BG0;"
   lines[#lines + 1] = "const vec3 BG1_SQ  = BG1 * BG1;"
@@ -372,6 +382,14 @@ local function build_bloom_shader()
     end
     lines[#lines + 1] = ");"
   end
+  for _, spec in ipairs({ { "DLIN0", palette.bg }, { "DLIN1", palette.bg_highlight } }) do
+    lines[#lines + 1] = string.format("const vec4 %s[%d] = vec4[%d](", spec[1], #glowing_tokens, #glowing_tokens)
+    for i, item in ipairs(glowing_tokens) do
+      local comma = (i < #glowing_tokens) and "," or ""
+      lines[#lines + 1] = string.format("    %s%s", vec4_linear_ray(item[2], spec[2]), comma)
+    end
+    lines[#lines + 1] = ");"
+  end
 
   local lines_v = {}
   local skip_array = false
@@ -379,14 +397,10 @@ local function build_bloom_shader()
     if l:find("^// Glowing Blade Runner tokens")
       or l:find("^// %[0%.%.2%] Teal")
       or l:find("^// Precomputed horizontal pass weight")
-      or l:find("^const vec3 BG0_SQ")
-      or l:find("^const vec3 BG1_SQ")
     then
-      -- keep only in -h (Pass 2 moat uses sRGB-bilinear rays only)
+      -- keep only in -h (Pass 2 does not emit horizontal weights or RGB table)
     elseif l:find("^const vec3 TOK_RGB%[")
       or l:find("^const float TOK_HGAIN%[")
-      or l:find("^const vec4 DL0%[")
-      or l:find("^const vec4 DL1%[")
     then
       skip_array = true
     elseif skip_array then
