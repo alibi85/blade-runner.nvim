@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   verify:
@@ -174,3 +175,40 @@ jobs:
 
       - name: Verify Ghostty bloom shader (GLSL, palette, CursorLine, ripple)
         run: python3 scripts/test_shader.py
+
+
+  ghostty-linux-e2e:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+    steps:
+      - name: Install official Linux Ghostty, Mesa llvmpipe & Xvfb
+        run: |
+          pacman -Syu --noconfirm --needed \
+            git ghostty mesa xorg-server-xvfb xorg-xauth dbus \
+            imagemagick python python-pillow ttf-dejavu
+          ghostty +version
+
+      - uses: actions/checkout@v4
+
+      - name: Run real headless Linux Ghostty E2E shader tests
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "true"
+          GALLIUM_DRIVER: llvmpipe
+          __GLX_VENDOR_LIBRARY_NAME: mesa
+          GDK_BACKEND: x11
+          GTK_A11Y: none
+        run: |
+          mkdir -p /tmp/ghostty-e2e-screenshots
+          xvfb-run --auto-servernum \
+            --server-args="-screen 0 1024x768x24 +extension GLX +render -noreset" \
+            dbus-run-session -- \
+            python3 scripts/test_ghostty_linux.py /usr/bin/ghostty /tmp/ghostty-e2e-screenshots
+
+      - name: Upload Linux Ghostty screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ghostty-linux-e2e-screenshots
+          path: /tmp/ghostty-e2e-screenshots/*.png
+          if-no-files-found: ignore
