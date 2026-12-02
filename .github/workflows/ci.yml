@@ -185,7 +185,7 @@ jobs:
       - name: Install official Linux Ghostty, Mesa llvmpipe & Xvfb
         run: |
           pacman -Syu --noconfirm --needed \
-            git ghostty mesa xorg-server-xvfb xorg-xauth dbus \
+            git ghostty neovim mesa xorg-server-xvfb xorg-xauth dbus \
             imagemagick python python-pillow ttf-dejavu
           ghostty +version
 

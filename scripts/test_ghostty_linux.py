@@ -15,6 +15,9 @@ captures live X11 framebuffer screenshots, and asserts:
      itself double-gamma-washes alpha-blending = native even with zero custom shaders;
      sRGB RGBA8 / native shader behavior is verified in scripts/test_shader.py.)
   4. Non-Blade-Runner theme (#1E1E2E): strict 0/255 passthrough with shaders enabled.
+  5. Real Neovim running blade-runner.nvim inside real Linux Ghostty 1.4.0: bloom
+     activates on glowing Python syntax (including CursorLine #1B2335) while comments
+     and plain text stay crisp.
 """
 
 import os
@@ -48,6 +51,50 @@ touch "$READY_FILE"
 sleep 25
 """
 
+NVIM_DEMO_PY = """
+def evaluate_subject(delta, retries):
+    if delta >= 42 and True:
+        return False
+    return None
+
+
+
+
+
+
+# plain comment line stays crisp in Neovim
+"""
+
+NVIM_INIT_LUA_TMPL = """
+vim.opt.rtp:prepend({repo_root!r})
+vim.opt.rtp:append({repo_after!r})
+vim.o.termguicolors = true
+vim.o.swapfile = false
+vim.o.backup = false
+vim.o.undofile = false
+vim.o.number = false
+vim.o.signcolumn = "no"
+vim.o.laststatus = 0
+vim.o.showmode = false
+vim.o.ruler = false
+vim.o.cmdheight = 1
+vim.o.cursorline = true
+vim.opt.shortmess:append("I")
+vim.opt.fillchars = {{ eob = " " }}
+vim.cmd("syntax on")
+vim.cmd("colorscheme blade-runner")
+vim.api.nvim_create_autocmd("VimEnter", {{
+  callback = function()
+    vim.api.nvim_win_set_cursor(0, {{ 2, 0 }})
+    vim.cmd("redraw!")
+    vim.defer_fn(function()
+      local f = io.open(os.getenv("READY_FILE"), "w")
+      if f then f:close() end
+    end, 400)
+  end,
+}})
+"""
+
 SHADER_ERROR_RE = re.compile(
     r"(shader.*(fail|error|invalid)|failed to (compile|link|load).*shader|custom[- ]shader.*error|glCompileShader|glLinkProgram)",
     re.I,
@@ -69,7 +116,10 @@ def count_bg_and_fg(img, bg_rgb):
             continue
         if abs(r - br) <= 2 and abs(g - bg) <= 2 and abs(b - bb) <= 2:
             bg_cnt += 1
-        elif abs(r - 0x72) <= 35 and abs(g - 0xE7) <= 35 and abs(b - 0xCC) <= 35:
+        elif (
+            (abs(r - 0x72) <= 35 and abs(g - 0xE7) <= 35 and abs(b - 0xCC) <= 35)
+            or (abs(r - 0xFF) <= 35 and abs(g - 0x83) <= 35 and abs(b - 0xA8) <= 35)
+        ):
             fg_cnt += 1
     return bg_cnt, fg_cnt
 
@@ -114,9 +164,9 @@ def summarize_stderr(stderr_txt):
     return "\n".join(out).strip() or "(empty)"
 
 
-def run_case(ghostty_bin, out_dir, name, bg_rgb, alpha_blending, enable_shaders, use_br_theme):
+def run_case(ghostty_bin, out_dir, name, bg_rgb, alpha_blending, enable_shaders, use_br_theme, mode="ansi"):
     print(
-        f"\n=== Case: {name} (theme={'blade-runner' if use_br_theme else '#1E1E2E'}, "
+        f"\n=== Case: {name} (mode={mode}, theme={'blade-runner' if use_br_theme else '#1E1E2E'}, "
         f"alpha-blending={alpha_blending}, shaders={enable_shaders}) ===",
         flush=True,
     )
@@ -164,9 +214,22 @@ def run_case(ghostty_bin, out_dir, name, bg_rgb, alpha_blending, enable_shaders,
             f.write("\n".join(cfg_lines) + "\n")
 
         ready_file = os.path.join(td, "ready")
-        script_path = os.path.join(td, "print.sh")
-        with open(script_path, "w") as f:
-            f.write("#!/usr/bin/env bash\n" + PRINT_SCRIPT)
+        script_path = os.path.join(td, "run.sh")
+        if mode == "nvim":
+            demo_py = os.path.join(td, "demo.py")
+            init_lua = os.path.join(td, "init.lua")
+            with open(demo_py, "w") as f:
+                f.write(NVIM_DEMO_PY)
+            with open(init_lua, "w") as f:
+                f.write(NVIM_INIT_LUA_TMPL.format(
+                    repo_root=REPO_ROOT,
+                    repo_after=os.path.join(REPO_ROOT, "after"),
+                ))
+            with open(script_path, "w") as f:
+                f.write(f"#!/usr/bin/env bash\nexec nvim -u {init_lua} {demo_py}\n")
+        else:
+            with open(script_path, "w") as f:
+                f.write("#!/usr/bin/env bash\n" + PRINT_SCRIPT)
         os.chmod(script_path, 0o755)
 
         env = os.environ.copy()
@@ -197,7 +260,7 @@ def run_case(ghostty_bin, out_dir, name, bg_rgb, alpha_blending, enable_shaders,
                     try:
                         cand = capture_root(out_png)
                         bg_cnt, fg_cnt = count_bg_and_fg(cand, bg_rgb)
-                        if bg_cnt >= 40000 and fg_cnt >= 50:
+                        if bg_cnt >= 40000 and fg_cnt >= 25:
                             time.sleep(0.8)
                             img = capture_root(out_png)
                             break
@@ -337,6 +400,22 @@ def main():
         flush=True,
     )
     assert d_oth == 0, f"Shaders modified non-Blade-Runner theme in real Ghostty! (max diff {d_oth}/255)"
+
+    # 4. Real Neovim (colorscheme blade-runner) inside real Linux Ghostty 1.4.0
+    nvim_plain = run_case(ghostty_bin, out_dir, "07_linux_nvim_plain", BG_BR, "linear-corrected", False, True, mode="nvim")
+    nvim_bloom = run_case(ghostty_bin, out_dir, "08_linux_nvim_bloom", BG_BR, "linear-corrected", True, True, mode="nvim")
+
+    d_nvim, halo_nvim = diff_stats(nvim_bloom, nvim_plain, BG_BR)
+    code_nvim = band_max_diff(nvim_bloom, nvim_plain, 0.05, 0.35)
+    comment_nvim = band_max_diff(nvim_bloom, nvim_plain, 0.55, 0.90)
+    print(
+        f"[CHECK 4] Real Neovim inside Linux Ghostty: max_halo_diff={d_nvim}/255, "
+        f"halo_bg_pixels={halo_nvim}, code_band={code_nvim}/255, comment_band={comment_nvim}/255",
+        flush=True,
+    )
+    assert code_nvim >= 15, f"Neovim syntax did NOT bloom inside Linux Ghostty (code_band {code_nvim}/255 < 15)"
+    assert halo_nvim >= 300, f"Too few halo pixels in Neovim inside Linux Ghostty ({halo_nvim} < 300)"
+    assert comment_nvim <= 2, f"Neovim comment band leaked bloom inside Linux Ghostty ({comment_nvim}/255 > 2)"
 
     print("\nALL REAL LINUX GHOSTTY E2E CHECKS PASSED.", flush=True)
 
