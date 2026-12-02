@@ -81,6 +81,27 @@ window-colorspace = display-p3
 </details>
 
 <details>
+<summary><strong>Light Variant</strong> (<code>blade-runner-light</code>)</summary>
+
+A daylight counterpart with the same syntax roles. Inks are deepened so every syntax color reaches WCAG AA (≥ 4.5:1) on the `#F3F1EC` background.
+
+```vim
+colorscheme blade-runner-light
+```
+
+In Lua: `require("blade-runner").load("light")`. For Ghostty, copy [`extras/ghostty/blade-runner-light`](extras/ghostty/blade-runner-light) to `~/.config/ghostty/themes/`. Optionally add the single-pass ink glow ([`blade-runner-light-bloom.glsl`](extras/ghostty/blade-runner-light-bloom.glsl)): saturated syntax inks cast a soft tinted halo on the paper while the glyphs stay crisp.
+
+```ini
+theme = light:blade-runner-light,dark:blade-runner
+custom-shader = shaders/blade-runner-light-bloom.glsl
+```
+
+- Each shader is theme-scoped and passes other themes through unchanged, so the light glow can be listed together with the dark two-pass bloom.
+- Set `BLOOM_SCALE` to `0.5` on non-Retina (`1x`) displays.
+
+</details>
+
+<details>
 <summary><strong>Vim 9 &amp; MacVim</strong></summary>
 
 Install as a native Vim package so the colorscheme, Python syntax fix, and `:help` docs load automatically:

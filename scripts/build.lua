@@ -445,6 +445,26 @@ local function build_bloom_shader()
   end
 end
 
+-- 4b. extras/ghostty/blade-runner-light-bloom.glsl (canvas constants)
+local function build_light_bloom_shader()
+  local consts = {
+    { "BG0", palette_light.bg, "bg" },
+    { "BG1", palette_light.bg_highlight, "bg_highlight" },
+    { "BG_DARK", palette_light.bg_dark, "bg_dark" },
+  }
+  local lines = {}
+  for _, c in ipairs(consts) do
+    lines[#lines + 1] = string.format("const vec3 %s = %s; // %s %s", c[1], vec3_srgb(c[2]), c[2], c[3])
+  end
+  local file = "extras/ghostty/blade-runner-light-bloom.glsl"
+  write_file(file, replace_block(
+    read_file(file),
+    "// BEGIN GENERATED PALETTE — do not edit by hand; run scripts/build.lua",
+    "// END GENERATED PALETTE",
+    table.concat(lines, "\n")
+  ))
+end
+
 -- 5. README.md (Syntax Palette table)
 local function build_readme_palette()
   local rows = {
@@ -496,4 +516,5 @@ build_ghostty_theme(
   "lua/blade-runner/light/palette.lua"
 )
 build_bloom_shader()
+build_light_bloom_shader()
 build_readme_palette()

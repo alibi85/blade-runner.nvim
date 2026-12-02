@@ -35,6 +35,14 @@ Or configure options before loading the colorscheme in Lua:
     })
     vim.cmd.colorscheme("blade-runner")
 <
+                                                        *blade-runner-light*
+A light variant with the same syntax roles, inks deepened for a pale
+background (WCAG AA on `bg`), is available as a separate colorscheme:
+>vim
+    colorscheme blade-runner-light
+<
+In Lua, `require("blade-runner").load("light")` loads it directly. Its palette
+lives in `lua/blade-runner/light/palette.lua`.
 ==============================================================================
 3. CONFIGURATION                                          *blade-runner-setup*
 
@@ -124,6 +132,8 @@ See `extras/vim/gvimrc.example` for a complete MacVim configuration, including
 - `extras/ghostty/blade-runner` — Ghostty terminal color theme
 - `extras/ghostty/blade-runner-bloom-h.glsl` — Optional Ghostty GPU bloom shader (Pass 1: horizontal)
 - `extras/ghostty/blade-runner-bloom-v.glsl` — Optional Ghostty GPU bloom shader (Pass 2: vertical + moat)
+- `extras/ghostty/blade-runner-light` — Ghostty theme for the light variant
+- `extras/ghostty/blade-runner-light-bloom.glsl` — Optional single-pass ink glow for the light variant
 - `extras/terminal-app/blade-runner.terminal` — macOS Terminal.app profile
 - `extras/vim/gvimrc.example` — Example MacVim `~/.gvimrc`
 
