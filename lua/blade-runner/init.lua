@@ -9,7 +9,22 @@ function M.setup(opts)
   config.setup(opts)
 end
 
-function M.load()
+local VARIANTS = {
+  dark = { name = "blade-runner", background = "dark", palette = "blade-runner.palette" },
+  light = { name = "blade-runner-light", background = "light", palette = "blade-runner.light.palette" },
+}
+
+local function is_ours(name)
+  return name == VARIANTS.dark.name or name == VARIANTS.light.name
+end
+
+--- Load the colorscheme. `variant` is "dark" (default) or "light".
+function M.load(variant)
+  local v = VARIANTS[variant or "dark"]
+  if not v then
+    error("blade-runner: unknown variant " .. tostring(variant))
+  end
+
   if vim.g.colors_name then
     vim.cmd("hi clear")
   end
@@ -17,10 +32,10 @@ function M.load()
     vim.cmd("syntax reset")
   end
 
-  vim.o.background = "dark"
-  vim.g.colors_name = "blade-runner"
+  vim.o.background = v.background
+  vim.g.colors_name = v.name
 
-  local palette = require("blade-runner.palette")
+  local palette = require(v.palette)
   local groups = require("blade-runner.groups").build(palette, config.options)
 
   for name, spec in pairs(groups) do
@@ -64,7 +79,7 @@ function M.load()
   vim.api.nvim_create_autocmd("ColorScheme", {
     group = lifecycle_group,
     callback = function()
-      if vim.g.colors_name ~= "blade-runner" then
+      if not is_ours(vim.g.colors_name) then
         rainbow.disable()
         sql_strings.disable()
         vim.api.nvim_clear_autocmds({ group = lifecycle_group })

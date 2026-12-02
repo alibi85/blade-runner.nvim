@@ -84,6 +84,21 @@ jobs:
             assert(m[2] == 4 and m[4].hl_group == "RainbowDelimiterBlue", "unexpected rainbow mark")
           end
 
+          -- Verify the light variant
+          local light = require("blade-runner.light.palette")
+          vim.cmd("colorscheme blade-runner-light")
+          assert(vim.v.errmsg == "", "light errmsg: " .. vim.v.errmsg)
+          assert(vim.g.colors_name == "blade-runner-light", "light colors_name mismatch")
+          assert(vim.o.background == "light", "light background mismatch")
+          local lnorm = vim.api.nvim_get_hl(0, { name = "Normal", link = false })
+          assert(string.format("#%06X", lnorm.bg) == light.bg, "light Normal bg mismatch")
+          local ladded = vim.api.nvim_get_hl(0, { name = "Added", link = false })
+          assert(string.format("#%06X", ladded.fg) == light.teal, "light Added fg mismatch")
+          vim.cmd("enew | setfiletype python")
+          local lpb = vim.api.nvim_get_hl(0, { name = "pythonBoolean", link = false })
+          assert(string.format("#%06X", lpb.fg) == light.yellow, "light pythonBoolean fg mismatch")
+          assert(vim.api.nvim_get_namespaces().blade_runner_rainbow_brackets, "light rainbow namespace missing")
+
           -- Verify setup options & on_highlights hook
           require("blade-runner").setup({
             transparent = true,
@@ -168,6 +183,28 @@ jobs:
             -c "set compatible" \
             -c "source colors/blade-runner.vim" \
             -c "if v:errmsg !=# '' | cquit 31 | endif" \
+            -c "qa!"
+
+          # Light variant
+          cat > "$TMPHOME/check_light.vim" <<'VIM'
+          packloadall
+          set termguicolors
+          syntax on
+          colorscheme blade-runner-light
+          enew
+          setfiletype python
+          if v:errmsg !=# '' | cquit 41 | endif
+          if &background !=# 'light' | cquit 42 | endif
+          if synIDattr(synIDtrans(hlID('Normal')), 'bg#', 'gui') !=? '#F3F1EC' | cquit 43 | endif
+          if synIDattr(synIDtrans(hlID('pythonBoolean')), 'fg#', 'gui') !=? '#756C00' | cquit 44 | endif
+          if synIDattr(synIDtrans(hlID('Added')), 'fg#', 'gui') !=? '#0A735F' | cquit 45 | endif
+          qa!
+          VIM
+          vim -Nu NONE --not-a-term -es --cmd 'set rtp=$VIMRUNTIME' --cmd "set packpath=$TMPHOME/.vim" -S "$TMPHOME/check_light.vim"
+          vim -u NONE --not-a-term -es \
+            -c "set compatible" \
+            -c "source colors/blade-runner-light.vim" \
+            -c "if v:errmsg !=# '' | cquit 51 | endif" \
             -c "qa!"
 
       - name: Verify Ghostty bloom shader (GLSL, palette, CursorLine, ripple)

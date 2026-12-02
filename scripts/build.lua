@@ -18,6 +18,7 @@ local ROOT = repo_root()
 package.path = ROOT .. "/lua/?.lua;" .. ROOT .. "/lua/?/init.lua;" .. package.path
 
 local palette = require("blade-runner.palette")
+local palette_light = require("blade-runner.light.palette")
 local util = require("blade-runner.util")
 
 local function read_file(rel)
@@ -136,13 +137,35 @@ local function format_vim_hi(name, spec)
   return table.concat(parts, " ")
 end
 
-local function build_vim_colorscheme()
+local VIM_VARIANTS = {
+  dark = {
+    palette = palette,
+    file = "colors/blade-runner.vim",
+    title = "Blade Runner colorscheme for Neovim and MacVim / Vim 9",
+    source = "lua/blade-runner/palette.lua",
+    load = 'require("blade-runner").load()',
+    background = "dark",
+    name = "blade-runner",
+  },
+  light = {
+    palette = palette_light,
+    file = "colors/blade-runner-light.vim",
+    title = "Blade Runner Light colorscheme for Neovim and MacVim / Vim 9",
+    source = "lua/blade-runner/light/palette.lua",
+    load = 'require("blade-runner").load("light")',
+    background = "light",
+    name = "blade-runner-light",
+  },
+}
+
+local function build_vim_colorscheme(v)
+  local palette = v.palette
   local lines = {
-    '" Blade Runner colorscheme for Neovim and MacVim / Vim 9',
-    '" Generated from lua/blade-runner/palette.lua by scripts/build.lua — do not edit by hand.',
+    '" ' .. v.title,
+    '" Generated from ' .. v.source .. ' by scripts/build.lua — do not edit by hand.',
     "",
     "if has('nvim')",
-    '  lua require("blade-runner").load()',
+    "  lua " .. v.load,
     "  finish",
     "endif",
     "",
@@ -151,8 +174,8 @@ local function build_vim_colorscheme()
     "  syntax reset",
     "endif",
     "",
-    "set background=dark",
-    "let g:colors_name = 'blade-runner'",
+    "set background=" .. v.background,
+    "let g:colors_name = '" .. v.name .. "'",
     "",
   }
 
@@ -192,16 +215,25 @@ local function build_vim_colorscheme()
   end
 
   lines[#lines + 1] = ""
-  write_file("colors/blade-runner.vim", table.concat(lines, "\n"))
+  write_file(v.file, table.concat(lines, "\n"))
 end
 
 -- 2. after/syntax/python.vim
 local function build_after_python()
-  local y = palette.yellow
-  local y_cterm = util.hex_to_cterm(y)
+  local function hi_lines(y, indent)
+    local y_cterm = util.hex_to_cterm(y)
+    return {
+      indent .. string.format("hi pythonBoolean guifg=%s gui=NONE ctermfg=%d cterm=NONE", y, y_cterm),
+      indent .. string.format("hi pythonConstant guifg=%s gui=NONE ctermfg=%d cterm=NONE", y, y_cterm),
+    }
+  end
+  local dark = hi_lines(palette.yellow, "  ")
+  local light = hi_lines(palette_light.yellow, "  ")
   local lines = {
-    '" Generated from lua/blade-runner/palette.lua by scripts/build.lua — do not edit by hand.',
-    "if get(g:, 'colors_name', '') !=# 'blade-runner'",
+    '" Generated from lua/blade-runner/palette.lua and lua/blade-runner/light/palette.lua',
+    '" by scripts/build.lua — do not edit by hand.',
+    "let s:name = get(g:, 'colors_name', '')",
+    "if s:name !=# 'blade-runner' && s:name !=# 'blade-runner-light'",
     "  finish",
     "endif",
     "",
@@ -209,18 +241,23 @@ local function build_after_python()
     '" `hi! def link pythonConstant Function`, overriding colorscheme definitions.',
     "hi! link pythonBoolean NONE",
     "hi! link pythonConstant NONE",
-    string.format("hi pythonBoolean guifg=%s gui=NONE ctermfg=%d cterm=NONE", y, y_cterm),
-    string.format("hi pythonConstant guifg=%s gui=NONE ctermfg=%d cterm=NONE", y, y_cterm),
+    "if s:name ==# 'blade-runner-light'",
+    light[1],
+    light[2],
+    "else",
+    dark[1],
+    dark[2],
+    "endif",
     "",
   }
   write_file("after/syntax/python.vim", table.concat(lines, "\n"))
 end
 
 -- 3. extras/ghostty/blade-runner
-local function build_ghostty_theme()
+local function build_ghostty_theme(palette, file, title, source)
   local lines = {
-    "# Blade Runner for Ghostty",
-    "# Generated from lua/blade-runner/palette.lua by scripts/build.lua — do not edit by hand.",
+    "# " .. title,
+    "# Generated from " .. source .. " by scripts/build.lua — do not edit by hand.",
     "",
     "background = " .. palette.bg,
     "foreground = " .. palette.fg,
@@ -234,7 +271,7 @@ local function build_ghostty_theme()
     lines[#lines + 1] = string.format("palette = %d=%s", i, palette.ansi[i])
   end
   lines[#lines + 1] = ""
-  write_file("extras/ghostty/blade-runner", table.concat(lines, "\n"))
+  write_file(file, table.concat(lines, "\n"))
 end
 
 -- 4. extras/ghostty/blade-runner-bloom.glsl (constants block)
@@ -448,8 +485,15 @@ local function build_readme_palette()
   write_file("README.md", updated)
 end
 
-build_vim_colorscheme()
+build_vim_colorscheme(VIM_VARIANTS.dark)
+build_vim_colorscheme(VIM_VARIANTS.light)
 build_after_python()
-build_ghostty_theme()
+build_ghostty_theme(palette, "extras/ghostty/blade-runner", "Blade Runner for Ghostty", "lua/blade-runner/palette.lua")
+build_ghostty_theme(
+  palette_light,
+  "extras/ghostty/blade-runner-light",
+  "Blade Runner Light for Ghostty",
+  "lua/blade-runner/light/palette.lua"
+)
 build_bloom_shader()
 build_readme_palette()
