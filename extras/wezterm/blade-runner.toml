@@ -1,0 +1,69 @@
+# Blade Runner for WezTerm
+# Generated from lua/blade-runner/palette.lua by scripts/extras/terminals.lua — do not edit by hand.
+
+[colors]
+foreground = "#E8EEF5"
+background = "#141A28"
+cursor_bg = "#FF2870"
+cursor_fg = "#141A28"
+cursor_border = "#FF2870"
+selection_fg = "#E8EEF5"
+selection_bg = "#1858A8"
+scrollbar_thumb = "#303840"
+split = "#242C38"
+compose_cursor = "#F0B040"
+
+ansi = [
+  "#3B4658",
+  "#F2245C",
+  "#34BA9A",
+  "#F0B040",
+  "#3878D0",
+  "#FF2870",
+  "#20C8D0",
+  "#E8EEF5",
+]
+
+brights = [
+  "#606D80",
+  "#FF6488",
+  "#72E7CC",
+  "#F8D080",
+  "#80A8D0",
+  "#FF88B4",
+  "#8CE6F5",
+  "#FFFFFF",
+]
+
+[colors.tab_bar]
+background = "#101520"
+inactive_tab_edge = "#242C38"
+
+[colors.tab_bar.active_tab]
+bg_color = "#141A28"
+fg_color = "#72E7CC"
+intensity = "Bold"
+underline = "None"
+italic = false
+strikethrough = false
+
+[colors.tab_bar.inactive_tab]
+bg_color = "#101520"
+fg_color = "#8090A0"
+
+[colors.tab_bar.inactive_tab_hover]
+bg_color = "#1A2233"
+fg_color = "#E8EEF5"
+
+[colors.tab_bar.new_tab]
+bg_color = "#101520"
+fg_color = "#8090A0"
+
+[colors.tab_bar.new_tab_hover]
+bg_color = "#1A2233"
+fg_color = "#72E7CC"
+
+[metadata]
+name = "Blade Runner"
+author = "alibi85"
+origin_url = "https://github.com/alibi85/blade-runner.nvim"

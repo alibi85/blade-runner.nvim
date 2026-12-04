@@ -33,6 +33,10 @@ end
 
 local function write_file(rel, content)
   local path = ROOT .. "/" .. rel
+  local dir = path:match("^(.*)[/\\][^/\\]+$")
+  if dir and vim and vim.fn then
+    vim.fn.mkdir(dir, "p")
+  end
   local f, err = io.open(path, "w")
   if not f then
     error("failed to write " .. path .. ": " .. tostring(err))
@@ -477,8 +481,16 @@ local function build_readme_palette()
   write_file("README.md", updated)
 end
 
+-- 6. Companion extras (terminals, multiplexers, CLI/TUI tools, editors)
+local function build_extras()
+  dofile(ROOT .. "/scripts/extras/terminals.lua").build(palette, ROOT)
+  dofile(ROOT .. "/scripts/extras/cli.lua").build(palette, write_file)
+  dofile(ROOT .. "/scripts/extras/editors.lua").build(palette, ROOT)
+end
+
 build_vim_colorscheme()
 build_after_python()
 build_ghostty_theme()
 build_bloom_shader()
 build_readme_palette()
+build_extras()

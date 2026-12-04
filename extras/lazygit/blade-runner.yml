@@ -1,0 +1,32 @@
+# Blade Runner for lazygit
+# Generated from lua/blade-runner/palette.lua by scripts/extras/cli.lua — do not edit by hand.
+# Merge into your lazygit config.yml or pass via LG_CONFIG_FILE.
+
+gui:
+  theme:
+    activeBorderColor:
+      - "#20C8B0"
+      - bold
+    inactiveBorderColor:
+      - "#303840"
+    searchingActiveBorderColor:
+      - "#F0B040"
+      - bold
+    optionsTextColor:
+      - "#72E7CC"
+    selectedLineBgColor:
+      - "#16335B"
+    inactiveViewSelectedLineBgColor:
+      - "#1B2335"
+    cherryPickedCommitBgColor:
+      - "#1858A8"
+    cherryPickedCommitFgColor:
+      - "#FFFFFF"
+    markedBaseCommitBgColor:
+      - "#F0B040"
+    markedBaseCommitFgColor:
+      - "#141A28"
+    unstagedChangesColor:
+      - "#FF5266"
+    defaultFgColor:
+      - "#E8EEF5"

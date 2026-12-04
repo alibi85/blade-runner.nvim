@@ -1,0 +1,28 @@
+# Blade Runner for Warp
+# Generated from lua/blade-runner/palette.lua by scripts/extras/terminals.lua — do not edit by hand.
+
+name: Blade Runner
+accent: '#20C8B0'
+cursor: '#FF2870'
+background: '#141A28'
+foreground: '#E8EEF5'
+details: darker
+terminal_colors:
+  normal:
+    black: '#3B4658'
+    red: '#F2245C'
+    green: '#34BA9A'
+    yellow: '#F0B040'
+    blue: '#3878D0'
+    magenta: '#FF2870'
+    cyan: '#20C8D0'
+    white: '#E8EEF5'
+  bright:
+    black: '#606D80'
+    red: '#FF6488'
+    green: '#72E7CC'
+    yellow: '#F8D080'
+    blue: '#80A8D0'
+    magenta: '#FF88B4'
+    cyan: '#8CE6F5'
+    white: '#FFFFFF'

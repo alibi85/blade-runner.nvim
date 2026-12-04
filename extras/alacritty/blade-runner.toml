@@ -1,0 +1,60 @@
+# Blade Runner for Alacritty (>= 0.13)
+# Generated from lua/blade-runner/palette.lua by scripts/extras/terminals.lua — do not edit by hand.
+
+[colors.primary]
+background = "#141A28"
+foreground = "#E8EEF5"
+dim_foreground = "#8090A0"
+bright_foreground = "#FFFFFF"
+
+[colors.cursor]
+text = "#141A28"
+cursor = "#FF2870"
+
+[colors.vi_mode_cursor]
+text = "#141A28"
+cursor = "#72E7CC"
+
+[colors.selection]
+text = "#E8EEF5"
+background = "#1858A8"
+
+[colors.search.matches]
+foreground = "#E8EEF5"
+background = "#4F422E"
+
+[colors.search.focused_match]
+foreground = "#141A28"
+background = "#F0B040"
+
+[colors.hints.start]
+foreground = "#141A28"
+background = "#F0B040"
+
+[colors.hints.end]
+foreground = "#141A28"
+background = "#72E7CC"
+
+[colors.footer_bar]
+foreground = "#E8EEF5"
+background = "#101520"
+
+[colors.normal]
+black = "#3B4658"
+red = "#F2245C"
+green = "#34BA9A"
+yellow = "#F0B040"
+blue = "#3878D0"
+magenta = "#FF2870"
+cyan = "#20C8D0"
+white = "#E8EEF5"
+
+[colors.bright]
+black = "#606D80"
+red = "#FF6488"
+green = "#72E7CC"
+yellow = "#F8D080"
+blue = "#80A8D0"
+magenta = "#FF88B4"
+cyan = "#8CE6F5"
+white = "#FFFFFF"

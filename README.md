@@ -5,7 +5,7 @@ A neon-noir dark colorscheme for **Neovim**, **Vim 9**, **MacVim**, **Ghostty**,
 ![Blade Runner in Neovim and Ghostty](https://raw.githubusercontent.com/alibi85/blade-runner.nvim/assets/preview-ghostty-nvim.png)
 
 > [!NOTE]
-> **How the glow works:** The colorscheme provides the crisp neon-noir palette everywhere (Neovim, Vim 9, MacVim, Terminal.app, and any other terminal or Neovim GUI). Optional neon halation comes from Ghostty's GPU `custom-shader` on macOS and Linux — Neovim and Vim 9 (with this colorscheme), `tmux` (with truecolor passthrough), and CLIs using Ghostty's ANSI palette inherit the glow automatically. Other terminal editors (such as Helix, Kakoune, or `emacs -nw`) do not have bundled themes here and only glow if configured to use the terminal's default background and ANSI colors.
+> **How the glow works:** The colorscheme provides the crisp neon-noir palette everywhere (Neovim, Vim 9, MacVim, Terminal.app, and any other terminal or Neovim GUI). Optional neon halation comes from Ghostty's GPU `custom-shader` on macOS and Linux — Neovim and Vim 9 (with this colorscheme), `tmux` (with truecolor passthrough), and CLIs using Ghostty's ANSI palette inherit the glow automatically. Other terminal editors (such as Kakoune or `emacs -nw`) do not have bundled themes here and only glow if configured to use the terminal's default background and ANSI colors.
 
 ## Previews
 
@@ -104,6 +104,28 @@ colorscheme blade-runner
 <summary><strong>macOS Terminal.app</strong></summary>
 
 Double-click [`extras/terminal-app/blade-runner.terminal`](extras/terminal-app/blade-runner.terminal) to import the profile into Terminal.app.
+
+</details>
+
+<details>
+<summary><strong>More Terminals, Multiplexers &amp; CLI Tools</strong> (14 extras)</summary>
+
+| Category | App | Config |
+| --- | --- | --- |
+| Terminal | Alacritty | [`extras/alacritty/blade-runner.toml`](extras/alacritty/blade-runner.toml) |
+| Terminal | Kitty | [`extras/kitty/blade-runner.conf`](extras/kitty/blade-runner.conf) |
+| Terminal | WezTerm | [`extras/wezterm/blade-runner.toml`](extras/wezterm/blade-runner.toml) |
+| Terminal | Foot | [`extras/foot/blade-runner.ini`](extras/foot/blade-runner.ini) |
+| Terminal | Warp | [`extras/warp/blade_runner.yaml`](extras/warp/blade_runner.yaml) |
+| Terminal | Windows Terminal | [`extras/windows-terminal/blade-runner.json`](extras/windows-terminal/blade-runner.json) |
+| Multiplexer | tmux | [`extras/tmux/blade-runner.tmux`](extras/tmux/blade-runner.tmux) |
+| Multiplexer | Zellij | [`extras/zellij/blade-runner.kdl`](extras/zellij/blade-runner.kdl) |
+| CLI / TUI | bat | [`extras/bat/Blade Runner.tmTheme`](extras/bat/Blade%20Runner.tmTheme) |
+| CLI / TUI | btop | [`extras/btop/blade-runner.theme`](extras/btop/blade-runner.theme) |
+| CLI / TUI | delta | [`extras/delta/blade-runner.gitconfig`](extras/delta/blade-runner.gitconfig) |
+| CLI / TUI | fzf | [`extras/fzf/blade-runner.sh`](extras/fzf/blade-runner.sh) |
+| CLI / TUI | lazygit | [`extras/lazygit/blade-runner.yml`](extras/lazygit/blade-runner.yml) |
+| Editor | Helix | [`extras/helix/blade-runner.toml`](extras/helix/blade-runner.toml) |
 
 </details>
 

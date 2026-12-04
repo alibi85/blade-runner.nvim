@@ -1,0 +1,158 @@
+// Blade Runner for Zellij (>= 0.42 component theme format)
+// Generated from lua/blade-runner/palette.lua by scripts/extras/cli.lua — do not edit by hand.
+// Copy to ~/.config/zellij/themes/blade-runner.kdl and set `theme "blade-runner"` in config.kdl.
+
+themes {
+    blade-runner {
+        text_unselected {
+            base "#E8EEF5"
+            background "#101520"
+            emphasis_0 "#FF876D"
+            emphasis_1 "#72E7CC"
+            emphasis_2 "#20C8B0"
+            emphasis_3 "#FF83A8"
+        }
+        text_selected {
+            base "#E8EEF5"
+            background "#16335B"
+            emphasis_0 "#FFD088"
+            emphasis_1 "#AEE6FC"
+            emphasis_2 "#72E7CC"
+            emphasis_3 "#FF83A8"
+        }
+        ribbon_selected {
+            base "#101520"
+            background "#20C8B0"
+            emphasis_0 "#34172E"
+            emphasis_1 "#141A28"
+            emphasis_2 "#16335B"
+            emphasis_3 "#2F1332"
+        }
+        ribbon_unselected {
+            base "#E8EEF5"
+            background "#1A2233"
+            emphasis_0 "#FF876D"
+            emphasis_1 "#AEE6FC"
+            emphasis_2 "#72E7CC"
+            emphasis_3 "#FF83A8"
+        }
+        ribbon_hover {
+            base "#FFFFFF"
+            background "#1858A8"
+            emphasis_0 "#FEF998"
+            emphasis_1 "#72E7CC"
+            emphasis_2 "#AEE6FC"
+            emphasis_3 "#FCEEA8"
+        }
+        table_title {
+            base "#72E7CC"
+            background "#101520"
+            emphasis_0 "#FF876D"
+            emphasis_1 "#AEE6FC"
+            emphasis_2 "#20C8B0"
+            emphasis_3 "#FF83A8"
+        }
+        table_cell_selected {
+            base "#E8EEF5"
+            background "#16335B"
+            emphasis_0 "#FFD088"
+            emphasis_1 "#AEE6FC"
+            emphasis_2 "#72E7CC"
+            emphasis_3 "#FF83A8"
+        }
+        table_cell_unselected {
+            base "#E8EEF5"
+            background "#141A28"
+            emphasis_0 "#FF876D"
+            emphasis_1 "#AEE6FC"
+            emphasis_2 "#72E7CC"
+            emphasis_3 "#FF83A8"
+        }
+        list_selected {
+            base "#E8EEF5"
+            background "#16335B"
+            emphasis_0 "#FFD088"
+            emphasis_1 "#AEE6FC"
+            emphasis_2 "#72E7CC"
+            emphasis_3 "#FF83A8"
+        }
+        list_unselected {
+            base "#E8EEF5"
+            background "#141A28"
+            emphasis_0 "#FF876D"
+            emphasis_1 "#AEE6FC"
+            emphasis_2 "#72E7CC"
+            emphasis_3 "#FF83A8"
+        }
+        frame_unselected {
+            base "#303840"
+            background "#141A28"
+            emphasis_0 "#8090A0"
+            emphasis_1 "#606870"
+            emphasis_2 "#505860"
+            emphasis_3 "#404850"
+        }
+        frame_selected {
+            base "#20C8B0"
+            background "#141A28"
+            emphasis_0 "#F0B040"
+            emphasis_1 "#72E7CC"
+            emphasis_2 "#FF83A8"
+            emphasis_3 "#55A2FF"
+        }
+        frame_highlight {
+            base "#F0B040"
+            background "#141A28"
+            emphasis_0 "#FF2870"
+            emphasis_1 "#FFD088"
+            emphasis_2 "#72E7CC"
+            emphasis_3 "#FF83A8"
+        }
+        exit_code_success {
+            base "#20C8B0"
+            background "#141A28"
+            emphasis_0 "#72E7CC"
+            emphasis_1 "#AEE6FC"
+            emphasis_2 "#FF83A8"
+            emphasis_3 "#55A2FF"
+        }
+        exit_code_error {
+            base "#FF5266"
+            background "#141A28"
+            emphasis_0 "#FEF998"
+            emphasis_1 "#FF876D"
+            emphasis_2 "#FF83A8"
+            emphasis_3 "#72E7CC"
+        }
+        multiplayer_user_colors {
+            player_1 "#FF2870"
+            player_2 "#55A2FF"
+            player_3 "#72E7CC"
+            player_4 "#F0B040"
+            player_5 "#AEE6FC"
+            player_6 "#FF876D"
+            player_7 "#FF5266"
+            player_8 "#FF83A8"
+            player_9 "#FFD088"
+            player_10 "#20C8B0"
+        }
+        terminal_colors {
+            black "#3B4658"
+            red "#F2245C"
+            green "#34BA9A"
+            yellow "#F0B040"
+            blue "#3878D0"
+            magenta "#FF2870"
+            cyan "#20C8D0"
+            white "#E8EEF5"
+            bright_black "#606D80"
+            bright_red "#FF6488"
+            bright_green "#72E7CC"
+            bright_yellow "#F8D080"
+            bright_blue "#80A8D0"
+            bright_magenta "#FF88B4"
+            bright_cyan "#8CE6F5"
+            bright_white "#FFFFFF"
+        }
+    }
+}
