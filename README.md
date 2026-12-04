@@ -127,6 +127,10 @@ Double-click [`extras/terminal-app/blade-runner.terminal`](extras/terminal-app/b
 | CLI / TUI | lazygit | [`extras/lazygit/blade-runner.yml`](extras/lazygit/blade-runner.yml) |
 | Editor | Helix | [`extras/helix/blade-runner.toml`](extras/helix/blade-runner.toml) |
 
+![Blade Runner companion terminals and multiplexers](https://raw.githubusercontent.com/alibi85/blade-runner.nvim/assets/preview-extras-terminals.png)
+
+![Blade Runner companion CLI tools and editors](https://raw.githubusercontent.com/alibi85/blade-runner.nvim/assets/preview-extras-tools.png)
+
 </details>
 
 ## Syntax Palette
