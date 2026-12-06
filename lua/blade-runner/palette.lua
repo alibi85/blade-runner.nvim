@@ -73,23 +73,23 @@ M.rainbow = {
   M.cream,  -- depth 6: soft cream
 }
 
--- Terminal ANSI 0..15 (exact match to Zed terminal.ansi.*)
+-- Terminal ANSI 0..15 (deep normal row, luminous syntax bright row)
 M.ansi = {
   [0] = "#3B4658",
   [1] = "#F2245C",
   [2] = "#34BA9A",
-  [3] = M.amber,
+  [3] = M.gold,
   [4] = "#3878D0",
   [5] = M.cursor,
-  [6] = "#20C8D0",
+  [6] = "#1DB6BD",
   [7] = M.fg,
-  [8] = "#606D80",
-  [9] = "#FF6488",
+  [8] = M.fg_dim,
+  [9] = M.coral,
   [10] = M.teal,
-  [11] = "#F8D080",
-  [12] = M.info,
-  [13] = "#FF88B4",
-  [14] = "#8CE6F5",
+  [11] = M.yellow,
+  [12] = "#62C8FF",
+  [13] = M.pink,
+  [14] = "#84F9FC",
   [15] = M.white,
 }
 
