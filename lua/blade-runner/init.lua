@@ -60,6 +60,13 @@ function M.load()
     sql_strings.disable()
   end
 
+  local keyword_balance = require("blade-runner.features.keyword_balance")
+  if config.options.keyword_balance then
+    keyword_balance.enable()
+  else
+    keyword_balance.disable()
+  end
+
   vim.api.nvim_clear_autocmds({ group = lifecycle_group })
   vim.api.nvim_create_autocmd("ColorScheme", {
     group = lifecycle_group,
@@ -67,6 +74,7 @@ function M.load()
       if vim.g.colors_name ~= "blade-runner" then
         rainbow.disable()
         sql_strings.disable()
+        keyword_balance.disable()
         vim.api.nvim_clear_autocmds({ group = lifecycle_group })
       end
     end,

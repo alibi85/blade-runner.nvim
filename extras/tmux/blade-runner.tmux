@@ -22,8 +22,8 @@ set -g display-panes-active-colour "#72E7CC"
 
 # Copy mode & selection
 set -g mode-style "bg=#16335B,fg=#F0B040,bold"
-set -g copy-mode-match-style "bg=#4F422E,fg=#E8EEF5"
-set -g copy-mode-current-match-style "bg=#F0B040,fg=#141A28,bold"
+set -g copy-mode-match-style "bg=#332969,fg=#E8EEF5"
+set -g copy-mode-current-match-style "bg=#911D5F,fg=#E8EEF5,bold"
 set -g copy-mode-mark-style "bg=#FF83A8,fg=#141A28,bold"
 
 # Messages & command prompt

@@ -3,6 +3,7 @@ local M = {}
 M.defaults = {
   rainbow_brackets = true,
   sql_strings = true,
+  keyword_balance = true,
   transparent = false,
   terminal_colors = true,
   on_highlights = nil,

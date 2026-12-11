@@ -21,14 +21,14 @@ function M.get(c)
     Keyword = { fg = c.pink },
     Exception = { fg = c.pink },
 
-    PreProc = { fg = c.pink },
-    Include = { fg = c.pink },
-    Define = { fg = c.pink },
-    Macro = { fg = c.pink },
-    PreCondit = { fg = c.pink },
+    PreProc = { fg = c.yellow },
+    Include = { fg = c.yellow },
+    Define = { fg = c.yellow },
+    Macro = { fg = c.yellow },
+    PreCondit = { fg = c.yellow },
 
     Type = { fg = c.gold },
-    StorageClass = { fg = c.pink },
+    StorageClass = { fg = c.blue },
     Structure = { fg = c.pink },
     Typedef = { fg = c.pink },
 
@@ -45,6 +45,12 @@ function M.get(c)
 
     -- SQL-in-string highlight (used by lua/blade-runner/features/sql_strings.lua)
     BladeRunnerSqlKeyword = { fg = c.cream, bold = true },
+
+    -- Keyword balance roles (used by lua/blade-runner/features/keyword_balance.lua)
+    BladeRunnerModifier = { fg = c.blue },
+    BladeRunnerLiteral = { fg = c.yellow },
+    BladeRunnerReceiver = { fg = c.ice, italic = true },
+    BladeRunnerPrimitive = { fg = c.coral },
   }
 end
 

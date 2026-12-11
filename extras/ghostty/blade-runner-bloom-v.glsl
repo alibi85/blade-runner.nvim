@@ -33,7 +33,8 @@ const vec3 BG0_SQ  = BG0 * BG0;
 const vec3 BG1_SQ  = BG1 * BG1;
 
 // Tinted Blade Runner surfaces (excluded from glyph classification)
-const vec3 TINTED_SURFS[14] = vec3[14](
+const int NUM_TINTED_SURFS = 15;
+const vec3 TINTED_SURFS[15] = vec3[15](
     vec3(0.08235, 0.17647, 0.21569), // BG2         #152D37 inline code / subtle cyan tint
     vec3(0.08235, 0.14902, 0.19608), // BG_HEADING  #152632 markdown heading / info tint
     vec3(0.14510, 0.16471, 0.18824), // BG_REGEX    #252A30 regexp span tint
@@ -45,29 +46,30 @@ const vec3 TINTED_SURFS[14] = vec3[14](
     vec3(0.18431, 0.07451, 0.19608), // BG_DIAG_ERR #2F1332 diagnostic error virtual text bg
     vec3(0.18431, 0.19608, 0.12549), // BG_DIAG_WRN #2F3220 diagnostic warning virtual text bg
     vec3(0.08627, 0.20000, 0.35686), // BG_SELECT   #16335B visual selection tint
-    vec3(0.30980, 0.25882, 0.18039), // BG_SEARCH   #4F422E search highlight tint
+    vec3(0.20000, 0.16078, 0.41176), // BG_SEARCH   #332969 search highlight tint
+    vec3(0.56863, 0.11373, 0.37255), // BG_SEARCH_ACT #911D5F active search highlight tint
     vec3(0.21569, 0.14118, 0.21569), // BG_DOC_WRT  #372437 LspReferenceWrite tint
     vec3(0.12941, 0.20784, 0.32549) // BG_MPAREN   #213553 MatchParen / active parameter tint
 );
 
 // Per-token bloom params: x=tol, y=gain/(2*pi*s^2), z=-0.5/s^2, w=moatK (folded at compile time)
 const vec4 TOK_PARM[16] = vec4[16](
-    vec4(0.048, 1.60 / (TWO_PI * (12.00 * BLOOM_SCALE) * (12.00 * BLOOM_SCALE)), -0.5 / ((12.00 * BLOOM_SCALE) * (12.00 * BLOOM_SCALE)), 1.55), // C_TEAL
-    vec4(0.048, 1.60 / (TWO_PI * (12.00 * BLOOM_SCALE) * (12.00 * BLOOM_SCALE)), -0.5 / ((12.00 * BLOOM_SCALE) * (12.00 * BLOOM_SCALE)), 1.55), // C_GRN
-    vec4(0.048, 1.55 / (TWO_PI * (12.00 * BLOOM_SCALE) * (12.00 * BLOOM_SCALE)), -0.5 / ((12.00 * BLOOM_SCALE) * (12.00 * BLOOM_SCALE)), 1.55), // C_CYN
-    vec4(0.048, 0.32 / (TWO_PI * (5.76 * BLOOM_SCALE) * (5.76 * BLOOM_SCALE)), -0.5 / ((5.76 * BLOOM_SCALE) * (5.76 * BLOOM_SCALE)), 1.45), // C_BLUE
-    vec4(0.036, 1.05 / (TWO_PI * (10.80 * BLOOM_SCALE) * (10.80 * BLOOM_SCALE)), -0.5 / ((10.80 * BLOOM_SCALE) * (10.80 * BLOOM_SCALE)), 1.90), // C_YELLOW
-    vec4(0.045, 0.85 / (TWO_PI * (10.08 * BLOOM_SCALE) * (10.08 * BLOOM_SCALE)), -0.5 / ((10.08 * BLOOM_SCALE) * (10.08 * BLOOM_SCALE)), 2.10), // C_GOLD
-    vec4(0.045, 0.82 / (TWO_PI * (10.08 * BLOOM_SCALE) * (10.08 * BLOOM_SCALE)), -0.5 / ((10.08 * BLOOM_SCALE) * (10.08 * BLOOM_SCALE)), 2.10), // C_AMBER
-    vec4(0.048, 1.10 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), -0.5 / ((11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), 1.90), // C_CORAL
-    vec4(0.048, 1.00 / (TWO_PI * (10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE)), -0.5 / ((10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE)), 1.90), // C_WARN
-    vec4(0.045, 1.15 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), -0.5 / ((11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), 1.85), // C_PINK
-    vec4(0.045, 1.15 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), -0.5 / ((11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), 1.85), // C_BRTMAG
-    vec4(0.048, 1.10 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), -0.5 / ((11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), 1.90), // C_RED
-    vec4(0.048, 1.10 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), -0.5 / ((11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), 1.90), // C_ANSIRED
-    vec4(0.026, 1.10 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), -0.5 / ((11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), 1.90), // C_BRTRED
-    vec4(0.048, 1.05 / (TWO_PI * (10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE)), -0.5 / ((10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE)), 1.85), // C_CURSOR
-    vec4(0.048, 1.05 / (TWO_PI * (10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE)), -0.5 / ((10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE)), 1.85) // C_ERR
+    vec4(0.048, 1.40 / (TWO_PI * (9.34 * BLOOM_SCALE) * (9.34 * BLOOM_SCALE)), -0.5 / ((9.34 * BLOOM_SCALE) * (9.34 * BLOOM_SCALE)), 2.42), // C_TEAL
+    vec4(0.048, 1.40 / (TWO_PI * (9.34 * BLOOM_SCALE) * (9.34 * BLOOM_SCALE)), -0.5 / ((9.34 * BLOOM_SCALE) * (9.34 * BLOOM_SCALE)), 2.42), // C_GRN
+    vec4(0.048, 1.40 / (TWO_PI * (9.34 * BLOOM_SCALE) * (9.34 * BLOOM_SCALE)), -0.5 / ((9.34 * BLOOM_SCALE) * (9.34 * BLOOM_SCALE)), 2.42), // C_CYN
+    vec4(0.048, 0.35 / (TWO_PI * (5.64 * BLOOM_SCALE) * (5.64 * BLOOM_SCALE)), -0.5 / ((5.64 * BLOOM_SCALE) * (5.64 * BLOOM_SCALE)), 0.56), // C_BLUE
+    vec4(0.036, 1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), -0.5 / ((9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), 2.78), // C_YELLOW
+    vec4(0.045, 0.93 / (TWO_PI * (8.44 * BLOOM_SCALE) * (8.44 * BLOOM_SCALE)), -0.5 / ((8.44 * BLOOM_SCALE) * (8.44 * BLOOM_SCALE)), 2.73), // C_GOLD
+    vec4(0.045, 0.93 / (TWO_PI * (8.44 * BLOOM_SCALE) * (8.44 * BLOOM_SCALE)), -0.5 / ((8.44 * BLOOM_SCALE) * (8.44 * BLOOM_SCALE)), 2.73), // C_AMBER
+    vec4(0.048, 1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), -0.5 / ((9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), 2.78), // C_CORAL
+    vec4(0.048, 1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), -0.5 / ((9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), 2.78), // C_WARN
+    vec4(0.045, 1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), -0.5 / ((9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), 2.78), // C_PINK
+    vec4(0.045, 1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), -0.5 / ((9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), 2.78), // C_BRTMAG
+    vec4(0.048, 1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), -0.5 / ((9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), 2.78), // C_RED
+    vec4(0.048, 1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), -0.5 / ((9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), 2.78), // C_ANSIRED
+    vec4(0.026, 1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), -0.5 / ((9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), 2.78), // C_BRTRED
+    vec4(0.048, 1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), -0.5 / ((9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), 2.78), // C_CURSOR
+    vec4(0.048, 1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), -0.5 / ((9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), 2.78) // C_ERR
 );
 
 // Precomputed ray vectors (tgt - bg) and inverse squared length (zero runtime divisions)
@@ -219,8 +221,8 @@ bool isBladeRunnerBg(vec3 c) {
     if (nearColor(c, BG0, 0.012)) return true;
     if (nearColor(c, BG1, 0.014)) return true;
     if (nearColor(c, BG_DARK, 0.012)) return true;
-    if (max(c.r, max(c.g, c.b)) > 0.36) return false;
-    for (int i = 0; i < 14; i++) {
+    if (max(c.r, max(c.g, c.b)) > 0.60) return false;
+    for (int i = 0; i < NUM_TINTED_SURFS; i++) {
         if (nearColor(c, TINTED_SURFS[i], 0.020)) return true;
     }
     return false;
@@ -276,9 +278,9 @@ int classifyPixel(vec3 col, bool useLinRay, out float outCov, out bool outBg1) {
     if ((mx - mn) < 0.18 * mx) return -1;
 
     if (nearColor(col, BG1, 0.014)) return -1;
-    if (max(col.r, max(col.g, col.b)) <= 0.36) {
-        for (int i = 0; i < 14; i++) {
-            if (nearColor(col, TINTED_SURFS[i], 0.020)) return -1;
+    if (max(col.r, max(col.g, col.b)) <= 0.60) {
+        for (int i = 0; i < NUM_TINTED_SURFS; i++) {
+            if (nearColor(col, TINTED_SURFS[i], 0.014)) return -1;
         }
     }
 
@@ -350,7 +352,7 @@ float ign(vec2 p) {
 
 const float PACK_SCALE = 10.0;
 const float INV_PACK   = 1.0 / PACK_SCALE;
-const float SIGMA_V    = 11.10 * BLOOM_SCALE;
+const float SIGMA_V    = 8.85 * BLOOM_SCALE;
 const float V_INV2S    = -0.5 / (SIGMA_V * SIGMA_V);
 
 // Compile-time folded vertical Gaussian weights: 2 * INV_PACK * exp((2*m)^2 * V_INV2S)
@@ -498,8 +500,9 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
 
     // Exact-coverage inner moat (skipped mathematically when no glowing stroke is within +/-4px vertically)
     float moatSuppress = 1.0;
+    float paintedMoat = 0.0;
     if (nearTotal > 0.0) {
-        const float MOAT_SIGMA = 1.90 * BLOOM_SCALE;
+        const float MOAT_SIGMA = 1.63 * BLOOM_SCALE;
         const float MOAT_INV2S = 1.0 / (2.0 * MOAT_SIGMA * MOAT_SIGMA);
         float moatSum = 0.0, moatNorm = 0.0, moatKAcc = 0.0;
 
@@ -533,26 +536,27 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
                 }
             }
         } else {
-            // Symmetric 8-tap bilinear moat + cached center covers all 25 pixels of [-2,+2]x[-2,+2]
-            const float MW1 = 2.0 * exp(-2.25 * MOAT_INV2S);
-            const float MW2 = 4.0 * exp(-4.50 * MOAT_INV2S);
-            moatNorm = 1.0 + 4.0 * (MW1 + MW2);
-            if (!baseIsBg) {
-                float cov;
-                int idx = classifyMoat(base.rgb, baseSrgb, isLinear, cov);
-                if (idx >= 0 && cov > 0.001) {
-                    moatSum += cov;
-                    moatKAcc += cov * TOK_PARM[idx].w;
-                }
-            }
-            const vec3 MOAT_8[8] = vec3[8](
-                vec3(-1.5,  0.0, MW1), vec3( 1.5,  0.0, MW1),
-                vec3( 0.0, -1.5, MW1), vec3( 0.0,  1.5, MW1),
-                vec3(-1.5, -1.5, MW2), vec3( 1.5, -1.5, MW2),
-                vec3(-1.5,  1.5, MW2), vec3( 1.5,  1.5, MW2)
+            // Exact 7x7 [-3,+3] Gaussian moat via 16 hardware bilinear taps (zero overlap, matches dense ref)
+            const float MW0 = 0.5;
+            const float MW1 = exp(-1.0 * MOAT_INV2S);
+            const float MW2 = exp(-4.0 * MOAT_INV2S);
+            const float MW3 = exp(-9.0 * MOAT_INV2S);
+            const float WS1 = MW0 + MW1;
+            const float WS2 = MW2 + MW3;
+            const float OX1 = MW1 / WS1;
+            const float OX2 = 2.0 + MW3 / WS2;
+            const float W11 = WS1 * WS1;
+            const float W12 = WS1 * WS2;
+            const float W22 = WS2 * WS2;
+            moatNorm = 4.0 * (W11 + 2.0 * W12 + W22);
+            const vec3 MOAT_16[16] = vec3[16](
+                vec3(-OX1, -OX1, W11), vec3( OX1, -OX1, W11), vec3(-OX1,  OX1, W11), vec3( OX1,  OX1, W11),
+                vec3(-OX2, -OX1, W12), vec3( OX2, -OX1, W12), vec3(-OX2,  OX1, W12), vec3( OX2,  OX1, W12),
+                vec3(-OX1, -OX2, W12), vec3( OX1, -OX2, W12), vec3(-OX1,  OX2, W12), vec3( OX1,  OX2, W12),
+                vec3(-OX2, -OX2, W22), vec3( OX2, -OX2, W22), vec3(-OX2,  OX2, W22), vec3( OX2,  OX2, W22)
             );
-            for (int i = 0; i < 8; i++) {
-                vec3 mt = MOAT_8[i];
+            for (int i = 0; i < 16; i++) {
+                vec3 mt = MOAT_16[i];
                 vec3 sRaw = textureLod(iChannel0, uv + mt.xy * px, 0.0).rgb;
                 if (isLinear) {
                     vec3 dl0 = sRaw - BG0_LIN;
@@ -570,16 +574,20 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         }
 
         float moatDensity = moatSum / moatNorm;
-        float avgMoatK = (moatSum > 0.001) ? (moatKAcc / moatSum) : 1.75;
-        moatSuppress = 1.0 - clamp(moatDensity * avgMoatK, 0.0, 0.90);
+        float avgMoatK = (moatSum > 0.001) ? (moatKAcc / moatSum) : 2.01;
+        moatSuppress = 1.0 - clamp(moatDensity * avgMoatK, 0.0, 1.0);
+        if (baseIsBg && !nearColor(baseSrgb, BG0, 0.012) && !nearColor(baseSrgb, BG1, 0.014)) {
+            paintedMoat = clamp(moatDensity * 2.25, 0.0, 1.0) * 0.90;
+        }
     }
 
     vec3 haloColor = colAccum / max(gainAccum, 1e-5);
-    float haloAlpha = clamp(gainAccum * moatSuppress, 0.0, 0.36);
+    float haloAlpha = clamp(gainAccum * moatSuppress, 0.0, 0.72);
 
     // Subtle IGN dither (+/- 0.5/255) in sRGB space eliminates 8-bit banding in the dark glow tail
     float dither = (ign(fragCoord) - 0.5) / 255.0;
-    vec3 outRgb = mix(baseSrgb, haloColor, haloAlpha * (1.0 - baseCore));
+    vec3 surfaceRgb = (paintedMoat > 0.0) ? mix(baseSrgb, BG0, paintedMoat) : baseSrgb;
+    vec3 outRgb = mix(surfaceRgb, haloColor, haloAlpha * (1.0 - baseCore));
     outRgb += vec3(dither) * step(0.003, haloAlpha);
     outRgb = clamp(outRgb, 0.0, 1.0);
     fragColor = vec4(isLinear ? srgbToLinear(outRgb) : outRgb, 1.0);

@@ -158,7 +158,7 @@ function M.build_helix(palette)
         { "comment.unused", { fg = "fg_disabled", modifiers = { "italic" } } },
 
         { "variable", "fg" },
-        { "variable.builtin", "fg" },
+        { "variable.builtin", { fg = "ice", modifiers = { "italic" } } },
         { "variable.parameter", "fg" },
         { "variable.other.member", "ice" },
         { "variable.other.member.private", "ice" },
@@ -178,11 +178,11 @@ function M.build_helix(palette)
         { "keyword.control.return", "pink" },
         { "keyword.control.exception", "pink" },
         { "keyword.operator", "pink" },
-        { "keyword.directive", "pink" },
+        { "keyword.directive", "yellow" },
         { "keyword.function", "pink" },
         { "keyword.storage", "pink" },
         { "keyword.storage.type", "pink" },
-        { "keyword.storage.modifier", "pink" },
+        { "keyword.storage.modifier", "blue" },
 
         { "operator", "blue" },
 
@@ -470,8 +470,23 @@ function M.build_tmtheme(c)
     },
     {
       name = "Keywords, Control Flow, Storage & Imports",
-      scope = "keyword, keyword.control, keyword.other, storage, storage.type, storage.modifier, meta.preprocessor, entity.name.function.preprocessor",
+      scope = "keyword, keyword.control, keyword.other, storage, storage.type",
       settings = { foreground = c.pink },
+    },
+    {
+      name = "Storage Modifiers & Exports",
+      scope = "storage.modifier, keyword.control.export",
+      settings = { foreground = c.blue },
+    },
+    {
+      name = "Preprocessor Directives",
+      scope = "meta.preprocessor, entity.name.function.preprocessor, keyword.control.directive",
+      settings = { foreground = c.yellow },
+    },
+    {
+      name = "Special Language Variables (self, this, super)",
+      scope = "variable.language, variable.language.this, variable.language.self, variable.language.super",
+      settings = { foreground = c.ice, fontStyle = "italic" },
     },
     {
       name = "Operators",

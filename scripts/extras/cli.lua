@@ -69,7 +69,7 @@ function M.build_tmux(p, write_file)
     "# Copy mode & selection",
     string.format('set -g mode-style "bg=%s,fg=%s,bold"', p.selection, p.amber),
     string.format('set -g copy-mode-match-style "bg=%s,fg=%s"', p.search_bg, p.fg),
-    string.format('set -g copy-mode-current-match-style "bg=%s,fg=%s,bold"', p.amber, p.bg),
+    string.format('set -g copy-mode-current-match-style "bg=%s,fg=%s,bold"', p.search_active_bg, p.fg),
     string.format('set -g copy-mode-mark-style "bg=%s,fg=%s,bold"', p.pink, p.bg),
     "",
     "# Messages & command prompt",

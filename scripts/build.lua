@@ -295,29 +295,32 @@ local function build_bloom_shader()
     { "BG_DIAG_WRN", palette.diag_warn_bg, "diagnostic warning virtual text bg" },
     { "BG_SELECT", palette.selection, "visual selection tint" },
     { "BG_SEARCH", palette.search_bg, "search highlight tint" },
+    { "BG_SEARCH_ACT", palette.search_active_bg, "active search highlight tint" },
     { "BG_DOC_WRT", palette.doc_write_bg, "LspReferenceWrite tint" },
     { "BG_MPAREN", palette.match_paren_bg, "MatchParen / active parameter tint" },
   }
   -- Ordered by RGB hue sector relative to BG0:
   -- [0..2] Teal/Green/Cyan, [3] Blue, [4..6] Yellow/Gold/Amber, [7..8] Coral/Warn, [9..15] Pink/Red/Magenta
-  -- Fields: { name, hex, tol, outerGain, outerSigma2x, moatK, comment }
+  -- Programmatically calibrated against Blade Runner Zed v1.300 (MesloGlow sbix) at 2x Retina.
+  -- Fields: { name, hex, haloHex, tol, outerGain, outerSigma2x, moatK, comment }
+  local SIGMA_V = 8.85
   local glowing_tokens = {
-    { "C_TEAL",    palette.teal,     0.048, 1.60, 12.00, 1.55, "functions / methods / headings (Widest 490)" },
-    { "C_GRN",     palette.ansi[2],  0.048, 1.60, 12.00, 1.55, "ANSI green (Widest 490)" },
-    { "C_CYN",     palette.ansi[6],  0.048, 1.55, 12.00, 1.55, "ANSI cyan (Widest 490)" },
-    { "C_BLUE",    palette.blue,     0.048, 0.32,  5.76, 1.45, "operators / brackets (Shimmer 460)" },
-    { "C_YELLOW",  palette.yellow,   0.036, 1.05, 10.80, 1.90, "builtins / booleans / attributes / escapes (Strong 475)" },
-    { "C_GOLD",    palette.gold,     0.045, 0.85, 10.08, 2.10, "types / interfaces (Balanced 470)" },
-    { "C_AMBER",   palette.amber,    0.045, 0.82, 10.08, 2.10, "ANSI yellow / active line nr (Balanced 470)" },
-    { "C_CORAL",   palette.coral,    0.048, 1.10, 11.04, 1.90, "built-in types / bold (Strong 475)" },
-    { "C_WARN",    palette.warning,  0.048, 1.00, 10.50, 1.90, "diagnostic warning (Strong 475)" },
-    { "C_PINK",    palette.pink,     0.045, 1.15, 11.04, 1.85, "keywords (Strong 475)" },
-    { "C_BRTMAG",  palette.ansi[13], 0.045, 1.15, 11.04, 1.85, "ANSI bright magenta (Strong 475)" },
-    { "C_RED",     palette.red,      0.048, 1.10, 11.04, 1.90, "numbers / italic / crimson (Strong 475)" },
-    { "C_ANSIRED", palette.ansi[1],  0.048, 1.10, 11.04, 1.90, "ANSI red (Strong 475)" },
-    { "C_BRTRED",  palette.ansi[9],  0.026, 1.10, 11.04, 1.90, "ANSI bright red (Strong 475; tol=0.026 keeps #FF6090 crisp)" },
-    { "C_CURSOR",  palette.cursor,   0.048, 1.05, 10.50, 1.85, "cursor / ANSI magenta (Strong 475)" },
-    { "C_ERR",     palette.error,    0.048, 1.05, 10.50, 1.85, "diagnostic error (Strong 475)" },
+    { "C_TEAL",    palette.teal,     "#65FFBC", 0.048, 1.40,  9.34, 2.42, "functions / methods / headings (Widest 495)" },
+    { "C_GRN",     palette.ansi[2],  "#2CFFA2", 0.048, 1.40,  9.34, 2.42, "ANSI green (Widest 495)" },
+    { "C_CYN",     palette.ansi[6],  "#1AFFE8", 0.048, 1.40,  9.34, 2.42, "ANSI cyan (Widest 495)" },
+    { "C_BLUE",    palette.blue,     "#4299FF", 0.048, 0.35,  5.64, 0.56, "operators / brackets (Shimmer 460)" },
+    { "C_YELLOW",  palette.yellow,   "#FFEB6D", 0.036, 1.21,  9.18, 2.78, "builtins / booleans / attributes / escapes (Strong 490)" },
+    { "C_GOLD",    palette.gold,     "#FFB85F", 0.045, 0.93,  8.44, 2.73, "types / interfaces (Balanced 470)" },
+    { "C_AMBER",   palette.amber,    "#FF9D31", 0.045, 0.93,  8.44, 2.73, "ANSI yellow / active line nr (Balanced 470)" },
+    { "C_CORAL",   palette.coral,    "#FF664A", 0.048, 1.21,  9.18, 2.78, "built-in types / bold (Strong 485)" },
+    { "C_WARN",    palette.warning,  "#FF3123", 0.048, 1.21,  9.18, 2.78, "diagnostic warning (Strong 485)" },
+    { "C_PINK",    palette.pink,     "#FF627B", 0.045, 1.21,  9.18, 2.78, "keywords (Strong 475)" },
+    { "C_BRTMAG",  palette.ansi[13], "#FF627B", 0.045, 1.21,  9.18, 2.78, "ANSI bright magenta (Strong 475)" },
+    { "C_RED",     palette.red,      "#FF3745", 0.048, 1.21,  9.18, 2.78, "numbers / italic / crimson (Strong 480)" },
+    { "C_ANSIRED", palette.ansi[1],  "#FF1D40", 0.048, 1.21,  9.18, 2.78, "ANSI red (Strong 480)" },
+    { "C_BRTRED",  palette.ansi[9],  "#FF664A", 0.026, 1.21,  9.18, 2.78, "ANSI bright red (Strong 485; tol=0.026 keeps #FF6090 crisp)" },
+    { "C_CURSOR",  palette.cursor,   "#FF1F4C", 0.048, 1.21,  9.18, 2.78, "cursor / ANSI magenta (Strong 475)" },
+    { "C_ERR",     palette.error,    "#FF1530", 0.048, 1.21,  9.18, 2.78, "diagnostic error (Strong 480)" },
   }
 
   local lines = {
@@ -333,6 +336,7 @@ local function build_bloom_shader()
   lines[#lines + 1] = "const vec3 BG1_SQ  = BG1 * BG1;"
   lines[#lines + 1] = ""
   lines[#lines + 1] = "// Tinted Blade Runner surfaces (excluded from glyph classification)"
+  lines[#lines + 1] = string.format("const int NUM_TINTED_SURFS = %d;", #surfaces_tinted)
   lines[#lines + 1] = string.format("const vec3 TINTED_SURFS[%d] = vec3[%d](", #surfaces_tinted, #surfaces_tinted)
   for i, item in ipairs(surfaces_tinted) do
     local comma = (i < #surfaces_tinted) and "," or ""
@@ -340,12 +344,12 @@ local function build_bloom_shader()
   end
   lines[#lines + 1] = ");"
   lines[#lines + 1] = ""
-  lines[#lines + 1] = "// Glowing Blade Runner tokens ordered by RGB hue sector relative to BG0:"
+  lines[#lines + 1] = "// Glowing Blade Runner halo colors (VS Code linear-light-compensated shadowHex) ordered by RGB hue sector:"
   lines[#lines + 1] = "// [0..2] Teal/Green/Cyan, [3] Blue, [4..6] Yellow/Gold/Amber, [7..8] Coral/Warn, [9..15] Pink/Red/Magenta"
-  lines[#lines + 1] = string.format("const vec3 TOK_RGB[%d] = vec3[%d](", #glowing_tokens, #glowing_tokens)
+  lines[#lines + 1] = string.format("const vec3 TOK_HALO[%d] = vec3[%d](", #glowing_tokens, #glowing_tokens)
   for i, item in ipairs(glowing_tokens) do
     local comma = (i < #glowing_tokens) and "," or ""
-    lines[#lines + 1] = string.format("    %s%s // %-9s %s %s", vec3_srgb(item[2]), comma, item[1], item[2], item[7])
+    lines[#lines + 1] = string.format("    %s%s // %-9s %s -> %s %s", vec3_srgb(item[3]), comma, item[1], item[2], item[3], item[8])
   end
   lines[#lines + 1] = ");"
   lines[#lines + 1] = ""
@@ -355,7 +359,7 @@ local function build_bloom_shader()
     local comma = (i < #glowing_tokens) and "," or ""
     lines[#lines + 1] = string.format(
       "    vec4(%.3f, %.2f / (TWO_PI * (%.2f * BLOOM_SCALE) * (%.2f * BLOOM_SCALE)), -0.5 / ((%.2f * BLOOM_SCALE) * (%.2f * BLOOM_SCALE)), %.2f)%s // %s",
-      item[3], item[4], item[5], item[5], item[5], item[5], item[6], comma, item[1]
+      item[4], item[5], item[6], item[6], item[6], item[6], item[7], comma, item[1]
     )
   end
   lines[#lines + 1] = ");"
@@ -365,8 +369,8 @@ local function build_bloom_shader()
   for i, item in ipairs(glowing_tokens) do
     local comma = (i < #glowing_tokens) and "," or ""
     lines[#lines + 1] = string.format(
-      "    2.0 * (%.2f / (TWO_PI * (%.2f * BLOOM_SCALE) * (%.2f * BLOOM_SCALE))) * (%.2f / 11.10)%s // %s",
-      item[4], item[5], item[5], item[5], comma, item[1]
+      "    2.0 * (%.2f / (TWO_PI * (%.2f * BLOOM_SCALE) * (%.2f * BLOOM_SCALE))) * (%.2f / %.2f)%s // %s",
+      item[5], item[6], item[6], item[6], SIGMA_V, comma, item[1]
     )
   end
   lines[#lines + 1] = ");"
@@ -398,12 +402,12 @@ local function build_bloom_shader()
   local lines_v = {}
   local skip_array = false
   for _, l in ipairs(lines) do
-    if l:find("^// Glowing Blade Runner tokens")
+    if l:find("^// Glowing Blade Runner halo colors")
       or l:find("^// %[0%.%.2%] Teal")
       or l:find("^// Precomputed horizontal pass weight")
     then
       -- keep only in -h (Pass 2 does not emit horizontal weights or RGB table)
-    elseif l:find("^const vec3 TOK_RGB%[")
+    elseif l:find("^const vec3 TOK_HALO%[")
       or l:find("^const float TOK_HGAIN%[")
     then
       skip_array = true

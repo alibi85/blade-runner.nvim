@@ -73,6 +73,11 @@ function M.get(c)
     tomlTable = { fg = c.gold },
 
     -- Python
+    pythonInclude = { fg = c.pink },
+    pythonClass = { fg = c.gold },
+    pythonExceptions = { fg = c.gold },
+    pythonClassVar = { fg = c.ice, italic = true },
+    pythonSelf = { fg = c.ice, italic = true },
     pythonBuiltin = { fg = c.yellow },
     pythonBoolean = { fg = c.yellow },
     pythonConstant = { fg = c.yellow },
@@ -81,6 +86,8 @@ function M.get(c)
     pythonDecoratorName = { fg = c.yellow, italic = true },
 
     -- Rust
+    rustStorage = { fg = c.pink },
+    rustSelf = { fg = c.ice, italic = true },
     rustType = { fg = c.coral },
     rustTrait = { fg = c.gold },
     rustDeriveTrait = { fg = c.gold },
@@ -90,7 +97,20 @@ function M.get(c)
     rustAttribute = { fg = c.yellow, italic = true },
     rustDerive = { fg = c.yellow, italic = true },
 
-    -- TypeScript
+    -- TypeScript / JavaScript
+    typescriptExport = { fg = c.blue },
+    typescriptAccessibilityModifier = { fg = c.blue },
+    typescriptReadonlyModifier = { fg = c.blue },
+    typescriptVariable = { fg = c.blue },
+    typescriptIdentifier = { fg = c.ice, italic = true },
+    typescriptFuncCallArg = { fg = c.fg },
+    typescriptDOMFormProp = { fg = c.ice },
+    typescriptConsoleMethod = { fg = c.teal },
+    typescriptObjectMethod = { fg = c.teal },
+    typescriptStringMethod = { fg = c.teal },
+    javascriptExport = { fg = c.blue },
+    javascriptVariable = { fg = c.blue },
+    javascriptIdentifier = { fg = c.ice, italic = true },
     typescriptPredefinedType = { fg = c.coral },
     typescriptInterfaceName = { fg = c.gold },
     typescriptTypeReference = { fg = c.gold },
@@ -105,6 +125,37 @@ function M.get(c)
     typescriptBraces = { fg = c.blue },
     typescriptParens = { fg = c.blue },
     typescriptRegexpString = { fg = c.yellow, bg = c.regex_bg },
+
+    -- PHP
+    phpDefine = { fg = c.pink },
+    phpSpecialFunction = { fg = c.teal },
+    phpStorageClass = { fg = c.blue },
+    phpDocTags = { fg = c.yellow, italic = true },
+    phpDocCustomTags = { fg = c.yellow, italic = true },
+
+    -- C / C++
+    cInclude = { fg = c.yellow },
+    cDefine = { fg = c.yellow },
+    cPreProc = { fg = c.yellow },
+    cPreCondit = { fg = c.yellow },
+    cStorageClass = { fg = c.blue },
+    cppStorageClass = { fg = c.blue },
+    cppModifier = { fg = c.blue },
+
+    -- C#
+    csStorage = { fg = c.pink },
+    csModifier = { fg = c.blue },
+    csAccessModifier = { fg = c.blue },
+    csPreCondit = { fg = c.yellow },
+    csPreProc = { fg = c.yellow },
+    csType = { fg = c.coral },
+
+    -- Ruby
+    rubyDefine = { fg = c.pink },
+    rubyInstanceVariable = { fg = c.ice },
+    rubyClassVariable = { fg = c.ice },
+    rubyPseudoVariable = { fg = c.ice, italic = true },
+    rubyBoolean = { fg = c.yellow },
 
     -- HTML / CSS / Lua
     htmlTagName = { fg = c.teal },

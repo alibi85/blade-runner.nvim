@@ -47,7 +47,7 @@
         <key>findHighlightForeground</key>
         <string>#101520</string>
         <key>highlight</key>
-        <string>#4F422E</string>
+        <string>#332969</string>
         <key>highlightForeground</key>
         <string>#E8EEF5</string>
         <key>bracketsForeground</key>
@@ -159,11 +159,46 @@
       <key>name</key>
       <string>Keywords, Control Flow, Storage &amp; Imports</string>
       <key>scope</key>
-      <string>keyword, keyword.control, keyword.other, storage, storage.type, storage.modifier, meta.preprocessor, entity.name.function.preprocessor</string>
+      <string>keyword, keyword.control, keyword.other, storage, storage.type</string>
       <key>settings</key>
       <dict>
         <key>foreground</key>
         <string>#FF83A8</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>name</key>
+      <string>Storage Modifiers &amp; Exports</string>
+      <key>scope</key>
+      <string>storage.modifier, keyword.control.export</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#55A2FF</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>name</key>
+      <string>Preprocessor Directives</string>
+      <key>scope</key>
+      <string>meta.preprocessor, entity.name.function.preprocessor, keyword.control.directive</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#FEF998</string>
+      </dict>
+    </dict>
+    <dict>
+      <key>name</key>
+      <string>Special Language Variables (self, this, super)</string>
+      <key>scope</key>
+      <string>variable.language, variable.language.this, variable.language.self, variable.language.super</string>
+      <key>settings</key>
+      <dict>
+        <key>foreground</key>
+        <string>#AEE6FC</string>
+        <key>fontStyle</key>
+        <string>italic</string>
       </dict>
     </dict>
     <dict>

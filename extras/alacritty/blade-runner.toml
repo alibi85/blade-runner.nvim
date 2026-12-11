@@ -21,11 +21,11 @@ background = "#1858A8"
 
 [colors.search.matches]
 foreground = "#E8EEF5"
-background = "#4F422E"
+background = "#332969"
 
 [colors.search.focused_match]
-foreground = "#141A28"
-background = "#F0B040"
+foreground = "#E8EEF5"
+background = "#911D5F"
 
 [colors.hints.start]
 foreground = "#141A28"
