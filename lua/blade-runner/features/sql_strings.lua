@@ -63,13 +63,22 @@ local ESCAPE_DELIM_CHARS = {
   n = true, t = true, r = true, ["0"] = true, a = true, b = true, f = true, v = true,
 }
 
-local function collect_excluded(node, out)
-  for child in node:iter_children() do
-    if EXCLUDED_CHILD_NODES[child:type()] then
-      local sr, sc, er, ec = child:range()
-      out[#out + 1] = { sr, sc, er, ec }
-    else
-      collect_excluded(child, out)
+local set_extmark = vim.api.nvim_buf_set_extmark
+
+local function collect_excluded(node, out, min_row, max_row)
+  local count = node:child_count()
+  for i = 0, count - 1 do
+    local child = node:child(i)
+    local sr, sc, er, ec = child:range()
+    if sr > max_row then
+      break
+    end
+    if er >= min_row then
+      if EXCLUDED_CHILD_NODES[child:type()] then
+        out[#out + 1] = { sr, sc, er, ec }
+      elseif child:child_count() > 0 then
+        collect_excluded(child, out, min_row, max_row)
+      end
     end
   end
 end
@@ -98,44 +107,100 @@ local function preceded_by_escape(line, s)
   end
   local bs = 0
   local i = s - 2
-  while i >= 1 and line:sub(i, i) == "\\" do
+  while i >= 1 and line:byte(i) == 92 do
     bs = bs + 1
     i = i - 1
   end
   return (bs % 2) == 1
 end
 
-local function highlight_sql_in_range(buf, ns, sr, sc, er, ec, excluded)
-  local lines = vim.api.nvim_buf_get_lines(buf, sr, er + 1, false)
-  for i, line in ipairs(lines) do
-    local row = sr + i - 1
-    local col_start = (row == sr) and (sc + 1) or 1
-    local col_end = (row == er) and ec or #line
-    if col_end >= col_start then
-      local pos = col_start
-      while pos <= col_end do
-        local s, e = line:find("[A-Z][A-Z0-9_]*", pos)
-        if not s or s > col_end then
-          break
+local function is_word_byte(b)
+  return (b >= 65 and b <= 90) or (b >= 97 and b <= 122) or (b >= 48 and b <= 57) or b == 95
+end
+
+local function highlight_sql_in_range(buf, ns, range_lines, base_row, sr, sc, er, ec, excluded, clip_start, clip_end)
+  local r0 = sr > clip_start and sr or clip_start
+  local r1 = er < clip_end and er or clip_end
+  local has_excluded = #excluded > 0
+  for row = r0, r1 do
+    local line = range_lines[row - base_row + 1]
+    if line and line:find("[A-Z]") then
+      local llen = #line
+      local col_start = (row == sr) and (sc + 1) or 1
+      local col_end = (row == er) and ec or llen
+      if col_end >= col_start then
+        local pos = col_start
+        while pos <= col_end do
+          local s, e = line:find("[A-Z][A-Z0-9_]*", pos)
+          if not s or s > col_end then
+            break
+          end
+          if e > col_end then
+            e = col_end
+          end
+          local word = line:sub(s, e)
+          if SQL_KEYWORDS[word] then
+            local prev_ok = (s == 1) or (not is_word_byte(line:byte(s - 1))) or preceded_by_escape(line, s)
+            local next_ok = (e >= llen) or (not is_word_byte(line:byte(e + 1)))
+            if prev_ok and next_ok and (not has_excluded or not overlaps_excluded(excluded, row, s - 1, e)) then
+              set_extmark(buf, ns, row, s - 1, {
+                end_row = row,
+                end_col = e,
+                hl_group = "BladeRunnerSqlKeyword",
+                priority = 180,
+              })
+            end
+          end
+          pos = e + 1
         end
-        if e > col_end then
-          e = col_end
-        end
-        local word = line:sub(s, e)
-        local prev_c = s > 1 and line:sub(s - 1, s - 1) or ""
-        local next_c = e < #line and line:sub(e + 1, e + 1) or ""
-        local prev_ok = (not prev_c:match("[%w_]")) or preceded_by_escape(line, s)
-        local next_ok = not next_c:match("[%w_]")
-        if SQL_KEYWORDS[word] and prev_ok and next_ok and not overlaps_excluded(excluded, row, s - 1, e) then
-          vim.api.nvim_buf_set_extmark(buf, ns, row, s - 1, {
-            end_row = row,
-            end_col = e,
-            hl_group = "BladeRunnerSqlKeyword",
-            priority = 180,
-          })
-        end
-        pos = e + 1
       end
+    end
+  end
+end
+
+-- Binary-search first child whose end_row >= start_row on large sibling lists (O(log N)).
+local function first_overlapping_child(node, count, start_row)
+  if count <= 32 then
+    return 0
+  end
+  local lo, hi = 0, count - 1
+  local ans = count
+  while lo <= hi do
+    local mid = math.floor((lo + hi) * 0.5)
+    local _, _, mer, _ = node:child(mid):range()
+    if mer >= start_row then
+      ans = mid
+      hi = mid - 1
+    else
+      lo = mid + 1
+    end
+  end
+  return ans
+end
+
+local function walk_range(buf, ns, range_lines, base_row, node, start_row, end_row)
+  if STRING_NODES[node:type()] then
+    local sr, sc, er, ec = node:range()
+    local excluded = {}
+    if node:child_count() > 0 then
+      collect_excluded(node, excluded, start_row, end_row)
+    end
+    highlight_sql_in_range(buf, ns, range_lines, base_row, sr, sc, er, ec, excluded, start_row, end_row)
+    return
+  end
+  local count = node:child_count()
+  if count == 0 then
+    return
+  end
+  local idx = first_overlapping_child(node, count, start_row)
+  for i = idx, count - 1 do
+    local child = node:child(i)
+    local csr, _, cer, _ = child:range()
+    if csr > end_row then
+      break
+    end
+    if cer >= start_row then
+      walk_range(buf, ns, range_lines, base_row, child, start_row, end_row)
     end
   end
 end
@@ -143,30 +208,35 @@ end
 return util.new_buf_feature({
   namespace = "blade_runner_sql_strings",
   augroup = "BladeRunnerSqlStrings",
-  update = function(buf, ns)
+  update = function(buf, ns, ranges)
+    if vim.bo[buf].filetype == "" then
+      return
+    end
     local ok, parser = pcall(vim.treesitter.get_parser, buf)
     if not ok or not parser then
       return
     end
-    pcall(parser.parse, parser, true)
-
-    local function walk(node)
-      if STRING_NODES[node:type()] then
-        local sr, sc, er, ec = node:range()
-        local excluded = {}
-        collect_excluded(node, excluded)
-        highlight_sql_in_range(buf, ns, sr, sc, er, ec, excluded)
-        return
-      end
-      for child in node:iter_children() do
-        walk(child)
-      end
+    if not ranges then
+      ranges = { { 0, vim.api.nvim_buf_line_count(buf) - 1 } }
+    end
+    local lines_by_range = {}
+    for i = 1, #ranges do
+      local r = ranges[i]
+      pcall(parser.parse, parser, { r[1], r[2] + 1 })
+      lines_by_range[i] = vim.api.nvim_buf_get_lines(buf, r[1], r[2] + 1, false)
     end
 
     parser:for_each_tree(function(tree)
       local root = tree:root()
-      if root then
-        walk(root)
+      if not root then
+        return
+      end
+      local rsr, _, rer, _ = root:range()
+      for i = 1, #ranges do
+        local sr, er = ranges[i][1], ranges[i][2]
+        if rer >= sr and rsr <= er then
+          walk_range(buf, ns, lines_by_range[i], sr, root, sr, er)
+        end
       end
     end)
   end,
