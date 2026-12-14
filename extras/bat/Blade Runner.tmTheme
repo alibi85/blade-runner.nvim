@@ -21,7 +21,7 @@
         <key>foreground</key>
         <string>#E8EEF5</string>
         <key>caret</key>
-        <string>#FF2870</string>
+        <string>#E8EEF5</string>
         <key>invisibles</key>
         <string>#283242</string>
         <key>lineHighlight</key>
@@ -47,7 +47,7 @@
         <key>findHighlightForeground</key>
         <string>#101520</string>
         <key>highlight</key>
-        <string>#332969</string>
+        <string>#333C4B</string>
         <key>highlightForeground</key>
         <string>#E8EEF5</string>
         <key>bracketsForeground</key>

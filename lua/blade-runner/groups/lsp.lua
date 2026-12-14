@@ -10,6 +10,8 @@ function M.get(c, opts)
     DiagnosticInfo = { fg = c.info },
     DiagnosticHint = { fg = c.hint },
     DiagnosticOk = { fg = c.teal },
+    DiagnosticUnnecessary = { fg = c.fg_dim },
+    DiagnosticDeprecated = { fg = c.fg_dim, strikethrough = true },
     DiagnosticVirtualTextError = { fg = c.error, bg = c.diag_error_bg },
     DiagnosticVirtualTextWarn = { fg = c.warning, bg = c.diag_warn_bg },
     DiagnosticVirtualTextInfo = { fg = c.info, bg = c.diag_info_bg },
@@ -61,6 +63,7 @@ function M.get(c, opts)
     ["@lsp.typemod.type.defaultLibrary"] = { link = "@type.builtin" },
     ["@lsp.typemod.variable.defaultLibrary"] = { link = "@constant.builtin" },
     ["@lsp.typemod.variable.readonly"] = { link = "@constant" },
+    ["@lsp.mod.deprecated"] = { fg = c.fg_dim, strikethrough = true },
   }
 end
 

@@ -2,7 +2,7 @@
   "name": "Blade Runner",
   "background": "#141A28",
   "foreground": "#E8EEF5",
-  "cursorColor": "#FF2870",
+  "cursorColor": "#E8EEF5",
   "selectionBackground": "#1858A8",
   "black": "#3B4658",
   "red": "#F2245C",

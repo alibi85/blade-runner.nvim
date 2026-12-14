@@ -46,30 +46,30 @@ const vec3 TINTED_SURFS[15] = vec3[15](
     vec3(0.18431, 0.07451, 0.19608), // BG_DIAG_ERR #2F1332 diagnostic error virtual text bg
     vec3(0.18431, 0.19608, 0.12549), // BG_DIAG_WRN #2F3220 diagnostic warning virtual text bg
     vec3(0.08627, 0.20000, 0.35686), // BG_SELECT   #16335B visual selection tint
-    vec3(0.20000, 0.16078, 0.41176), // BG_SEARCH   #332969 search highlight tint
-    vec3(0.56863, 0.11373, 0.37255), // BG_SEARCH_ACT #911D5F active search highlight tint
+    vec3(0.20000, 0.23529, 0.29412), // BG_SEARCH   #333C4B search highlight tint
+    vec3(0.08627, 0.20000, 0.35686), // BG_SEARCH_ACT #16335B active search highlight tint
     vec3(0.21569, 0.14118, 0.21569), // BG_DOC_WRT  #372437 LspReferenceWrite tint
     vec3(0.12941, 0.20784, 0.32549) // BG_MPAREN   #213553 MatchParen / active parameter tint
 );
 
 // Per-token bloom params: x=tol, y=gain/(2*pi*s^2), z=-0.5/s^2, w=moatK (folded at compile time)
 const vec4 TOK_PARM[16] = vec4[16](
-    vec4(0.048, 1.40 / (TWO_PI * (9.34 * BLOOM_SCALE) * (9.34 * BLOOM_SCALE)), -0.5 / ((9.34 * BLOOM_SCALE) * (9.34 * BLOOM_SCALE)), 2.42), // C_TEAL
-    vec4(0.048, 1.40 / (TWO_PI * (9.34 * BLOOM_SCALE) * (9.34 * BLOOM_SCALE)), -0.5 / ((9.34 * BLOOM_SCALE) * (9.34 * BLOOM_SCALE)), 2.42), // C_GRN
-    vec4(0.048, 1.40 / (TWO_PI * (9.34 * BLOOM_SCALE) * (9.34 * BLOOM_SCALE)), -0.5 / ((9.34 * BLOOM_SCALE) * (9.34 * BLOOM_SCALE)), 2.42), // C_CYN
-    vec4(0.048, 0.35 / (TWO_PI * (5.64 * BLOOM_SCALE) * (5.64 * BLOOM_SCALE)), -0.5 / ((5.64 * BLOOM_SCALE) * (5.64 * BLOOM_SCALE)), 0.56), // C_BLUE
-    vec4(0.036, 1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), -0.5 / ((9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), 2.78), // C_YELLOW
-    vec4(0.045, 0.93 / (TWO_PI * (8.44 * BLOOM_SCALE) * (8.44 * BLOOM_SCALE)), -0.5 / ((8.44 * BLOOM_SCALE) * (8.44 * BLOOM_SCALE)), 2.73), // C_GOLD
-    vec4(0.045, 0.93 / (TWO_PI * (8.44 * BLOOM_SCALE) * (8.44 * BLOOM_SCALE)), -0.5 / ((8.44 * BLOOM_SCALE) * (8.44 * BLOOM_SCALE)), 2.73), // C_AMBER
-    vec4(0.048, 1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), -0.5 / ((9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), 2.78), // C_CORAL
-    vec4(0.048, 1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), -0.5 / ((9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), 2.78), // C_WARN
-    vec4(0.045, 1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), -0.5 / ((9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), 2.78), // C_PINK
-    vec4(0.045, 1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), -0.5 / ((9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), 2.78), // C_BRTMAG
-    vec4(0.048, 1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), -0.5 / ((9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), 2.78), // C_RED
-    vec4(0.048, 1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), -0.5 / ((9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), 2.78), // C_ANSIRED
-    vec4(0.026, 1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), -0.5 / ((9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), 2.78), // C_BRTRED
-    vec4(0.048, 1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), -0.5 / ((9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), 2.78), // C_CURSOR
-    vec4(0.048, 1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), -0.5 / ((9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), 2.78) // C_ERR
+    vec4(0.048, 1.20 / (TWO_PI * (12.00 * BLOOM_SCALE) * (12.00 * BLOOM_SCALE)), -0.5 / ((12.00 * BLOOM_SCALE) * (12.00 * BLOOM_SCALE)), 1.55), // C_TEAL
+    vec4(0.048, 1.20 / (TWO_PI * (12.00 * BLOOM_SCALE) * (12.00 * BLOOM_SCALE)), -0.5 / ((12.00 * BLOOM_SCALE) * (12.00 * BLOOM_SCALE)), 1.55), // C_GRN
+    vec4(0.048, 1.16 / (TWO_PI * (12.00 * BLOOM_SCALE) * (12.00 * BLOOM_SCALE)), -0.5 / ((12.00 * BLOOM_SCALE) * (12.00 * BLOOM_SCALE)), 1.55), // C_CYN
+    vec4(0.048, 0.30 / (TWO_PI * (5.76 * BLOOM_SCALE) * (5.76 * BLOOM_SCALE)), -0.5 / ((5.76 * BLOOM_SCALE) * (5.76 * BLOOM_SCALE)), 1.45), // C_BLUE
+    vec4(0.036, 0.80 / (TWO_PI * (10.80 * BLOOM_SCALE) * (10.80 * BLOOM_SCALE)), -0.5 / ((10.80 * BLOOM_SCALE) * (10.80 * BLOOM_SCALE)), 1.90), // C_YELLOW
+    vec4(0.045, 0.65 / (TWO_PI * (10.08 * BLOOM_SCALE) * (10.08 * BLOOM_SCALE)), -0.5 / ((10.08 * BLOOM_SCALE) * (10.08 * BLOOM_SCALE)), 2.10), // C_GOLD
+    vec4(0.045, 0.62 / (TWO_PI * (10.08 * BLOOM_SCALE) * (10.08 * BLOOM_SCALE)), -0.5 / ((10.08 * BLOOM_SCALE) * (10.08 * BLOOM_SCALE)), 2.10), // C_AMBER
+    vec4(0.048, 0.82 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), -0.5 / ((11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), 1.90), // C_CORAL
+    vec4(0.048, 0.75 / (TWO_PI * (10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE)), -0.5 / ((10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE)), 1.90), // C_WARN
+    vec4(0.045, 0.86 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), -0.5 / ((11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), 1.85), // C_PINK
+    vec4(0.045, 0.86 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), -0.5 / ((11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), 1.85), // C_BRTMAG
+    vec4(0.048, 0.82 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), -0.5 / ((11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), 1.90), // C_RED
+    vec4(0.048, 0.82 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), -0.5 / ((11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), 1.90), // C_ANSIRED
+    vec4(0.026, 0.82 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), -0.5 / ((11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), 1.90), // C_BRTRED
+    vec4(0.048, 0.80 / (TWO_PI * (10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE)), -0.5 / ((10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE)), 1.85), // C_CURSOR
+    vec4(0.048, 0.80 / (TWO_PI * (10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE)), -0.5 / ((10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE)), 1.85) // C_ERR
 );
 
 // Precomputed ray vectors (tgt - bg) and inverse squared length (zero runtime divisions)
@@ -352,7 +352,7 @@ float ign(vec2 p) {
 
 const float PACK_SCALE = 10.0;
 const float INV_PACK   = 1.0 / PACK_SCALE;
-const float SIGMA_V    = 8.85 * BLOOM_SCALE;
+const float SIGMA_V    = 11.10 * BLOOM_SCALE;
 const float V_INV2S    = -0.5 / (SIGMA_V * SIGMA_V);
 
 // Compile-time folded vertical Gaussian weights: 2 * INV_PACK * exp((2*m)^2 * V_INV2S)
@@ -502,7 +502,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float moatSuppress = 1.0;
     float paintedMoat = 0.0;
     if (nearTotal > 0.0) {
-        const float MOAT_SIGMA = 1.63 * BLOOM_SCALE;
+        const float MOAT_SIGMA = 1.90 * BLOOM_SCALE;
         const float MOAT_INV2S = 1.0 / (2.0 * MOAT_SIGMA * MOAT_SIGMA);
         float moatSum = 0.0, moatNorm = 0.0, moatKAcc = 0.0;
 
@@ -574,15 +574,15 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         }
 
         float moatDensity = moatSum / moatNorm;
-        float avgMoatK = (moatSum > 0.001) ? (moatKAcc / moatSum) : 2.01;
-        moatSuppress = 1.0 - clamp(moatDensity * avgMoatK, 0.0, 1.0);
+        float avgMoatK = (moatSum > 0.001) ? (moatKAcc / moatSum) : 1.75;
+        moatSuppress = 1.0 - clamp(moatDensity * avgMoatK, 0.0, 0.90);
         if (baseIsBg && !nearColor(baseSrgb, BG0, 0.012) && !nearColor(baseSrgb, BG1, 0.014)) {
             paintedMoat = clamp(moatDensity * 2.25, 0.0, 1.0) * 0.90;
         }
     }
 
     vec3 haloColor = colAccum / max(gainAccum, 1e-5);
-    float haloAlpha = clamp(gainAccum * moatSuppress, 0.0, 0.72);
+    float haloAlpha = clamp(gainAccum * moatSuppress, 0.0, 0.36);
 
     // Subtle IGN dither (+/- 0.5/255) in sRGB space eliminates 8-bit banding in the dark glow tail
     float dither = (ign(fragCoord) - 0.5) / 255.0;

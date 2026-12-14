@@ -46,71 +46,71 @@ const vec3 TINTED_SURFS[15] = vec3[15](
     vec3(0.18431, 0.07451, 0.19608), // BG_DIAG_ERR #2F1332 diagnostic error virtual text bg
     vec3(0.18431, 0.19608, 0.12549), // BG_DIAG_WRN #2F3220 diagnostic warning virtual text bg
     vec3(0.08627, 0.20000, 0.35686), // BG_SELECT   #16335B visual selection tint
-    vec3(0.20000, 0.16078, 0.41176), // BG_SEARCH   #332969 search highlight tint
-    vec3(0.56863, 0.11373, 0.37255), // BG_SEARCH_ACT #911D5F active search highlight tint
+    vec3(0.20000, 0.23529, 0.29412), // BG_SEARCH   #333C4B search highlight tint
+    vec3(0.08627, 0.20000, 0.35686), // BG_SEARCH_ACT #16335B active search highlight tint
     vec3(0.21569, 0.14118, 0.21569), // BG_DOC_WRT  #372437 LspReferenceWrite tint
     vec3(0.12941, 0.20784, 0.32549) // BG_MPAREN   #213553 MatchParen / active parameter tint
 );
 
-// Glowing Blade Runner halo colors (VS Code linear-light-compensated shadowHex) ordered by RGB hue sector:
+// Glowing Blade Runner tokens ordered by RGB hue sector relative to BG0:
 // [0..2] Teal/Green/Cyan, [3] Blue, [4..6] Yellow/Gold/Amber, [7..8] Coral/Warn, [9..15] Pink/Red/Magenta
-const vec3 TOK_HALO[16] = vec3[16](
-    vec3(0.39608, 1.00000, 0.73725), // C_TEAL    #72E7CC -> #65FFBC functions / methods / headings (Widest 495)
-    vec3(0.17255, 1.00000, 0.63529), // C_GRN     #34BA9A -> #2CFFA2 ANSI green (Widest 495)
-    vec3(0.10196, 1.00000, 0.90980), // C_CYN     #1DB6BD -> #1AFFE8 ANSI cyan (Widest 495)
-    vec3(0.25882, 0.60000, 1.00000), // C_BLUE    #55A2FF -> #4299FF operators / brackets (Shimmer 460)
-    vec3(1.00000, 0.92157, 0.42745), // C_YELLOW  #FEF998 -> #FFEB6D builtins / booleans / attributes / escapes (Strong 490)
-    vec3(1.00000, 0.72157, 0.37255), // C_GOLD    #FFD088 -> #FFB85F types / interfaces (Balanced 470)
-    vec3(1.00000, 0.61569, 0.19216), // C_AMBER   #F0B040 -> #FF9D31 ANSI yellow / active line nr (Balanced 470)
-    vec3(1.00000, 0.40000, 0.29020), // C_CORAL   #FF876D -> #FF664A built-in types / bold (Strong 485)
-    vec3(1.00000, 0.19216, 0.13725), // C_WARN    #EB4614 -> #FF3123 diagnostic warning (Strong 485)
-    vec3(1.00000, 0.38431, 0.48235), // C_PINK    #FF83A8 -> #FF627B keywords (Strong 475)
-    vec3(1.00000, 0.38431, 0.48235), // C_BRTMAG  #FF83A8 -> #FF627B ANSI bright magenta (Strong 475)
-    vec3(1.00000, 0.21569, 0.27059), // C_RED     #FF5266 -> #FF3745 numbers / italic / crimson (Strong 480)
-    vec3(1.00000, 0.11373, 0.25098), // C_ANSIRED #F2245C -> #FF1D40 ANSI red (Strong 480)
-    vec3(1.00000, 0.40000, 0.29020), // C_BRTRED  #FF876D -> #FF664A ANSI bright red (Strong 485; tol=0.026 keeps #FF6090 crisp)
-    vec3(1.00000, 0.12157, 0.29804), // C_CURSOR  #FF2870 -> #FF1F4C cursor / ANSI magenta (Strong 475)
-    vec3(1.00000, 0.08235, 0.18824) // C_ERR     #FF0040 -> #FF1530 diagnostic error (Strong 480)
+const vec3 TOK_RGB[16] = vec3[16](
+    vec3(0.44706, 0.90588, 0.80000), // C_TEAL    #72E7CC functions / methods / headings (Widest 490)
+    vec3(0.20392, 0.72941, 0.60392), // C_GRN     #34BA9A ANSI green (Widest 490)
+    vec3(0.11373, 0.71373, 0.74118), // C_CYN     #1DB6BD ANSI cyan (Widest 490)
+    vec3(0.33333, 0.63529, 1.00000), // C_BLUE    #55A2FF operators / brackets (Shimmer 460)
+    vec3(0.99608, 0.97647, 0.59608), // C_YELLOW  #FEF998 builtins / booleans / attributes / escapes (Strong 475)
+    vec3(1.00000, 0.81569, 0.53333), // C_GOLD    #FFD088 types / interfaces (Balanced 470)
+    vec3(0.94118, 0.69020, 0.25098), // C_AMBER   #F0B040 ANSI yellow / active line nr (Balanced 470)
+    vec3(1.00000, 0.52941, 0.42745), // C_CORAL   #FF876D built-in types / bold (Strong 475)
+    vec3(0.92157, 0.27451, 0.07843), // C_WARN    #EB4614 diagnostic warning (Strong 475)
+    vec3(1.00000, 0.51373, 0.65882), // C_PINK    #FF83A8 keywords (Strong 475)
+    vec3(1.00000, 0.51373, 0.65882), // C_BRTMAG  #FF83A8 ANSI bright magenta (Strong 475)
+    vec3(1.00000, 0.32157, 0.40000), // C_RED     #FF5266 numbers / italic / crimson (Strong 475)
+    vec3(0.94902, 0.14118, 0.36078), // C_ANSIRED #F2245C ANSI red (Strong 475)
+    vec3(1.00000, 0.52941, 0.42745), // C_BRTRED  #FF876D ANSI bright red (Strong 475; tol=0.026 keeps #FF6090 crisp)
+    vec3(1.00000, 0.15686, 0.43922), // C_CURSOR  #FF2870 cursor / ANSI magenta (Strong 475)
+    vec3(1.00000, 0.00000, 0.25098) // C_ERR     #FF0040 diagnostic error (Strong 475)
 );
 
 // Per-token bloom params: x=tol, y=gain/(2*pi*s^2), z=-0.5/s^2, w=moatK (folded at compile time)
 const vec4 TOK_PARM[16] = vec4[16](
-    vec4(0.048, 1.40 / (TWO_PI * (9.34 * BLOOM_SCALE) * (9.34 * BLOOM_SCALE)), -0.5 / ((9.34 * BLOOM_SCALE) * (9.34 * BLOOM_SCALE)), 2.42), // C_TEAL
-    vec4(0.048, 1.40 / (TWO_PI * (9.34 * BLOOM_SCALE) * (9.34 * BLOOM_SCALE)), -0.5 / ((9.34 * BLOOM_SCALE) * (9.34 * BLOOM_SCALE)), 2.42), // C_GRN
-    vec4(0.048, 1.40 / (TWO_PI * (9.34 * BLOOM_SCALE) * (9.34 * BLOOM_SCALE)), -0.5 / ((9.34 * BLOOM_SCALE) * (9.34 * BLOOM_SCALE)), 2.42), // C_CYN
-    vec4(0.048, 0.35 / (TWO_PI * (5.64 * BLOOM_SCALE) * (5.64 * BLOOM_SCALE)), -0.5 / ((5.64 * BLOOM_SCALE) * (5.64 * BLOOM_SCALE)), 0.56), // C_BLUE
-    vec4(0.036, 1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), -0.5 / ((9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), 2.78), // C_YELLOW
-    vec4(0.045, 0.93 / (TWO_PI * (8.44 * BLOOM_SCALE) * (8.44 * BLOOM_SCALE)), -0.5 / ((8.44 * BLOOM_SCALE) * (8.44 * BLOOM_SCALE)), 2.73), // C_GOLD
-    vec4(0.045, 0.93 / (TWO_PI * (8.44 * BLOOM_SCALE) * (8.44 * BLOOM_SCALE)), -0.5 / ((8.44 * BLOOM_SCALE) * (8.44 * BLOOM_SCALE)), 2.73), // C_AMBER
-    vec4(0.048, 1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), -0.5 / ((9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), 2.78), // C_CORAL
-    vec4(0.048, 1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), -0.5 / ((9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), 2.78), // C_WARN
-    vec4(0.045, 1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), -0.5 / ((9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), 2.78), // C_PINK
-    vec4(0.045, 1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), -0.5 / ((9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), 2.78), // C_BRTMAG
-    vec4(0.048, 1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), -0.5 / ((9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), 2.78), // C_RED
-    vec4(0.048, 1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), -0.5 / ((9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), 2.78), // C_ANSIRED
-    vec4(0.026, 1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), -0.5 / ((9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), 2.78), // C_BRTRED
-    vec4(0.048, 1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), -0.5 / ((9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), 2.78), // C_CURSOR
-    vec4(0.048, 1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), -0.5 / ((9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE)), 2.78) // C_ERR
+    vec4(0.048, 1.20 / (TWO_PI * (12.00 * BLOOM_SCALE) * (12.00 * BLOOM_SCALE)), -0.5 / ((12.00 * BLOOM_SCALE) * (12.00 * BLOOM_SCALE)), 1.55), // C_TEAL
+    vec4(0.048, 1.20 / (TWO_PI * (12.00 * BLOOM_SCALE) * (12.00 * BLOOM_SCALE)), -0.5 / ((12.00 * BLOOM_SCALE) * (12.00 * BLOOM_SCALE)), 1.55), // C_GRN
+    vec4(0.048, 1.16 / (TWO_PI * (12.00 * BLOOM_SCALE) * (12.00 * BLOOM_SCALE)), -0.5 / ((12.00 * BLOOM_SCALE) * (12.00 * BLOOM_SCALE)), 1.55), // C_CYN
+    vec4(0.048, 0.30 / (TWO_PI * (5.76 * BLOOM_SCALE) * (5.76 * BLOOM_SCALE)), -0.5 / ((5.76 * BLOOM_SCALE) * (5.76 * BLOOM_SCALE)), 1.45), // C_BLUE
+    vec4(0.036, 0.80 / (TWO_PI * (10.80 * BLOOM_SCALE) * (10.80 * BLOOM_SCALE)), -0.5 / ((10.80 * BLOOM_SCALE) * (10.80 * BLOOM_SCALE)), 1.90), // C_YELLOW
+    vec4(0.045, 0.65 / (TWO_PI * (10.08 * BLOOM_SCALE) * (10.08 * BLOOM_SCALE)), -0.5 / ((10.08 * BLOOM_SCALE) * (10.08 * BLOOM_SCALE)), 2.10), // C_GOLD
+    vec4(0.045, 0.62 / (TWO_PI * (10.08 * BLOOM_SCALE) * (10.08 * BLOOM_SCALE)), -0.5 / ((10.08 * BLOOM_SCALE) * (10.08 * BLOOM_SCALE)), 2.10), // C_AMBER
+    vec4(0.048, 0.82 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), -0.5 / ((11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), 1.90), // C_CORAL
+    vec4(0.048, 0.75 / (TWO_PI * (10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE)), -0.5 / ((10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE)), 1.90), // C_WARN
+    vec4(0.045, 0.86 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), -0.5 / ((11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), 1.85), // C_PINK
+    vec4(0.045, 0.86 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), -0.5 / ((11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), 1.85), // C_BRTMAG
+    vec4(0.048, 0.82 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), -0.5 / ((11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), 1.90), // C_RED
+    vec4(0.048, 0.82 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), -0.5 / ((11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), 1.90), // C_ANSIRED
+    vec4(0.026, 0.82 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), -0.5 / ((11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), 1.90), // C_BRTRED
+    vec4(0.048, 0.80 / (TWO_PI * (10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE)), -0.5 / ((10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE)), 1.85), // C_CURSOR
+    vec4(0.048, 0.80 / (TWO_PI * (10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE)), -0.5 / ((10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE)), 1.85) // C_ERR
 );
 
 // Precomputed horizontal pass weight: 2 * gain/(2*pi*s^2) * (s / SIGMA_V), folded at compile time
 const float TOK_HGAIN[16] = float[16](
-    2.0 * (1.40 / (TWO_PI * (9.34 * BLOOM_SCALE) * (9.34 * BLOOM_SCALE))) * (9.34 / 8.85), // C_TEAL
-    2.0 * (1.40 / (TWO_PI * (9.34 * BLOOM_SCALE) * (9.34 * BLOOM_SCALE))) * (9.34 / 8.85), // C_GRN
-    2.0 * (1.40 / (TWO_PI * (9.34 * BLOOM_SCALE) * (9.34 * BLOOM_SCALE))) * (9.34 / 8.85), // C_CYN
-    2.0 * (0.35 / (TWO_PI * (5.64 * BLOOM_SCALE) * (5.64 * BLOOM_SCALE))) * (5.64 / 8.85), // C_BLUE
-    2.0 * (1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE))) * (9.18 / 8.85), // C_YELLOW
-    2.0 * (0.93 / (TWO_PI * (8.44 * BLOOM_SCALE) * (8.44 * BLOOM_SCALE))) * (8.44 / 8.85), // C_GOLD
-    2.0 * (0.93 / (TWO_PI * (8.44 * BLOOM_SCALE) * (8.44 * BLOOM_SCALE))) * (8.44 / 8.85), // C_AMBER
-    2.0 * (1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE))) * (9.18 / 8.85), // C_CORAL
-    2.0 * (1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE))) * (9.18 / 8.85), // C_WARN
-    2.0 * (1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE))) * (9.18 / 8.85), // C_PINK
-    2.0 * (1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE))) * (9.18 / 8.85), // C_BRTMAG
-    2.0 * (1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE))) * (9.18 / 8.85), // C_RED
-    2.0 * (1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE))) * (9.18 / 8.85), // C_ANSIRED
-    2.0 * (1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE))) * (9.18 / 8.85), // C_BRTRED
-    2.0 * (1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE))) * (9.18 / 8.85), // C_CURSOR
-    2.0 * (1.21 / (TWO_PI * (9.18 * BLOOM_SCALE) * (9.18 * BLOOM_SCALE))) * (9.18 / 8.85) // C_ERR
+    2.0 * (1.20 / (TWO_PI * (12.00 * BLOOM_SCALE) * (12.00 * BLOOM_SCALE))) * (12.00 / 11.10), // C_TEAL
+    2.0 * (1.20 / (TWO_PI * (12.00 * BLOOM_SCALE) * (12.00 * BLOOM_SCALE))) * (12.00 / 11.10), // C_GRN
+    2.0 * (1.16 / (TWO_PI * (12.00 * BLOOM_SCALE) * (12.00 * BLOOM_SCALE))) * (12.00 / 11.10), // C_CYN
+    2.0 * (0.30 / (TWO_PI * (5.76 * BLOOM_SCALE) * (5.76 * BLOOM_SCALE))) * (5.76 / 11.10), // C_BLUE
+    2.0 * (0.80 / (TWO_PI * (10.80 * BLOOM_SCALE) * (10.80 * BLOOM_SCALE))) * (10.80 / 11.10), // C_YELLOW
+    2.0 * (0.65 / (TWO_PI * (10.08 * BLOOM_SCALE) * (10.08 * BLOOM_SCALE))) * (10.08 / 11.10), // C_GOLD
+    2.0 * (0.62 / (TWO_PI * (10.08 * BLOOM_SCALE) * (10.08 * BLOOM_SCALE))) * (10.08 / 11.10), // C_AMBER
+    2.0 * (0.82 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE))) * (11.04 / 11.10), // C_CORAL
+    2.0 * (0.75 / (TWO_PI * (10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE))) * (10.50 / 11.10), // C_WARN
+    2.0 * (0.86 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE))) * (11.04 / 11.10), // C_PINK
+    2.0 * (0.86 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE))) * (11.04 / 11.10), // C_BRTMAG
+    2.0 * (0.82 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE))) * (11.04 / 11.10), // C_RED
+    2.0 * (0.82 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE))) * (11.04 / 11.10), // C_ANSIRED
+    2.0 * (0.82 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE))) * (11.04 / 11.10), // C_BRTRED
+    2.0 * (0.80 / (TWO_PI * (10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE))) * (10.50 / 11.10), // C_CURSOR
+    2.0 * (0.80 / (TWO_PI * (10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE))) * (10.50 / 11.10) // C_ERR
 );
 
 // Precomputed ray vectors (tgt - bg) and inverse squared length (zero runtime divisions)
@@ -444,7 +444,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
                 cov = min(cov, linCov);
             }
             float w = cov * TOK_HGAIN[idx] * exp(dx * dx * TOK_PARM[idx].z);
-            colH += TOK_HALO[idx] * w;
+            colH += TOK_RGB[idx] * w;
             gainH += w;
         }
     }

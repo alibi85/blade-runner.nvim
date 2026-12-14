@@ -258,8 +258,8 @@ function M.build_helix(palette)
         { "ui.cursor.insert", { fg = "bg", bg = "blue" } },
         { "ui.cursor.select", { fg = "bg", bg = "amber" } },
         { "ui.cursor.match", { fg = "yellow", bg = "match_paren_bg", modifiers = { "bold" } } },
-        { "ui.cursor.primary", { fg = "bg", bg = "cursor" } },
-        { "ui.cursor.primary.normal", { fg = "bg", bg = "cursor" } },
+        { "ui.cursor.primary", { fg = "bg", bg = "fg" } },
+        { "ui.cursor.primary.normal", { fg = "bg", bg = "fg" } },
         { "ui.cursor.primary.insert", { fg = "bg", bg = "blue" } },
         { "ui.cursor.primary.select", { fg = "bg", bg = "amber" } },
 
@@ -404,7 +404,7 @@ function M.build_tmtheme(c)
   local global_settings = {
     { "background", c.bg },
     { "foreground", c.fg },
-    { "caret", c.cursor },
+    { "caret", c.fg },
     { "invisibles", c.indent },
     { "lineHighlight", c.bg_highlight },
     { "selection", c.selection },

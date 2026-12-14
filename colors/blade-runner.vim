@@ -21,13 +21,13 @@ hi Added guifg=#72E7CC guibg=#16313A gui=NONE ctermfg=80 ctermbg=235 cterm=NONE
 hi Changed guifg=#FFD088 guibg=#302D2B gui=NONE ctermfg=222 ctermbg=236 cterm=NONE
 hi ColorColumn guibg=#1B2335 gui=NONE ctermbg=235 cterm=NONE
 hi Conceal guifg=#8090A0 gui=NONE ctermfg=103 cterm=NONE
-hi CurSearch guifg=#E8EEF5 guibg=#911D5F gui=bold ctermfg=255 ctermbg=89 cterm=bold
-hi Cursor guifg=#141A28 guibg=#FF2870 gui=NONE ctermfg=234 ctermbg=197 cterm=NONE
+hi CurSearch guifg=#FFFFFF guibg=#16335B gui=bold ctermfg=231 ctermbg=237 cterm=bold
+hi Cursor guifg=#141A28 guibg=#E8EEF5 gui=NONE ctermfg=234 ctermbg=255 cterm=NONE
 hi CursorColumn guibg=#1B2335 gui=NONE ctermbg=235 cterm=NONE
-hi CursorIM guifg=#141A28 guibg=#FF2870 gui=NONE ctermfg=234 ctermbg=197 cterm=NONE
+hi CursorIM guifg=#141A28 guibg=#E8EEF5 gui=NONE ctermfg=234 ctermbg=255 cterm=NONE
 hi CursorLine guibg=#1B2335 gui=NONE ctermbg=235 cterm=NONE
 hi CursorLineFold guifg=#F0B040 guibg=#1B2335 gui=NONE ctermfg=215 ctermbg=235 cterm=NONE
-hi CursorLineNr guifg=#F0B040 guibg=#1B2335 gui=NONE ctermfg=215 ctermbg=235 cterm=NONE
+hi CursorLineNr guifg=#FCEEA8 guibg=#1B2335 gui=NONE ctermfg=229 ctermbg=235 cterm=NONE
 hi CursorLineSign guibg=#1B2335 gui=NONE ctermbg=235 cterm=NONE
 hi DiffAdd guibg=#16313A gui=NONE ctermbg=235 cterm=NONE
 hi DiffChange guibg=#302D2B gui=NONE ctermbg=236 cterm=NONE
@@ -40,7 +40,7 @@ hi FloatBorder guifg=#303840 guibg=#101520 gui=NONE ctermfg=237 ctermbg=233 cter
 hi FloatTitle guifg=#72E7CC guibg=#101520 gui=bold ctermfg=80 ctermbg=233 cterm=bold
 hi FoldColumn guifg=#404850 guibg=#141A28 gui=NONE ctermfg=238 ctermbg=234 cterm=NONE
 hi Folded guifg=#606870 guibg=#1B2335 gui=italic ctermfg=242 ctermbg=235 cterm=italic
-hi IncSearch guifg=#141A28 guibg=#FF2870 gui=NONE ctermfg=234 ctermbg=197 cterm=NONE
+hi IncSearch guifg=#FFFFFF guibg=#1858A8 gui=bold ctermfg=231 ctermbg=25 cterm=bold
 hi LineNr guifg=#404850 guibg=#141A28 gui=NONE ctermfg=238 ctermbg=234 cterm=NONE
 hi LineNrAbove guifg=#404850 guibg=#141A28 gui=NONE ctermfg=238 ctermbg=234 cterm=NONE
 hi LineNrBelow guifg=#404850 guibg=#141A28 gui=NONE ctermfg=238 ctermbg=234 cterm=NONE
@@ -63,7 +63,7 @@ hi PmenuThumb guibg=#303840 gui=NONE ctermbg=237 cterm=NONE
 hi Question guifg=#72E7CC gui=NONE ctermfg=80 cterm=NONE
 hi QuickFixLine guibg=#1B2335 gui=NONE ctermbg=235 cterm=NONE
 hi Removed guifg=#FF5266 guibg=#34172E gui=NONE ctermfg=203 ctermbg=235 cterm=NONE
-hi Search guifg=#E8EEF5 guibg=#332969 gui=NONE ctermfg=255 ctermbg=238 cterm=NONE
+hi Search guifg=#E8EEF5 guibg=#333C4B gui=NONE ctermfg=255 ctermbg=237 cterm=NONE
 hi SignColumn guifg=#404850 guibg=#141A28 gui=NONE ctermfg=238 ctermbg=234 cterm=NONE
 hi SpecialKey guifg=#404850 gui=NONE ctermfg=238 cterm=NONE
 hi SpellBad guisp=#FF0040 gui=undercurl ctermfg=197 cterm=underline
@@ -78,7 +78,7 @@ hi Substitute guifg=#141A28 guibg=#FF83A8 gui=NONE ctermfg=234 ctermbg=211 cterm
 hi TabLine guifg=#8090A0 guibg=#101520 gui=NONE ctermfg=103 ctermbg=233 cterm=NONE
 hi TabLineFill guifg=#8090A0 guibg=#101520 gui=NONE ctermfg=103 ctermbg=233 cterm=NONE
 hi TabLineSel guifg=#E8EEF5 guibg=#141A28 gui=NONE ctermfg=255 ctermbg=234 cterm=NONE
-hi TermCursor guifg=#141A28 guibg=#FF2870 gui=NONE ctermfg=234 ctermbg=197 cterm=NONE
+hi TermCursor guifg=#141A28 guibg=#E8EEF5 gui=NONE ctermfg=234 ctermbg=255 cterm=NONE
 hi TermCursorNC guifg=#141A28 guibg=#8090A0 gui=NONE ctermfg=234 ctermbg=103 cterm=NONE
 hi Title guifg=#72E7CC gui=bold ctermfg=80 cterm=bold
 hi VertSplit guifg=#242C38 guibg=#141A28 gui=NONE ctermfg=236 ctermbg=234 cterm=NONE
@@ -99,7 +99,7 @@ hi diffNewFile guifg=#72E7CC gui=NONE ctermfg=80 cterm=NONE
 hi diffOldFile guifg=#FF5266 gui=NONE ctermfg=203 cterm=NONE
 hi diffRemoved guifg=#FF5266 guibg=#34172E gui=NONE ctermfg=203 ctermbg=235 cterm=NONE
 hi diffSubname guifg=#8090A0 gui=NONE ctermfg=103 cterm=NONE
-hi lCursor guifg=#141A28 guibg=#FF2870 gui=NONE ctermfg=234 ctermbg=197 cterm=NONE
+hi lCursor guifg=#141A28 guibg=#E8EEF5 gui=NONE ctermfg=234 ctermbg=255 cterm=NONE
 
 " Standard Syntax
 hi BladeRunnerLiteral guifg=#FEF998 gui=NONE ctermfg=228 cterm=NONE

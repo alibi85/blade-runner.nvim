@@ -115,8 +115,8 @@
 "ui.cursor.insert" = { fg = "bg", bg = "blue" }
 "ui.cursor.select" = { fg = "bg", bg = "amber" }
 "ui.cursor.match" = { fg = "yellow", bg = "match_paren_bg", modifiers = ["bold"] }
-"ui.cursor.primary" = { fg = "bg", bg = "cursor" }
-"ui.cursor.primary.normal" = { fg = "bg", bg = "cursor" }
+"ui.cursor.primary" = { fg = "bg", bg = "fg" }
+"ui.cursor.primary.normal" = { fg = "bg", bg = "fg" }
 "ui.cursor.primary.insert" = { fg = "bg", bg = "blue" }
 "ui.cursor.primary.select" = { fg = "bg", bg = "amber" }
 "ui.debug.breakpoint" = "cursor"
@@ -242,7 +242,7 @@ diag_error_bg = "#2F1332"
 diag_warn_bg = "#2F3220"
 diag_info_bg = "#162238"
 diag_hint_bg = "#1A2233"
-search_bg = "#332969"
+search_bg = "#333C4B"
 doc_read_bg = "#163039"
 doc_write_bg = "#372437"
 match_paren_bg = "#213553"

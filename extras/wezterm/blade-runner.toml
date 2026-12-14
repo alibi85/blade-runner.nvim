@@ -4,9 +4,9 @@
 [colors]
 foreground = "#E8EEF5"
 background = "#141A28"
-cursor_bg = "#FF2870"
+cursor_bg = "#E8EEF5"
 cursor_fg = "#141A28"
-cursor_border = "#FF2870"
+cursor_border = "#E8EEF5"
 selection_fg = "#E8EEF5"
 selection_bg = "#1858A8"
 scrollbar_thumb = "#303840"

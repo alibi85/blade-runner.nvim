@@ -283,7 +283,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
                 if (idx >= 0 && cov > 0.001) {
                     vec4 p = TOK_PARM[idx];
                     float wGain = cov * 1.0 * p.y * exp(r2 * p.z);
-                    colAccum += TOK_HALO[idx] * wGain;
+                    colAccum += TOK_RGB[idx] * wGain;
                     gainAccum += wGain;
                 }
             }
@@ -302,14 +302,14 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
                 if (idx >= 0 && cov > 0.001) {
                     vec4 p = TOK_PARM[idx];
                     float wGain = cov * 4.0 * p.y * exp(r2 * p.z);
-                    colAccum += TOK_HALO[idx] * wGain;
+                    colAccum += TOK_RGB[idx] * wGain;
                     gainAccum += wGain;
                 }
             }
         }
     }
     if (gainAccum <= 0.0005) { fragColor = base; return; }
-    const float MOAT_SIGMA = 1.63 * BLOOM_SCALE;
+    const float MOAT_SIGMA = 1.90 * BLOOM_SCALE;
     const float MOAT_INV2S = 1.0 / (2.0 * MOAT_SIGMA * MOAT_SIGMA);
     const int MOAT_R = int(3.0 * BLOOM_SCALE + 0.999);
     float moatSum = 0.0, moatNorm = 0.0, moatKAcc = 0.0;
@@ -329,14 +329,14 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         }
     }
     float moatDensity = moatSum / moatNorm;
-    float avgMoatK = (moatSum > 0.001) ? (moatKAcc / moatSum) : 2.01;
-    float moatSuppress = 1.0 - clamp(moatDensity * avgMoatK, 0.0, 1.0);
+    float avgMoatK = (moatSum > 0.001) ? (moatKAcc / moatSum) : 1.75;
+    float moatSuppress = 1.0 - clamp(moatDensity * avgMoatK, 0.0, 0.90);
     float paintedMoat = 0.0;
     if (isBladeRunnerBg(base.rgb) && !nearColor(base.rgb, BG0, 0.012) && !nearColor(base.rgb, BG1, 0.014)) {
         paintedMoat = clamp(moatDensity * 2.25, 0.0, 1.0) * 0.90;
     }
     vec3 haloColor = colAccum / max(gainAccum, 1e-5);
-    float haloAlpha = clamp(gainAccum * moatSuppress, 0.0, 0.72);
+    float haloAlpha = clamp(gainAccum * moatSuppress, 0.0, 0.36);
     vec3 surfaceRgb = (paintedMoat > 0.0) ? mix(base.rgb, BG0, paintedMoat) : base.rgb;
     fragColor = vec4(clamp(mix(surfaceRgb, haloColor, haloAlpha * (1.0 - baseCore)), 0.0, 1.0), base.a);
 }
