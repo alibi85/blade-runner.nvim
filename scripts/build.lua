@@ -281,6 +281,7 @@ local function build_bloom_shader()
     { "BG0", palette.bg, "editor background" },
     { "BG1", palette.bg_highlight, "cursorline / active line" },
     { "BG_DARK", palette.bg_dark, "statusline / dark panel" },
+    { "BG_SEL", palette.selection, "visual selection surface" },
   }
   local surfaces_tinted = {
     { "BG2", palette.inline_code_bg, "inline code / subtle cyan tint" },
@@ -301,25 +302,26 @@ local function build_bloom_shader()
   }
   -- Ordered by RGB hue sector relative to BG0:
   -- [0..2] Teal/Green/Cyan, [3] Blue, [4..6] Yellow/Gold/Amber, [7..8] Coral/Warn, [9..15] Pink/Red/Magenta
-  -- Fields: { name, hex, tol, outerGain, outerSigma2x, moatK, comment }
-  local SIGMA_V = 11.10
+  -- Fields: { name, coreHex, haloHex, tol, outerGain, outerSigma2x, moatK, comment }
+  -- Calibrated to meslo-glow v0.2.1 (24ppem = 12pt @2x Retina) with linear-compensated Halo Colors.
+  local SIGMA_V = 8.20
   local glowing_tokens = {
-    { "C_TEAL",    palette.teal,     0.048, 1.20, 12.00, 1.55, "functions / methods / headings (Widest 490)" },
-    { "C_GRN",     palette.ansi[2],  0.048, 1.20, 12.00, 1.55, "ANSI green (Widest 490)" },
-    { "C_CYN",     palette.ansi[6],  0.048, 1.16, 12.00, 1.55, "ANSI cyan (Widest 490)" },
-    { "C_BLUE",    palette.blue,     0.048, 0.30,  5.76, 1.45, "operators / brackets (Shimmer 460)" },
-    { "C_YELLOW",  palette.yellow,   0.036, 0.80, 10.80, 1.90, "builtins / booleans / attributes / escapes (Strong 475)" },
-    { "C_GOLD",    palette.gold,     0.045, 0.65, 10.08, 2.10, "types / interfaces (Balanced 470)" },
-    { "C_AMBER",   palette.amber,    0.045, 0.62, 10.08, 2.10, "ANSI yellow / active line nr (Balanced 470)" },
-    { "C_CORAL",   palette.coral,    0.048, 0.82, 11.04, 1.90, "built-in types / bold (Strong 475)" },
-    { "C_WARN",    palette.warning,  0.048, 0.75, 10.50, 1.90, "diagnostic warning (Strong 475)" },
-    { "C_PINK",    palette.pink,     0.045, 0.86, 11.04, 1.85, "keywords (Strong 475)" },
-    { "C_BRTMAG",  palette.ansi[13], 0.045, 0.86, 11.04, 1.85, "ANSI bright magenta (Strong 475)" },
-    { "C_RED",     palette.red,      0.048, 0.82, 11.04, 1.90, "numbers / italic / crimson (Strong 475)" },
-    { "C_ANSIRED", palette.ansi[1],  0.048, 0.82, 11.04, 1.90, "ANSI red (Strong 475)" },
-    { "C_BRTRED",  palette.ansi[9],  0.026, 0.82, 11.04, 1.90, "ANSI bright red (Strong 475; tol=0.026 keeps #FF6090 crisp)" },
-    { "C_CURSOR",  palette.cursor,   0.048, 0.80, 10.50, 1.85, "cursor / ANSI magenta (Strong 475)" },
-    { "C_ERR",     palette.error,    0.048, 0.80, 10.50, 1.85, "diagnostic error (Strong 475)" },
+    { "C_TEAL",    palette.teal,     "#65FFBC", 0.048, 1.045, 8.40, 2.25, "functions / methods / headings (Widest)" },
+    { "C_GRN",     palette.ansi[2],  "#2CFFA2", 0.048, 1.045, 8.40, 2.25, "ANSI green (Widest)" },
+    { "C_CYN",     palette.ansi[6],  "#1AFFE8", 0.048, 1.045, 8.40, 2.25, "ANSI cyan (Widest)" },
+    { "C_BLUE",    palette.blue,     "#4299FF", 0.048, 0.295, 4.56, 1.80, "operators / brackets (Shimmer)" },
+    { "C_YELLOW",  palette.yellow,   "#FFEB6D", 0.036, 0.730, 8.04, 2.65, "builtins / booleans / attributes / escapes (Strong)" },
+    { "C_GOLD",    palette.gold,     "#FFB85F", 0.045, 0.575, 7.08, 2.80, "types / interfaces (Balanced)" },
+    { "C_AMBER",   palette.amber,    "#FF9D31", 0.045, 0.575, 7.08, 2.80, "ANSI yellow / active line nr (Balanced)" },
+    { "C_CORAL",   palette.coral,    "#FF664A", 0.048, 0.730, 8.04, 2.65, "built-in types / bold (Strong)" },
+    { "C_WARN",    palette.warning,  "#FF3123", 0.048, 0.730, 8.04, 2.65, "diagnostic warning (Strong)" },
+    { "C_PINK",    palette.pink,     "#FF627B", 0.045, 0.730, 8.04, 2.65, "keywords (Strong)" },
+    { "C_BRTMAG",  palette.ansi[13], "#FF627B", 0.045, 0.730, 8.04, 2.65, "ANSI bright magenta (Strong)" },
+    { "C_RED",     palette.red,      "#FF3745", 0.048, 0.730, 8.04, 2.65, "numbers / italic / crimson (Strong)" },
+    { "C_ANSIRED", palette.ansi[1],  "#FF1D40", 0.048, 0.730, 8.04, 2.65, "ANSI red (Strong)" },
+    { "C_BRTRED",  palette.ansi[9],  "#FF664A", 0.026, 0.730, 8.04, 2.65, "ANSI bright red (Strong; tol=0.026 keeps #FF6090 crisp)" },
+    { "C_CURSOR",  palette.cursor,   "#FF1F4C", 0.048, 0.730, 8.04, 2.65, "cursor / ANSI magenta (Strong)" },
+    { "C_ERR",     palette.error,    "#FF1530", 0.048, 0.730, 8.04, 2.65, "diagnostic error (Strong)" },
   }
 
   local lines = {
@@ -328,11 +330,12 @@ local function build_bloom_shader()
   for _, item in ipairs(surfaces_primary) do
     lines[#lines + 1] = string.format("const vec3 %-7s = %s; // %s %s", item[1], vec3_srgb(item[2]), item[2], item[3])
   end
-  for _, item in ipairs({ surfaces_primary[1], surfaces_primary[2] }) do
+  for _, item in ipairs({ surfaces_primary[1], surfaces_primary[2], surfaces_primary[4] }) do
     lines[#lines + 1] = string.format("const vec3 %-7s = %s; // %s linear %s", item[1] .. "_LIN", vec3_linear(item[2]), item[2], item[3])
   end
   lines[#lines + 1] = "const vec3 BG0_SQ  = BG0 * BG0;"
   lines[#lines + 1] = "const vec3 BG1_SQ  = BG1 * BG1;"
+  lines[#lines + 1] = "const vec3 BG_SEL_SQ = BG_SEL * BG_SEL;"
   lines[#lines + 1] = ""
   lines[#lines + 1] = "// Tinted Blade Runner surfaces (excluded from glyph classification)"
   lines[#lines + 1] = string.format("const int NUM_TINTED_SURFS = %d;", #surfaces_tinted)
@@ -343,12 +346,12 @@ local function build_bloom_shader()
   end
   lines[#lines + 1] = ");"
   lines[#lines + 1] = ""
-  lines[#lines + 1] = "// Glowing Blade Runner tokens ordered by RGB hue sector relative to BG0:"
+  lines[#lines + 1] = "// Glowing Blade Runner tokens ordered by RGB hue sector relative to BG0 (emitted Halo Colors):"
   lines[#lines + 1] = "// [0..2] Teal/Green/Cyan, [3] Blue, [4..6] Yellow/Gold/Amber, [7..8] Coral/Warn, [9..15] Pink/Red/Magenta"
   lines[#lines + 1] = string.format("const vec3 TOK_RGB[%d] = vec3[%d](", #glowing_tokens, #glowing_tokens)
   for i, item in ipairs(glowing_tokens) do
     local comma = (i < #glowing_tokens) and "," or ""
-    lines[#lines + 1] = string.format("    %s%s // %-9s %s %s", vec3_srgb(item[2]), comma, item[1], item[2], item[7])
+    lines[#lines + 1] = string.format("    %s%s // %-9s %s halo %s %s", vec3_srgb(item[3]), comma, item[1], item[2], item[3], item[8])
   end
   lines[#lines + 1] = ");"
   lines[#lines + 1] = ""
@@ -357,8 +360,8 @@ local function build_bloom_shader()
   for i, item in ipairs(glowing_tokens) do
     local comma = (i < #glowing_tokens) and "," or ""
     lines[#lines + 1] = string.format(
-      "    vec4(%.3f, %.2f / (TWO_PI * (%.2f * BLOOM_SCALE) * (%.2f * BLOOM_SCALE)), -0.5 / ((%.2f * BLOOM_SCALE) * (%.2f * BLOOM_SCALE)), %.2f)%s // %s",
-      item[3], item[4], item[5], item[5], item[5], item[5], item[6], comma, item[1]
+      "    vec4(%.3f, %.3f / (TWO_PI * (%.2f * BLOOM_SCALE) * (%.2f * BLOOM_SCALE)), -0.5 / ((%.2f * BLOOM_SCALE) * (%.2f * BLOOM_SCALE)), %.2f)%s // %s",
+      item[4], item[5], item[6], item[6], item[6], item[6], item[7], comma, item[1]
     )
   end
   lines[#lines + 1] = ");"
@@ -368,8 +371,8 @@ local function build_bloom_shader()
   for i, item in ipairs(glowing_tokens) do
     local comma = (i < #glowing_tokens) and "," or ""
     lines[#lines + 1] = string.format(
-      "    2.0 * (%.2f / (TWO_PI * (%.2f * BLOOM_SCALE) * (%.2f * BLOOM_SCALE))) * (%.2f / %.2f)%s // %s",
-      item[4], item[5], item[5], item[5], SIGMA_V, comma, item[1]
+      "    2.0 * (%.3f / (TWO_PI * (%.2f * BLOOM_SCALE) * (%.2f * BLOOM_SCALE))) * (%.2f / %.2f)%s // %s",
+      item[5], item[6], item[6], item[6], SIGMA_V, comma, item[1]
     )
   end
   lines[#lines + 1] = ");"
@@ -380,6 +383,8 @@ local function build_bloom_shader()
     { "DL0", palette.bg, true },
     { "DS1", palette.bg_highlight, false },
     { "DL1", palette.bg_highlight, true },
+    { "DS_SEL", palette.selection, false },
+    { "DL_SEL", palette.selection, true },
   }
   for _, spec in ipairs(ray_specs) do
     lines[#lines + 1] = string.format("const vec4 %s[%d] = vec4[%d](", spec[1], #glowing_tokens, #glowing_tokens)
@@ -389,7 +394,7 @@ local function build_bloom_shader()
     end
     lines[#lines + 1] = ");"
   end
-  for _, spec in ipairs({ { "DLIN0", palette.bg }, { "DLIN1", palette.bg_highlight } }) do
+  for _, spec in ipairs({ { "DLIN0", palette.bg }, { "DLIN1", palette.bg_highlight }, { "DLIN_SEL", palette.selection } }) do
     lines[#lines + 1] = string.format("const vec4 %s[%d] = vec4[%d](", spec[1], #glowing_tokens, #glowing_tokens)
     for i, item in ipairs(glowing_tokens) do
       local comma = (i < #glowing_tokens) and "," or ""

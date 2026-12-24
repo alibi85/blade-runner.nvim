@@ -27,10 +27,13 @@ const float TWO_PI = 6.28318530718;
 const vec3 BG0     = vec3(0.07843, 0.10196, 0.15686); // #141A28 editor background
 const vec3 BG1     = vec3(0.10588, 0.13725, 0.20784); // #1B2335 cursorline / active line
 const vec3 BG_DARK = vec3(0.06275, 0.08235, 0.12549); // #101520 statusline / dark panel
+const vec3 BG_SEL  = vec3(0.08627, 0.20000, 0.35686); // #16335B visual selection surface
 const vec3 BG0_LIN = vec3(0.006995, 0.010330, 0.021219); // #141A28 linear editor background
 const vec3 BG1_LIN = vec3(0.010960, 0.016807, 0.035601); // #1B2335 linear cursorline / active line
+const vec3 BG_SEL_LIN = vec3(0.008023, 0.033105, 0.104616); // #16335B linear visual selection surface
 const vec3 BG0_SQ  = BG0 * BG0;
 const vec3 BG1_SQ  = BG1 * BG1;
+const vec3 BG_SEL_SQ = BG_SEL * BG_SEL;
 
 // Tinted Blade Runner surfaces (excluded from glyph classification)
 const int NUM_TINTED_SURFS = 15;
@@ -54,22 +57,22 @@ const vec3 TINTED_SURFS[15] = vec3[15](
 
 // Per-token bloom params: x=tol, y=gain/(2*pi*s^2), z=-0.5/s^2, w=moatK (folded at compile time)
 const vec4 TOK_PARM[16] = vec4[16](
-    vec4(0.048, 1.20 / (TWO_PI * (12.00 * BLOOM_SCALE) * (12.00 * BLOOM_SCALE)), -0.5 / ((12.00 * BLOOM_SCALE) * (12.00 * BLOOM_SCALE)), 1.55), // C_TEAL
-    vec4(0.048, 1.20 / (TWO_PI * (12.00 * BLOOM_SCALE) * (12.00 * BLOOM_SCALE)), -0.5 / ((12.00 * BLOOM_SCALE) * (12.00 * BLOOM_SCALE)), 1.55), // C_GRN
-    vec4(0.048, 1.16 / (TWO_PI * (12.00 * BLOOM_SCALE) * (12.00 * BLOOM_SCALE)), -0.5 / ((12.00 * BLOOM_SCALE) * (12.00 * BLOOM_SCALE)), 1.55), // C_CYN
-    vec4(0.048, 0.30 / (TWO_PI * (5.76 * BLOOM_SCALE) * (5.76 * BLOOM_SCALE)), -0.5 / ((5.76 * BLOOM_SCALE) * (5.76 * BLOOM_SCALE)), 1.45), // C_BLUE
-    vec4(0.036, 0.80 / (TWO_PI * (10.80 * BLOOM_SCALE) * (10.80 * BLOOM_SCALE)), -0.5 / ((10.80 * BLOOM_SCALE) * (10.80 * BLOOM_SCALE)), 1.90), // C_YELLOW
-    vec4(0.045, 0.65 / (TWO_PI * (10.08 * BLOOM_SCALE) * (10.08 * BLOOM_SCALE)), -0.5 / ((10.08 * BLOOM_SCALE) * (10.08 * BLOOM_SCALE)), 2.10), // C_GOLD
-    vec4(0.045, 0.62 / (TWO_PI * (10.08 * BLOOM_SCALE) * (10.08 * BLOOM_SCALE)), -0.5 / ((10.08 * BLOOM_SCALE) * (10.08 * BLOOM_SCALE)), 2.10), // C_AMBER
-    vec4(0.048, 0.82 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), -0.5 / ((11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), 1.90), // C_CORAL
-    vec4(0.048, 0.75 / (TWO_PI * (10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE)), -0.5 / ((10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE)), 1.90), // C_WARN
-    vec4(0.045, 0.86 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), -0.5 / ((11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), 1.85), // C_PINK
-    vec4(0.045, 0.86 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), -0.5 / ((11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), 1.85), // C_BRTMAG
-    vec4(0.048, 0.82 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), -0.5 / ((11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), 1.90), // C_RED
-    vec4(0.048, 0.82 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), -0.5 / ((11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), 1.90), // C_ANSIRED
-    vec4(0.026, 0.82 / (TWO_PI * (11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), -0.5 / ((11.04 * BLOOM_SCALE) * (11.04 * BLOOM_SCALE)), 1.90), // C_BRTRED
-    vec4(0.048, 0.80 / (TWO_PI * (10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE)), -0.5 / ((10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE)), 1.85), // C_CURSOR
-    vec4(0.048, 0.80 / (TWO_PI * (10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE)), -0.5 / ((10.50 * BLOOM_SCALE) * (10.50 * BLOOM_SCALE)), 1.85) // C_ERR
+    vec4(0.048, 1.045 / (TWO_PI * (8.40 * BLOOM_SCALE) * (8.40 * BLOOM_SCALE)), -0.5 / ((8.40 * BLOOM_SCALE) * (8.40 * BLOOM_SCALE)), 2.25), // C_TEAL
+    vec4(0.048, 1.045 / (TWO_PI * (8.40 * BLOOM_SCALE) * (8.40 * BLOOM_SCALE)), -0.5 / ((8.40 * BLOOM_SCALE) * (8.40 * BLOOM_SCALE)), 2.25), // C_GRN
+    vec4(0.048, 1.045 / (TWO_PI * (8.40 * BLOOM_SCALE) * (8.40 * BLOOM_SCALE)), -0.5 / ((8.40 * BLOOM_SCALE) * (8.40 * BLOOM_SCALE)), 2.25), // C_CYN
+    vec4(0.048, 0.295 / (TWO_PI * (4.56 * BLOOM_SCALE) * (4.56 * BLOOM_SCALE)), -0.5 / ((4.56 * BLOOM_SCALE) * (4.56 * BLOOM_SCALE)), 1.80), // C_BLUE
+    vec4(0.036, 0.730 / (TWO_PI * (8.04 * BLOOM_SCALE) * (8.04 * BLOOM_SCALE)), -0.5 / ((8.04 * BLOOM_SCALE) * (8.04 * BLOOM_SCALE)), 2.65), // C_YELLOW
+    vec4(0.045, 0.575 / (TWO_PI * (7.08 * BLOOM_SCALE) * (7.08 * BLOOM_SCALE)), -0.5 / ((7.08 * BLOOM_SCALE) * (7.08 * BLOOM_SCALE)), 2.80), // C_GOLD
+    vec4(0.045, 0.575 / (TWO_PI * (7.08 * BLOOM_SCALE) * (7.08 * BLOOM_SCALE)), -0.5 / ((7.08 * BLOOM_SCALE) * (7.08 * BLOOM_SCALE)), 2.80), // C_AMBER
+    vec4(0.048, 0.730 / (TWO_PI * (8.04 * BLOOM_SCALE) * (8.04 * BLOOM_SCALE)), -0.5 / ((8.04 * BLOOM_SCALE) * (8.04 * BLOOM_SCALE)), 2.65), // C_CORAL
+    vec4(0.048, 0.730 / (TWO_PI * (8.04 * BLOOM_SCALE) * (8.04 * BLOOM_SCALE)), -0.5 / ((8.04 * BLOOM_SCALE) * (8.04 * BLOOM_SCALE)), 2.65), // C_WARN
+    vec4(0.045, 0.730 / (TWO_PI * (8.04 * BLOOM_SCALE) * (8.04 * BLOOM_SCALE)), -0.5 / ((8.04 * BLOOM_SCALE) * (8.04 * BLOOM_SCALE)), 2.65), // C_PINK
+    vec4(0.045, 0.730 / (TWO_PI * (8.04 * BLOOM_SCALE) * (8.04 * BLOOM_SCALE)), -0.5 / ((8.04 * BLOOM_SCALE) * (8.04 * BLOOM_SCALE)), 2.65), // C_BRTMAG
+    vec4(0.048, 0.730 / (TWO_PI * (8.04 * BLOOM_SCALE) * (8.04 * BLOOM_SCALE)), -0.5 / ((8.04 * BLOOM_SCALE) * (8.04 * BLOOM_SCALE)), 2.65), // C_RED
+    vec4(0.048, 0.730 / (TWO_PI * (8.04 * BLOOM_SCALE) * (8.04 * BLOOM_SCALE)), -0.5 / ((8.04 * BLOOM_SCALE) * (8.04 * BLOOM_SCALE)), 2.65), // C_ANSIRED
+    vec4(0.026, 0.730 / (TWO_PI * (8.04 * BLOOM_SCALE) * (8.04 * BLOOM_SCALE)), -0.5 / ((8.04 * BLOOM_SCALE) * (8.04 * BLOOM_SCALE)), 2.65), // C_BRTRED
+    vec4(0.048, 0.730 / (TWO_PI * (8.04 * BLOOM_SCALE) * (8.04 * BLOOM_SCALE)), -0.5 / ((8.04 * BLOOM_SCALE) * (8.04 * BLOOM_SCALE)), 2.65), // C_CURSOR
+    vec4(0.048, 0.730 / (TWO_PI * (8.04 * BLOOM_SCALE) * (8.04 * BLOOM_SCALE)), -0.5 / ((8.04 * BLOOM_SCALE) * (8.04 * BLOOM_SCALE)), 2.65) // C_ERR
 );
 
 // Precomputed ray vectors (tgt - bg) and inverse squared length (zero runtime divisions)
@@ -145,6 +148,42 @@ const vec4 DL1[16] = vec4[16](
     vec4(0.988789, 0.005767, 0.149712, 0.999850),
     vec4(0.988789, -0.018839, 0.019792, 1.022024)
 );
+const vec4 DS_SEL[16] = vec4[16](
+    vec4(0.360784, 0.705882, 0.443137, 1.212407),
+    vec4(0.117647, 0.529412, 0.247059, 2.815666),
+    vec4(0.027451, 0.513725, 0.384314, 2.425039),
+    vec4(0.247059, 0.435294, 0.643137, 1.505696),
+    vec4(0.909804, 0.776471, 0.239216, 0.672100),
+    vec4(0.913725, 0.615686, 0.176471, 0.803145),
+    vec4(0.854902, 0.490196, -0.105882, 1.017956),
+    vec4(0.913725, 0.329412, 0.070588, 1.054420),
+    vec4(0.835294, 0.074510, -0.278431, 1.280751),
+    vec4(0.913725, 0.313725, 0.301961, 0.976088),
+    vec4(0.913725, 0.313725, 0.301961, 0.976088),
+    vec4(0.913725, 0.121569, 0.043137, 1.174351),
+    vec4(0.862745, -0.058824, 0.003922, 1.337248),
+    vec4(0.913725, 0.329412, 0.070588, 1.054420),
+    vec4(0.913725, -0.043137, 0.082353, 1.185484),
+    vec4(0.913725, -0.200000, -0.105882, 1.128534)
+);
+const vec4 DL_SEL[16] = vec4[16](
+    vec4(0.192418, 0.780623, 0.512649, 1.099861),
+    vec4(0.034141, 0.492042, 0.237370, 3.337616),
+    vec4(0.005490, 0.469404, 0.421992, 2.509743),
+    vec4(0.103668, 0.363599, 0.872649, 1.105623),
+    vec4(0.984729, 0.913495, 0.227958, 0.538756),
+    vec4(0.992557, 0.625344, 0.157093, 0.713826),
+    vec4(0.878370, 0.436371, -0.064360, 1.035095),
+    vec4(0.992557, 0.240277, 0.055363, 0.956053),
+    vec4(0.841845, 0.035356, -0.121200, 1.379990),
+    vec4(0.992557, 0.223914, 0.306697, 0.885450),
+    vec4(0.992557, 0.223914, 0.306697, 0.885450),
+    vec4(0.992557, 0.063406, 0.032649, 1.009841),
+    vec4(0.893195, -0.020069, 0.002814, 1.252806),
+    vec4(0.992557, 0.240277, 0.055363, 0.956053),
+    vec4(0.992557, -0.015394, 0.065559, 1.010403),
+    vec4(0.992557, -0.040000, -0.064360, 1.009172)
+);
 const vec4 DLIN0[16] = vec4[16](
     vec4(0.161274, 0.788773, 0.582608, 1.012551),
     vec4(0.027344, 0.480691, 0.301924, 3.096265),
@@ -180,6 +219,24 @@ const vec4 DLIN1[16] = vec4[16](
     vec4(0.989040, 0.225474, 0.117325, 0.958953),
     vec4(0.989040, 0.004412, 0.126428, 1.005830),
     vec4(0.989040, -0.016807, 0.015668, 1.021734)
+);
+const vec4 DLIN_SEL[16] = vec4[16](
+    vec4(0.160246, 0.765998, 0.499211, 1.160573),
+    vec4(0.026317, 0.457916, 0.218527, 3.873962),
+    vec4(0.004263, 0.434679, 0.404265, 2.837732),
+    vec4(0.082819, 0.328202, 0.895384, 1.091361),
+    vec4(0.983079, 0.914202, 0.209372, 0.541698),
+    vec4(0.991977, 0.597652, 0.141585, 0.734618),
+    vec4(0.863344, 0.401049, -0.053347, 1.100051),
+    vec4(0.991977, 0.209176, 0.048310, 0.970773),
+    vec4(0.822747, 0.028141, -0.097621, 1.455109),
+    vec4(0.991977, 0.193861, 0.286956, 0.905843),
+    vec4(0.991977, 0.193861, 0.286956, 0.905843),
+    vec4(0.991977, 0.051271, 0.028252, 1.012715),
+    vec4(0.879900, -0.015463, 0.002407, 1.291208),
+    vec4(0.991977, 0.209176, 0.048310, 0.970773),
+    vec4(0.991977, -0.011886, 0.057413, 1.012704),
+    vec4(0.991977, -0.033105, -0.053347, 1.012187)
 );
 // END GENERATED PALETTE
 
@@ -267,9 +324,9 @@ float matchRayAlg(vec3 dCol, float dLen2, vec3 dColSq, float dSqLen2, vec4 ds, v
     return (1.0 - smoothstep(tol * 0.55, tol, sqrt(best2))) * bestCov;
 }
 
-int classifyPixel(vec3 col, bool useLinRay, out float outCov, out bool outBg1) {
+int classifyPixel(vec3 col, bool useLinRay, out float outCov, out int outBgId) {
     outCov = 0.0;
-    outBg1 = false;
+    outBgId = 0;
 
     vec3 d0 = col - BG0;
     float mx = max(d0.r, max(d0.g, d0.b));
@@ -326,8 +383,25 @@ int classifyPixel(vec3 col, bool useLinRay, out float outCov, out bool outBg1) {
             if (m > bestCov) {
                 bestCov = m;
                 bestIdx = k;
-                outBg1 = true;
-                if (m > 0.40) break;
+                outBgId = 1;
+                if (m > 0.40) { outCov = bestCov; return bestIdx; }
+            }
+        }
+    }
+    if (bestCov < 0.40 && col.b > 0.24) {
+        vec3 ds = col - BG_SEL;
+        if (max(abs(ds.r), max(abs(ds.g), abs(ds.b))) >= 0.025) {
+            vec3 dsSq = useLinRay ? (colSq - BG_SEL_SQ) : vec3(0.0);
+            float dsLen2 = dot(ds, ds);
+            float dsSqLen2 = useLinRay ? dot(dsSq, dsSq) : 0.0;
+            for (int k = 0; k < 16; k++) {
+                float m = matchRayAlg(ds, dsLen2, dsSq, dsSqLen2, DS_SEL[k], DL_SEL[k], TOK_PARM[k].x, useLinRay);
+                if (m > bestCov) {
+                    bestCov = m;
+                    bestIdx = k;
+                    outBgId = 2;
+                    if (m > 0.40) break;
+                }
             }
         }
     }
@@ -336,11 +410,12 @@ int classifyPixel(vec3 col, bool useLinRay, out float outCov, out bool outBg1) {
 }
 
 int classifyMoat(vec3 sRaw, vec3 sSrgb, bool isLinear, out float cov) {
-    bool isBg1;
-    int idx = classifyPixel(sSrgb, isLinear, cov, isBg1);
+    int bgId;
+    int idx = classifyPixel(sSrgb, isLinear, cov, bgId);
     if (isLinear && idx >= 0 && cov > 0.001) {
-        vec4 dlin = isBg1 ? DLIN1[idx] : DLIN0[idx];
-        float linCov = clamp(dot(sRaw - (isBg1 ? BG1_LIN : BG0_LIN), dlin.xyz) * dlin.w, 0.0, 1.0);
+        vec4 dlin = (bgId == 2) ? DLIN_SEL[idx] : ((bgId == 1) ? DLIN1[idx] : DLIN0[idx]);
+        vec3 bgLin = (bgId == 2) ? BG_SEL_LIN : ((bgId == 1) ? BG1_LIN : BG0_LIN);
+        float linCov = clamp(dot(sRaw - bgLin, dlin.xyz) * dlin.w, 0.0, 1.0);
         cov = min(cov, linCov);
     }
     return idx;
@@ -352,7 +427,7 @@ float ign(vec2 p) {
 
 const float PACK_SCALE = 10.0;
 const float INV_PACK   = 1.0 / PACK_SCALE;
-const float SIGMA_V    = 11.10 * BLOOM_SCALE;
+const float SIGMA_V    = 8.20 * BLOOM_SCALE;
 const float V_INV2S    = -0.5 / (SIGMA_V * SIGMA_V);
 
 // Compile-time folded vertical Gaussian weights: 2 * INV_PACK * exp((2*m)^2 * V_INV2S)
@@ -489,7 +564,9 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     if (!baseIsBg) {
         vec3 d1b = baseSrgb - BG1;
         vec3 d0b = baseSrgb - BG0;
+        vec3 dsb = baseSrgb - BG_SEL;
         vec3 bgRef = (dot(d1b, d1b) < dot(d0b, d0b)) ? BG1 : BG0;
+        if (dot(dsb, dsb) < dot(baseSrgb - bgRef, baseSrgb - bgRef)) bgRef = BG_SEL;
         vec3 baseDelta = max(baseSrgb - bgRef, vec3(0.0));
         baseCore = clamp(max(baseDelta.r, max(baseDelta.g, baseDelta.b)) / 0.85, 0.0, 1.0);
         if (baseCore >= 0.98) {
@@ -502,7 +579,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float moatSuppress = 1.0;
     float paintedMoat = 0.0;
     if (nearTotal > 0.0) {
-        const float MOAT_SIGMA = 1.90 * BLOOM_SCALE;
+        const float MOAT_SIGMA = 1.80 * BLOOM_SCALE;
         const float MOAT_INV2S = 1.0 / (2.0 * MOAT_SIGMA * MOAT_SIGMA);
         float moatSum = 0.0, moatNorm = 0.0, moatKAcc = 0.0;
 
@@ -577,7 +654,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         float avgMoatK = (moatSum > 0.001) ? (moatKAcc / moatSum) : 1.75;
         moatSuppress = 1.0 - clamp(moatDensity * avgMoatK, 0.0, 0.90);
         if (baseIsBg && !nearColor(baseSrgb, BG0, 0.012) && !nearColor(baseSrgb, BG1, 0.014)) {
-            paintedMoat = clamp(moatDensity * 2.25, 0.0, 1.0) * 0.90;
+            paintedMoat = clamp(moatDensity * 2.25, 0.0, 1.0) * 0.65;
         }
     }
 

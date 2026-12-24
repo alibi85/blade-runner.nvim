@@ -309,7 +309,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
         }
     }
     if (gainAccum <= 0.0005) { fragColor = base; return; }
-    const float MOAT_SIGMA = 1.90 * BLOOM_SCALE;
+    const float MOAT_SIGMA = 1.80 * BLOOM_SCALE;
     const float MOAT_INV2S = 1.0 / (2.0 * MOAT_SIGMA * MOAT_SIGMA);
     const int MOAT_R = int(3.0 * BLOOM_SCALE + 0.999);
     float moatSum = 0.0, moatNorm = 0.0, moatKAcc = 0.0;
@@ -333,7 +333,7 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
     float moatSuppress = 1.0 - clamp(moatDensity * avgMoatK, 0.0, 0.90);
     float paintedMoat = 0.0;
     if (isBladeRunnerBg(base.rgb) && !nearColor(base.rgb, BG0, 0.012) && !nearColor(base.rgb, BG1, 0.014)) {
-        paintedMoat = clamp(moatDensity * 2.25, 0.0, 1.0) * 0.90;
+        paintedMoat = clamp(moatDensity * 2.25, 0.0, 1.0) * 0.65;
     }
     vec3 haloColor = colAccum / max(gainAccum, 1e-5);
     float haloAlpha = clamp(gainAccum * moatSuppress, 0.0, 0.36);
